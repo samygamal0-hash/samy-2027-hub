@@ -6,7 +6,7 @@
   <title>SAMY 2027 | Content & Growth Hub</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261226-2">
+  <link rel="stylesheet" href="styles.css?v=20261226-3">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -96,11 +96,11 @@
     <div class="section-head"><div><h2>الإعدادات والنسخ الاحتياطي</h2><p>اربط قاعدة بياناتك لو عايز نفس البيانات تظهر على كل أجهزتك.</p></div></div>
     <article class="card">
       <h3>ربط Supabase</h3>
-      <p>أنشئ مشروع Supabase، نفّذ ملف <code>supabase-schema.sql</code> المرفق، ثم أدخل Project URL و anon public key هنا.</p>
+      <p>أنشئ مشروع Supabase، نفّذ ملف <code>supabase-schema.sql</code> المرفق، ثم أدخل Project URL والمفتاح العام Publishable أو anon public هنا.</p>
       <label>Supabase Project URL<input id="supabaseUrl" type="url" placeholder="https://xxxx.supabase.co"></label>
-      <label>Supabase anon public key<textarea id="supabaseKey" rows="2" placeholder="الصق المفتاح العام anon"></textarea></label>
+      <label>Supabase Publishable key أو anon public key<textarea id="supabaseKey" rows="2" placeholder="الصق المفتاح العام sb_publishable_ أو anon"></textarea></label>
       <div class="form-actions"><button id="connectSupabase" class="btn btn-primary">حفظ الإعدادات والاتصال</button><button id="disconnectSupabase" class="btn btn-light">فصل الاتصال</button></div>
-      <p class="hint">لا تضع Service Role Key في الموقع مطلقًا. استخدم anon public key فقط مع سياسات RLS الموجودة في ملف SQL.</p>
+      <p class="hint">لا تضع Service Role Key في الموقع مطلقًا. استخدم المفتاح العام sb_publishable_ أو anon public فقط مع سياسات RLS. لا تستخدم sb_secret_ أو Service Role Key مطلقًا.</p>
       <div id="authArea" class="auth-area">
         <h4>تسجيل الدخول للمزامنة</h4>
         <label>البريد الإلكتروني<input id="authEmail" type="email" placeholder="you@example.com"></label>
@@ -128,5 +128,5 @@ window.addEventListener("unhandledrejection",function(e){
   if(t){t.textContent="خطأ تشغيل: "+(r&&r.message?r.message:String(r));t.classList.add("show");}
 });
 </script>
-<script src="app.js?v=20261226-5" onerror="var t=document.getElementById('toast');if(t){t.textContent='تعذر تحميل app.js';t.classList.add('show');}"></script>
+<script src="app.js?v=20261226-6" onerror="var t=document.getElementById('toast');if(t){t.textContent='تعذر تحميل app.js';t.classList.add('show');}"></script>
 </body></html>
