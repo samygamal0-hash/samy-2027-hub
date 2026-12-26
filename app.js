@@ -45,14 +45,14 @@ function renderDetail(){
 }
 
 const STUDIO_FIELDS = {
-  image_prompt: {title:"وصف الصورة",hint:"يظهر في الأيام التي تعتمد على صورة أو تصميم ثابت."},
+  image_prompt_portrait: {title:"وصف الصورة — طولي",hint:"وصف مستقل لتوليد صورة طولية 4:5."},
+  image_prompt_landscape: {title:"وصف الصورة — عرضي",hint:"وصف مستقل لتوليد صورة عرضية 16:9."},
   image_text: {title:"النص المكتوب على الصورة",hint:"النص الحرفي الذي سيظهر داخل التصميم."},
   video_script: {title:"سكريبت الفيديو",hint:"سكريبت شرح متكامل يستهدف نحو 60 ثانية على الأقل عند إلقائه بهدوء."},
   on_screen_text: {title:"النص الظاهر على الفيديو",hint:"الجمل التي تظهر فوق الفيديو بترتيب ظهورها."},
   caption: {title:"الكابشن",hint:"النص الجاهز للنشر."},
   hashtags: {title:"الهاشتاجات",hint:"الهاشتاجات المناسبة للمحتوى والمنصات."},
   platform_versions: {title:"نسخ المنصات",hint:"كل منصة في بطاقة مستقلة، والنص والهاشتاجات مدمجون داخل النسخة الجاهزة للنسخ."},
-  platform_adaptations: {title:"تكييف الصور والفيديو للمنصات",hint:"إرشادات تنفيذ أصل بصري واحد لـFacebook وInstagram، ونسخ فيديو مناسبة ليوتيوب وتيك توك."}
 };
 function isVideoFormat(format){return /reel|video|podcast|shorts/i.test(String(format||""));}
 function renderStudio(){
@@ -66,12 +66,12 @@ function renderStudio(){
   $("studioBrand").innerHTML='<div class="brand-swatches"><i style="background:#87CEEB"></i><i style="background:#256D85"></i><i style="background:#D9F0F7"></i><i style="background:#F4FAFD"></i></div><div><b>Samy Gamal Isakhron</b><small>#SamyGamalIsakhron · #سامي_جمال_اسخرون</small></div>';
   document.querySelectorAll("[data-asset]").forEach(b=>{
     const key=b.dataset.asset;
-    const relevant=key==="platform_adaptations"||(video?["video_script","on_screen_text","caption","hashtags","platform_versions"].includes(key):["image_prompt","image_text","caption","hashtags","platform_versions"].includes(key));
+    const relevant=(video?["video_script","on_screen_text","caption","hashtags","platform_versions"].includes(key):["image_prompt_portrait","image_prompt_landscape","image_text","caption","hashtags","platform_versions"].includes(key));
     b.hidden=!relevant;
     b.classList.toggle("active",key===studioAsset);
   });
-  if(video&&!["video_script","on_screen_text","caption","hashtags","platform_versions","platform_adaptations"].includes(studioAsset))studioAsset="video_script";
-  if(!video&&!["image_prompt","image_text","caption","hashtags","platform_versions","platform_adaptations"].includes(studioAsset))studioAsset="image_prompt";
+  if(video&&!["video_script","on_screen_text","caption","hashtags","platform_versions"].includes(studioAsset))studioAsset="video_script";
+  if(!video&&!["image_prompt_portrait","image_prompt_landscape","image_text","caption","hashtags","platform_versions"].includes(studioAsset))studioAsset="image_prompt_portrait";
   document.querySelectorAll("[data-asset]").forEach(b=>b.classList.toggle("active",b.dataset.asset===studioAsset));
   const field=STUDIO_FIELDS[studioAsset], value=day[studioAsset];
   $("studioAssetTitle").textContent=field.title;
@@ -202,7 +202,7 @@ async function boot(){
   if(!res.ok) throw new Error("تعذر تحميل خطة المحتوى: "+res.status);
   plan=await res.json();
   if(!Array.isArray(plan)||plan.length!==365||!plan[0]?.date) throw new Error("ملف خطة المحتوى غير صالح أو لا يحتوي على 365 يومًا");
-  try{const contentRes=await fetch("data/content-assets-2027.json?v=20261227-7",{cache:"no-store"});if(!contentRes.ok)throw new Error("HTTP "+contentRes.status);contentAssets=await contentRes.json();if(!contentAssets||typeof contentAssets!=="object"||!contentAssets.days)throw new Error("تنسيق مكتبة المحتوى غير صالح");}catch(error){console.error("تعذر تحميل مكتبة المحتوى:",error);contentAssets={days:{}};}
+  try{const contentRes=await fetch("data/content-assets-2027.json?v=20261227-8",{cache:"no-store"});if(!contentRes.ok)throw new Error("HTTP "+contentRes.status);contentAssets=await contentRes.json();if(!contentAssets||typeof contentAssets!=="object"||!contentAssets.days)throw new Error("تنسيق مكتبة المحتوى غير صالح");}catch(error){console.error("تعذر تحميل مكتبة المحتوى:",error);contentAssets={days:{}};}
   if(!contentAssets||typeof contentAssets!=="object")contentAssets={days:{}};
   contentAssets.days??={};
   const local=getLocal();logs=local.logs||{};metrics=local.metrics||{};
