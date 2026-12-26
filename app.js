@@ -82,11 +82,15 @@ function renderStudio(){
   $("studioAssetHint").textContent=field.hint;
   const content=$("studioContent"), copy=$("copyStudioAsset"), head=content.parentElement.querySelector(".studio-content-head");
   if(studioAsset==="platform_versions" && value && typeof value==="object"){
-    content.innerHTML=Object.entries(value).filter(([name])=>!["CTA","Follow-up"].includes(name)).map(([name,body])=>
-      '<article class="platform-copy-card"><div class="platform-copy-head"><b>'+esc(name)+'</b><button class="btn btn-primary platform-copy-button" data-copy-platform="'+esc(name)+'">نسخ نسخة '+esc(name)+'</button></div><pre>'+esc(typeof body==="string"?body:JSON.stringify(body,null,2))+'</pre></article>'
-    ).join("")||"لا توجد نسخ منصات مضافة لهذا اليوم بعد.";
+    content.innerHTML=Object.entries(value).filter(([name])=>!["CTA","Follow-up"].includes(name)).map(([name,body])=>{
+      if(name==="YouTube" && body && typeof body==="object"){
+        return '<article class="platform-copy-card"><div class="platform-copy-head"><b>YouTube · عنوان الفيديو</b><button class="btn btn-primary platform-copy-button" data-copy-platform-field="YouTube" data-copy-field="title">نسخ العنوان</button></div><pre>'+esc(body.title||"")+'</pre><div class="platform-copy-head"><b>YouTube · الوصف والهاشتاجات</b><button class="btn btn-primary platform-copy-button" data-copy-platform-field="YouTube" data-copy-field="description">نسخ الوصف</button></div><pre>'+esc(body.description||"")+'</pre></article>';
+      }
+      return '<article class="platform-copy-card"><div class="platform-copy-head"><b>'+esc(name)+'</b><button class="btn btn-primary platform-copy-button" data-copy-platform="'+esc(name)+'">نسخ نسخة '+esc(name)+'</button></div><pre>'+esc(typeof body==="string"?body:JSON.stringify(body,null,2))+'</pre></article>';
+    }).join("")||"لا توجد نسخ منصات مضافة لهذا اليوم بعد.";
     copy.hidden=true;
     content.querySelectorAll("[data-copy-platform]").forEach(btn=>btn.onclick=()=>copyPlatformVersion(btn.dataset.copyPlatform));
+    content.querySelectorAll("[data-copy-platform-field]").forEach(btn=>btn.onclick=()=>copyPlatformField(btn.dataset.copyPlatformField,btn.dataset.copyField));
   }else{
     content.textContent=typeof value==="string"?value:(value?JSON.stringify(value,null,2):"لم تتم إضافة هذا الجزء لهذا اليوم بعد.");
     copy.hidden=false;
@@ -112,6 +116,11 @@ async function copyPlatformVersion(platform){
   const value=contentAssets.days?.[studioDate]?.platform_versions?.[platform];
   if(!value){toast("نسخة هذه المنصة غير مضافة.");return;}
   await copyTextValue(typeof value==="string"?value:JSON.stringify(value,null,2));
+}
+async function copyPlatformField(platform,field){
+  const value=contentAssets.days?.[studioDate]?.platform_versions?.[platform]?.[field];
+  if(typeof value!=="string"||!value.trim()){toast("النص المطلوب غير مضاف.");return;}
+  await copyTextValue(value);
 }
 async function copyStudioAsset(){
   const value=contentAssets.days?.[studioDate]?.[studioAsset];
