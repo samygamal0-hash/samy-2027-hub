@@ -89,6 +89,16 @@ function renderStudio(){
   }
   head.hidden=studioAsset==="platform_versions";
 }
+function renderPodcast(){
+  const podcast=contentAssets.podcast_studio||{};
+  const formats=$("podcastFormats"), episodes=$("podcastEpisodes");
+  if(!formats||!episodes)return;
+  formats.innerHTML=(podcast.formats||[]).map(f=>'<article class="podcast-format"><b>'+esc(f.name)+'</b><p>'+esc(f.description)+'</p></article>').join("");
+  const items=podcast.episodes||[];
+  $("podcastCount").textContent=items.length+" عناصر";
+  episodes.innerHTML=items.map((ep,index)=>'<article class="podcast-episode"><div class="podcast-episode-head"><div><span class="hint">'+esc(ep.id||"")+' · '+esc(ep.format||"")+' · '+esc(ep.duration||"")+'</span><h4>'+esc(ep.title||"حلقة بدون عنوان")+'</h4><p class="hint">'+esc(ep.show||"")+ ' · '+esc(ep.status||"")+'</p></div><button class="btn btn-primary" data-copy-podcast="'+index+'">نسخ السكريبت</button></div><pre>'+esc(ep.script||"لم يكتب السكريبت بعد.")+'</pre></article>').join("")||'<p class="hint">لم تتم إضافة حلقات بعد.</p>';
+  episodes.querySelectorAll("[data-copy-podcast]").forEach(btn=>btn.onclick=()=>{const ep=items[Number(btn.dataset.copyPodcast)];if(ep?.script)copyTextValue(ep.script);});
+}
 async function copyTextValue(textValue){
   try{await navigator.clipboard.writeText(textValue);toast("تم النسخ.");}
   catch{const area=document.createElement("textarea");area.value=textValue;document.body.appendChild(area);area.select();const ok=document.execCommand("copy");area.remove();toast(ok?"تم النسخ.":"تعذر النسخ تلقائيًا؛ اضغط مطولًا على النص لنسخه.");}
@@ -182,6 +192,7 @@ function initTabs(){
   $("studioDate").onchange=()=>{studioDate=$("studioDate").value;renderStudio();};
   document.querySelectorAll("[data-asset]").forEach(b=>b.onclick=()=>{studioAsset=b.dataset.asset;renderStudio();});
   $("copyStudioAsset").onclick=copyStudioAsset;
+  renderPodcast();
   document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>showTab(b.dataset.go));
 }
 function showTab(id){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===id));}
@@ -190,11 +201,11 @@ async function boot(){
   if(!res.ok) throw new Error("تعذر تحميل خطة المحتوى: "+res.status);
   plan=await res.json();
   if(!Array.isArray(plan)||plan.length!==365||!plan[0]?.date) throw new Error("ملف خطة المحتوى غير صالح أو لا يحتوي على 365 يومًا");
-  try{const contentRes=await fetch("data/content-assets-2027.json?v=20261227-5",{cache:"no-store"});if(!contentRes.ok)throw new Error("HTTP "+contentRes.status);contentAssets=await contentRes.json();if(!contentAssets||typeof contentAssets!=="object"||!contentAssets.days)throw new Error("تنسيق مكتبة المحتوى غير صالح");}catch(error){console.error("تعذر تحميل مكتبة المحتوى:",error);contentAssets={days:{}};}
+  try{const contentRes=await fetch("data/content-assets-2027.json?v=20261227-6",{cache:"no-store"});if(!contentRes.ok)throw new Error("HTTP "+contentRes.status);contentAssets=await contentRes.json();if(!contentAssets||typeof contentAssets!=="object"||!contentAssets.days)throw new Error("تنسيق مكتبة المحتوى غير صالح");}catch(error){console.error("تعذر تحميل مكتبة المحتوى:",error);contentAssets={days:{}};}
   if(!contentAssets||typeof contentAssets!=="object")contentAssets={days:{}};
   contentAssets.days??={};
   const local=getLocal();logs=local.logs||{};metrics=local.metrics||{};
-  initMonthFilter();initTabs();$("authButton").onclick=()=>showTab("settings");selectedDate=plan[0].date;studioDate=selectedDate;fillMetrics("2027-01-01");renderAll();renderDetail();renderStudio();
+  initMonthFilter();initTabs();$("authButton").onclick=()=>showTab("settings");selectedDate=plan[0].date;studioDate=selectedDate;fillMetrics("2027-01-01");renderAll();renderDetail();renderStudio();renderPodcast();
   $("searchInput").oninput=renderPlan;$("monthFilter").onchange=renderPlan;$("statusFilter").onchange=renderPlan;
   $("metricDate").onchange=()=>fillMetrics($("metricDate").value);
   $("metricsForm").onsubmit=async e=>{e.preventDefault();const d=$("metricDate").value;if(!d)return;const obj={};METRIC_FIELDS.forEach(k=>{const v=$(k).value;obj[k]=v===""?null:Number(v);});obj.notes=$("metricNotes").value;metrics[d]=obj;saveLocal();await syncOne(d);renderAll();$("metricFeedback").textContent="تم حفظ بيانات "+d;toast("تم حفظ أرقام اليوم");};
