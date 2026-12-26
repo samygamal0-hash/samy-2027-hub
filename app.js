@@ -112,6 +112,38 @@ async function boot(){
   $("signUp").onclick=async()=>{if(!supabaseClient){toast("احفظ إعدادات Supabase أولًا");return;}const {data,error}=await supabaseClient.auth.signUp({email:$("authEmail").value,password:$("authPassword").value});$("authFeedback").textContent=error?.message||"تم إنشاء الحساب. تحقق من بريدك إذا كان تأكيد البريد مفعّلًا.";if(data.user&&!data.session)toast("راجع بريدك لتأكيد الحساب.");};
   $("signIn").onclick=async()=>{if(!supabaseClient){toast("احفظ إعدادات Supabase أولًا");return;}const {data,error}=await supabaseClient.auth.signInWithPassword({email:$("authEmail").value,password:$("authPassword").value});if(error){$("authFeedback").textContent=error.message;return;}currentUser=data.user;setConnection(true);await loadRemote();await syncAll();$("authFeedback").textContent="تم تسجيل الدخول والمزامنة."};
   $("signOut").onclick=async()=>{if(supabaseClient)await supabaseClient.auth.signOut();currentUser=null;setConnection(false);$("authFeedback").textContent="تم تسجيل الخروج.";};
+  window.__samyHandlersReady = true;
   let saved=null;try{const raw=localStorage.getItem("samy2027_supabase");saved=raw?JSON.parse(raw):null;}catch(err){console.warn("إعدادات المزامنة المحفوظة غير صالحة، تم تجاهلها.",err);localStorage.removeItem("samy2027_supabase");}if(saved?.url&&saved?.key){$("supabaseUrl").value=saved.url;$("supabaseKey").value=saved.key;await connect(saved.url,saved.key);}
 }
+
+// Emergency controls: keep database actions available even if the content plan
+// fails to initialize. Normal handlers take over once boot() has wired them.
+document.addEventListener("click", async (event) => {
+  if (window.__samyHandlersReady) return;
+  const button = event.target.closest("button");
+  if (!button) return;
+  try {
+    if (button.id === "authButton") { showTab("settings"); return; }
+    if (button.id === "connectSupabase") {
+      const c = configFromUI();
+      if (!c.url || !c.key) { toast("أدخل رابط المشروع والمفتاح العام أولًا"); return; }
+      toast("جارٍ الاتصال بقاعدة البيانات…");
+      await connect(c.url, c.key);
+      return;
+    }
+    if (button.id === "signUp") {
+      if (!supabaseClient) { toast("احفظ إعدادات Supabase أولًا"); return; }
+      const email = $("authEmail").value.trim(), password = $("authPassword").value;
+      if (!email || !password) { $("authFeedback").textContent = "اكتب البريد الإلكتروني وكلمة المرور أولًا."; return; }
+      const {data,error} = await supabaseClient.auth.signUp({email,password});
+      $("authFeedback").textContent = error?.message || "تم إرسال طلب إنشاء الحساب. راجع بريدك إذا كان تأكيد البريد مفعّلًا.";
+      return;
+    }
+  } catch (error) {
+    const message = error?.message || "حدث خطأ غير معروف";
+    if ($("authFeedback")) $("authFeedback").textContent = message;
+    toast("تعذر تنفيذ الأمر: " + message);
+  }
+});
+
 boot().catch(err=>{console.error("SAMY 2027 boot error:",err);const t=$("toast");if(t){t.textContent="تعذر تشغيل الموقع: "+(err?.message||"خطأ غير معروف");t.classList.add("show");}});
