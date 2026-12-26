@@ -63,8 +63,8 @@ function download(name,content,type){const a=document.createElement("a"),url=URL
 function backup(){return JSON.stringify({version:1,exportedAt:new Date().toISOString(),logs,metrics},null,2);}
 function exportCsv(){const cols=["date",...METRIC_FIELDS,"notes"];const rows=Object.keys(metrics).sort().map(d=>[d,...METRIC_FIELDS.map(k=>metrics[d][k]??""),metrics[d].notes??""]);const csv=[cols,...rows].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");download("samy-2027-metrics.csv","\uFEFF"+csv,"text/csv;charset=utf-8");}
 function configFromUI(){
-  let url=$("supabaseUrl").value.trim().replace(/\\/+$/,"");
-  url=url.replace(/\\/rest\\/v1$/,"");
+  let url=$("supabaseUrl").value.trim().replace(/\/+$/,"");
+  url=url.replace(/\/rest\/v1$/,"");
   return {url,key:$("supabaseKey").value.trim()};
 }
 function setConnection(online){$("connectionState").textContent=online?"متصل بقاعدة البيانات":"وضع محلي";$("connectionState").className="connection "+(online?"online":"offline");}
@@ -74,10 +74,10 @@ function authErrorMessage(error){
   return message;
 }
 async function connect(url,key){
-  const cleanUrl=String(url||"").trim().replace(/\\/+$/,"").replace(/\\/rest\\/v1$/,"");
+  const cleanUrl=String(url||"").trim().replace(/\/+$/,"").replace(/\/rest\/v1$/,"");
   const cleanKey=String(key||"").trim();
   if(!window.supabase) throw new Error("مكتبة Supabase لم يتم تحميلها. تحقق من الإنترنت أو جرّب تحديث الصفحة.");
-  if(!/^https:\\/\\/[a-z0-9-]+\\.supabase\\.co$/i.test(cleanUrl)) throw new Error("رابط المشروع غير صحيح. استخدم Project URL الأساسي بدون /rest/v1.");
+  if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(cleanUrl)) throw new Error("رابط المشروع غير صحيح. استخدم Project URL الأساسي بدون /rest/v1.");
   if(!cleanKey || cleanKey.startsWith("sb_secret_") || cleanKey.startsWith("service_role")) throw new Error("أدخل المفتاح العام sb_publishable_ أو anon public فقط. المفتاح السري غير مسموح.");
   if(!cleanKey.startsWith("sb_publishable_") && !cleanKey.startsWith("eyJ")) throw new Error("نوع المفتاح غير معروف. استخدم Publishable key أو anon public key.");
   try{
@@ -87,7 +87,7 @@ async function connect(url,key){
     supabaseClient=client;currentUser=data?.session?.user||null;
     localStorage.setItem("samy2027_supabase",JSON.stringify({url:cleanUrl,key:cleanKey}));
     setConnection(true);
-    $("authFeedback").textContent=currentUser?`تم الاتصال وتسجيل الدخول: ${currentUser.email}`:"تم الاتصال بقاعدة البيانات. سجّل الدخول للمزامنة.";
+    $("authFeedback").textContent=currentUser?\`تم الاتصال وتسجيل الدخول: \${currentUser.email}\`:"تم الاتصال بقاعدة البيانات. سجّل الدخول للمزامنة.";
     if(currentUser) await loadRemote();
     return true;
   }catch(error){
