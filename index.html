@@ -23,6 +23,7 @@
     <button class="tab active" data-tab="dashboard">نظرة عامة</button>
     <button class="tab" data-tab="calendar">خطة المحتوى</button>
     <button class="tab" data-tab="studio">استوديو المحتوى</button>
+    <button class="tab" data-tab="podcast">استوديو البودكاست</button>
     <button class="tab" data-tab="tracking">تسجيل الأرقام</button>
     <button class="tab" data-tab="reports">التقارير</button>
     <button class="tab" data-tab="settings">الإعدادات</button>
@@ -77,6 +78,31 @@
       <pre id="studioContent" class="studio-content">جارٍ تحميل المحتوى…</pre>
       <p class="hint">المحتوى المعروض هنا يُقرأ من ملفات المشروع على GitHub. الأجزاء التي لم تُكتب بعد ستظهر بوضوح على أنها غير جاهزة.</p>
     </div>
+  </section>
+
+  <section id="podcast" class="panel">
+    <div class="section-head"><div><h2>استوديو البودكاست</h2><p>إنتاج حلقات فردية، حوارية، مع ضيوف، أو بصيغة سؤال وجواب.</p></div></div>
+    <article class="card podcast-intro">
+      <h3>أشكال البودكاست المتاحة</h3>
+      <div id="podcastFormats" class="podcast-formats"></div>
+      <p class="hint">كل حلقة تُراجع علميًا قبل التسجيل، وتُجهّز منها مقاطع قصيرة وعناوين وأوصاف ونسخ نشر تناسب المنصات.</p>
+    </article>
+    <div class="card podcast-card">
+      <div class="card-head"><h3>الحلقات والسكريبتات</h3><span class="hint" id="podcastCount"></span></div>
+      <div id="podcastEpisodes" class="podcast-episodes"><p class="hint">جارٍ تحميل الحلقات…</p></div>
+    </div>
+    <article class="card podcast-checklist">
+      <h3>معيار تجهيز كل حلقة</h3>
+      <ol>
+        <li>عنوان واضح وهدف محدد للمستمع.</li>
+        <li>مقدمة وخطاف ومحاور مرتبة وتوقيت تقريبي.</li>
+        <li>سكريبت كامل بأسماء المتحدثين، وليس مجرد عناوين.</li>
+        <li>مراجعة علمية ومراجع وحدود الاستنتاج.</li>
+        <li>خاتمة ونداء مناسب لاتخاذ خطوة.</li>
+        <li>استخراج Shorts وTikTok وReels من الحلقة الطويلة.</li>
+        <li>عنوان ووصف وفصول وهاشتاجات خاصة بيوتيوب.</li>
+      </ol>
+    </article>
   </section>
 
   <section id="tracking" class="panel">
