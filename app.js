@@ -45,36 +45,63 @@ function renderDetail(){
 }
 
 const STUDIO_FIELDS = {
-  image_prompt: {title:"وصف توليد الصورة",hint:"انسخ الوصف لاستخدامه في أداة توليد الصور."},
+  image_prompt: {title:"وصف الصورة",hint:"يظهر في الأيام التي تعتمد على صورة أو تصميم ثابت."},
   image_text: {title:"النص المكتوب على الصورة",hint:"النص الحرفي الذي سيظهر داخل التصميم."},
-  video_script: {title:"سكريبت الفيديو",hint:"الكلام الكامل الذي ستقوله أمام الكاميرا."},
+  video_script: {title:"سكريبت الفيديو",hint:"سكريبت شرح متكامل يستهدف نحو 60 ثانية على الأقل عند إلقائه بهدوء."},
   on_screen_text: {title:"النص الظاهر على الفيديو",hint:"الجمل التي تظهر فوق الفيديو بترتيب ظهورها."},
-  caption: {title:"الكابشن",hint:"النص الجاهز للنشر مع دعوة التفاعل والحجز عند ملاءمتها."},
-  hashtags: {title:"الهاشتاجات",hint:"الهاشتاجات المناسبة للمنصة، مع هاشتاج الهوية الثابت."},
-  platform_versions: {title:"نسخ المنصات",hint:"الصياغات المخصصة لكل منصة."}
+  caption: {title:"الكابشن",hint:"النص الجاهز للنشر."},
+  hashtags: {title:"الهاشتاجات",hint:"الهاشتاجات المناسبة للمحتوى والمنصات."},
+  platform_versions: {title:"نسخ المنصات",hint:"كل منصة في بطاقة مستقلة وبزر نسخ خاص بها."}
 };
+function isVideoFormat(format){return /reel|video|podcast|shorts/i.test(String(format||""));}
 function renderStudio(){
   const select=$("studioDate");
   if(!select)return;
   if(!studioDate)studioDate=selectedDate||plan[0]?.date||"";
   select.innerHTML=plan.map(p=>'<option value="'+p.date+'" '+(p.date===studioDate?'selected':'')+'>'+p.date+' — '+esc(p.title)+'</option>').join("");
-  const p=getPlan(studioDate), day=contentAssets.days?.[studioDate]||{};
+  const p=getPlan(studioDate), day=contentAssets.days?.[studioDate]||{}, video=isVideoFormat(p?.format);
   $("studioDayTitle").textContent=p?p.title:"اختر يومًا من الخطة";
-  $("studioDayMeta").textContent=p?p.date+" · "+p.series+" · "+p.platforms:"";
+  $("studioDayMeta").textContent=p?p.date+" · "+p.series+" · "+p.format+" · "+p.platforms:"";
   $("studioBrand").innerHTML='<div class="brand-swatches"><i style="background:#87CEEB"></i><i style="background:#256D85"></i><i style="background:#D9F0F7"></i><i style="background:#F4FAFD"></i></div><div><b>Samy Gamal Isakhron</b><small>#SamyGamalIsakhron · #سامي_جمال_اسخرون</small></div>';
+  document.querySelectorAll("[data-asset]").forEach(b=>{
+    const key=b.dataset.asset;
+    const relevant=video?["video_script","on_screen_text","caption","hashtags","platform_versions"].includes(key):["image_prompt","image_text","caption","hashtags","platform_versions"].includes(key);
+    b.hidden=!relevant;
+    b.classList.toggle("active",key===studioAsset);
+  });
+  if(video&&!["video_script","on_screen_text","caption","hashtags","platform_versions"].includes(studioAsset))studioAsset="video_script";
+  if(!video&&!["image_prompt","image_text","caption","hashtags","platform_versions"].includes(studioAsset))studioAsset="image_prompt";
   document.querySelectorAll("[data-asset]").forEach(b=>b.classList.toggle("active",b.dataset.asset===studioAsset));
   const field=STUDIO_FIELDS[studioAsset], value=day[studioAsset];
   $("studioAssetTitle").textContent=field.title;
   $("studioAssetHint").textContent=field.hint;
-  $("studioContent").textContent=typeof value==="string"?value:(value?JSON.stringify(value,null,2):"لم تتم إضافة هذا الجزء لهذا اليوم بعد. سيظهر هنا بمجرد تجهيز محتوى اليوم وحفظه في ملفات المشروع.");
-  $("copyStudioAsset").disabled=!(typeof value==="string"?value.trim():value);
+  const content=$("studioContent"), copy=$("copyStudioAsset"), head=content.parentElement.querySelector(".studio-content-head");
+  if(studioAsset==="platform_versions" && value && typeof value==="object"){
+    content.innerHTML=Object.entries(value).filter(([name])=>name!=="CTA").map(([name,body])=>
+      '<article class="platform-copy-card"><div class="platform-copy-head"><b>'+esc(name)+'</b><button class="btn btn-primary platform-copy-button" data-copy-platform="'+esc(name)+'">نسخ نسخة '+esc(name)+'</button></div><pre>'+esc(typeof body==="string"?body:JSON.stringify(body,null,2))+'</pre></article>'
+    ).join("")||"لا توجد نسخ منصات مضافة لهذا اليوم بعد.";
+    copy.hidden=true;
+    content.querySelectorAll("[data-copy-platform]").forEach(btn=>btn.onclick=()=>copyPlatformVersion(btn.dataset.copyPlatform));
+  }else{
+    content.textContent=typeof value==="string"?value:(value?JSON.stringify(value,null,2):"لم تتم إضافة هذا الجزء لهذا اليوم بعد.");
+    copy.hidden=false;
+    copy.disabled=!(typeof value==="string"?value.trim():value);
+  }
+  head.hidden=studioAsset==="platform_versions";
+}
+async function copyTextValue(textValue){
+  try{await navigator.clipboard.writeText(textValue);toast("تم النسخ.");}
+  catch{const area=document.createElement("textarea");area.value=textValue;document.body.appendChild(area);area.select();const ok=document.execCommand("copy");area.remove();toast(ok?"تم النسخ.":"تعذر النسخ تلقائيًا؛ اضغط مطولًا على النص لنسخه.");}
+}
+async function copyPlatformVersion(platform){
+  const value=contentAssets.days?.[studioDate]?.platform_versions?.[platform];
+  if(!value){toast("نسخة هذه المنصة غير مضافة.");return;}
+  await copyTextValue(typeof value==="string"?value:JSON.stringify(value,null,2));
 }
 async function copyStudioAsset(){
-  const day=contentAssets.days?.[studioDate]||{}, value=day[studioAsset];
+  const value=contentAssets.days?.[studioDate]?.[studioAsset];
   if(!value){toast("المحتوى غير مضاف لهذا اليوم بعد.");return;}
-  const textValue=typeof value==="string"?value:JSON.stringify(value,null,2);
-  try{await navigator.clipboard.writeText(textValue);toast("تم نسخ المحتوى.");}
-  catch{const area=document.createElement("textarea");area.value=textValue;document.body.appendChild(area);area.select();const ok=document.execCommand("copy");area.remove();toast(ok?"تم نسخ المحتوى.":"تعذر النسخ تلقائيًا؛ اضغط مطولًا على النص لنسخه.");}
+  await copyTextValue(typeof value==="string"?value:JSON.stringify(value,null,2));
 }
 
 function fillMetrics(date){
