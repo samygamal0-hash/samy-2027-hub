@@ -100,7 +100,7 @@ async function boot(){
   plan=await res.json();
   if(!Array.isArray(plan)||plan.length!==365||!plan[0]?.date) throw new Error("ملف خطة المحتوى غير صالح أو لا يحتوي على 365 يومًا");
   const local=getLocal();logs=local.logs||{};metrics=local.metrics||{};
-  initMonthFilter();initTabs();selectedDate=plan[0].date;fillMetrics("2027-01-01");renderAll();renderDetail();
+  initMonthFilter();initTabs();$("authButton").onclick=()=>showTab("settings");selectedDate=plan[0].date;fillMetrics("2027-01-01");renderAll();renderDetail();
   $("searchInput").oninput=renderPlan;$("monthFilter").onchange=renderPlan;$("statusFilter").onchange=renderPlan;
   $("metricDate").onchange=()=>fillMetrics($("metricDate").value);
   $("metricsForm").onsubmit=async e=>{e.preventDefault();const d=$("metricDate").value;if(!d)return;const obj={};METRIC_FIELDS.forEach(k=>{const v=$(k).value;obj[k]=v===""?null:Number(v);});obj.notes=$("metricNotes").value;metrics[d]=obj;saveLocal();await syncOne(d);renderAll();$("metricFeedback").textContent="تم حفظ بيانات "+d;toast("تم حفظ أرقام اليوم");};
