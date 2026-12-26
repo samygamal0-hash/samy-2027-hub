@@ -66,7 +66,7 @@ function configFromUI(){return {url:$("supabaseUrl").value.trim(),key:$("supabas
 function setConnection(online){$("connectionState").textContent=online?"متصل بقاعدة البيانات":"وضع محلي";$("connectionState").className="connection "+(online?"online":"offline");}
 async function connect(url,key){
   if(!window.supabase){toast("تعذر تحميل مكتبة الاتصال. تحقق من الإنترنت.");return;}
-  supabase=window.supabase.createClient(url,key);localStorage.setItem("samy2027_supabase",{url,key});
+  supabase=window.supabase.createClient(url,key);localStorage.setItem("samy2027_supabase",JSON.stringify({url,key}));
   const {data:{session}}=await supabase.auth.getSession();currentUser=session?.user||null;
   setConnection(!!currentUser);$("authFeedback").textContent=currentUser?`تم تسجيل الدخول: ${currentUser.email}`:"اتصلت بقاعدة البيانات. سجّل الدخول للمزامنة.";
   if(currentUser)await loadRemote();
@@ -95,9 +95,12 @@ function initTabs(){
 }
 function showTab(id){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===id));}
 async function boot(){
-  const res=await fetch("data/content-2027.json");plan=await res.json();
+  const res=await fetch("data/content-2027.json");
+  if(!res.ok) throw new Error("تعذر تحميل خطة المحتوى: "+res.status);
+  plan=await res.json();
+  if(!Array.isArray(plan)||plan.length!==365||!plan[0]?.date) throw new Error("ملف خطة المحتوى غير صالح أو لا يحتوي على 365 يومًا");
   const local=getLocal();logs=local.logs||{};metrics=local.metrics||{};
-  initMonthFilter();initTabs();selectedDate=plan[0].date;fillMetrics("2027-01-01");renderAll();
+  initMonthFilter();initTabs();selectedDate=plan[0].date;fillMetrics("2027-01-01");renderAll();renderDetail();
   $("searchInput").oninput=renderPlan;$("monthFilter").onchange=renderPlan;$("statusFilter").onchange=renderPlan;
   $("metricDate").onchange=()=>fillMetrics($("metricDate").value);
   $("metricsForm").onsubmit=async e=>{e.preventDefault();const d=$("metricDate").value;if(!d)return;const obj={};METRIC_FIELDS.forEach(k=>{const v=$(k).value;obj[k]=v===""?null:Number(v);});obj.notes=$("metricNotes").value;metrics[d]=obj;saveLocal();await syncOne(d);renderAll();$("metricFeedback").textContent="تم حفظ بيانات "+d;toast("تم حفظ أرقام اليوم");};
@@ -109,6 +112,6 @@ async function boot(){
   $("signUp").onclick=async()=>{if(!supabase){toast("احفظ إعدادات Supabase أولًا");return;}const {data,error}=await supabase.auth.signUp({email:$("authEmail").value,password:$("authPassword").value});$("authFeedback").textContent=error?.message||"تم إنشاء الحساب. تحقق من بريدك إذا كان تأكيد البريد مفعّلًا.";if(data.user&&!data.session)toast("راجع بريدك لتأكيد الحساب.");};
   $("signIn").onclick=async()=>{if(!supabase){toast("احفظ إعدادات Supabase أولًا");return;}const {data,error}=await supabase.auth.signInWithPassword({email:$("authEmail").value,password:$("authPassword").value});if(error){$("authFeedback").textContent=error.message;return;}currentUser=data.user;setConnection(true);await loadRemote();await syncAll();$("authFeedback").textContent="تم تسجيل الدخول والمزامنة."};
   $("signOut").onclick=async()=>{if(supabase)await supabase.auth.signOut();currentUser=null;setConnection(false);$("authFeedback").textContent="تم تسجيل الخروج.";};
-  const saved=JSON.parse(localStorage.getItem("samy2027_supabase")||"null");if(saved){$("supabaseUrl").value=saved.url;$("supabaseKey").value=saved.key;await connect(saved.url,saved.key);}
+  let saved=null;try{const raw=localStorage.getItem("samy2027_supabase");saved=raw?JSON.parse(raw):null;}catch(err){console.warn("إعدادات المزامنة المحفوظة غير صالحة، تم تجاهلها.",err);localStorage.removeItem("samy2027_supabase");}if(saved?.url&&saved?.key){$("supabaseUrl").value=saved.url;$("supabaseKey").value=saved.key;await connect(saved.url,saved.key);}
 }
-boot().catch(err=>{console.error(err);toast("حدث خطأ أثناء تحميل خطة 2027");});
+boot().catch(err=>{console.error("SAMY 2027 boot error:",err);const t=$("toast");if(t){t.textContent="تعذر تشغيل الموقع: "+(err?.message||"خطأ غير معروف");t.classList.add("show");}});
