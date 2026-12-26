@@ -6,7 +6,7 @@
   <title>SAMY 2027 | Content & Growth Hub</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261226-3">
+  <link rel="stylesheet" href="styles.css?v=20261227-1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -22,6 +22,7 @@
   <nav class="tabs" aria-label="التنقل">
     <button class="tab active" data-tab="dashboard">نظرة عامة</button>
     <button class="tab" data-tab="calendar">خطة المحتوى</button>
+    <button class="tab" data-tab="studio">استوديو المحتوى</button>
     <button class="tab" data-tab="tracking">تسجيل الأرقام</button>
     <button class="tab" data-tab="reports">التقارير</button>
     <button class="tab" data-tab="settings">الإعدادات</button>
@@ -54,6 +55,27 @@
     <div class="calendar-layout">
       <div id="dayList" class="day-list"></div>
       <aside id="dayDetail" class="card detail-card"><p class="hint">اختار يوم من القائمة لعرض تفاصيله وتحديث التنفيذ.</p></aside>
+    </div>
+  </section>
+
+  <section id="studio" class="panel">
+    <div class="section-head"><div><h2>استوديو المحتوى</h2><p>كل عناصر تنفيذ المحتوى في مكان واحد — اختر اليوم ثم انسخ الجزء الذي تحتاجه.</p></div></div>
+    <article class="card studio-brand-card"><div id="studioBrand"></div><p class="hint">الهوية البصرية الثابتة: #87CEEB · #256D85 · #D9F0F7 · #F4FAFD — الخطوط: DM Sans وNoto Sans Arabic.</p></article>
+    <div class="card studio-card">
+      <label>اختيار اليوم<select id="studioDate"></select></label>
+      <h3 id="studioDayTitle"></h3><p id="studioDayMeta" class="hint"></p>
+      <div class="studio-assets" role="group" aria-label="أقسام المحتوى">
+        <button class="studio-asset active" data-asset="image_prompt">وصف توليد الصورة</button>
+        <button class="studio-asset" data-asset="image_text">كلام الصورة</button>
+        <button class="studio-asset" data-asset="video_script">سكريبت الفيديو</button>
+        <button class="studio-asset" data-asset="on_screen_text">النص الظاهر على الفيديو</button>
+        <button class="studio-asset" data-asset="caption">الكابشن</button>
+        <button class="studio-asset" data-asset="hashtags">الهاشتاجات</button>
+        <button class="studio-asset" data-asset="platform_versions">نسخ المنصات</button>
+      </div>
+      <div class="studio-content-head"><div><h3 id="studioAssetTitle">وصف توليد الصورة</h3><p id="studioAssetHint" class="hint"></p></div><button id="copyStudioAsset" class="btn btn-primary" disabled>نسخ المحتوى</button></div>
+      <pre id="studioContent" class="studio-content">جارٍ تحميل المحتوى…</pre>
+      <p class="hint">المحتوى المعروض هنا يُقرأ من ملفات المشروع على GitHub. الأجزاء التي لم تُكتب بعد ستظهر بوضوح على أنها غير جاهزة.</p>
     </div>
   </section>
 
@@ -128,5 +150,5 @@ window.addEventListener("unhandledrejection",function(e){
   if(t){t.textContent="خطأ تشغيل: "+(r&&r.message?r.message:String(r));t.classList.add("show");}
 });
 </script>
-<script src="app.js?v=20261226-7" onerror="var t=document.getElementById('toast');if(t){t.textContent='تعذر تحميل app.js';t.classList.add('show');}"></script>
+<script src="app.js?v=20261227-1" onerror="var t=document.getElementById('toast');if(t){t.textContent='تعذر تحميل app.js';t.classList.add('show');}"></script>
 </body></html>
