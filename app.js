@@ -1,0 +1,114 @@
+const $ = (id) => document.getElementById(id);
+const STORAGE_KEY = "samy2027_hub_v1";
+const METRIC_FIELDS = ["igFollowers","igViews","fbFollowers","fbViews","ttFollowers","ttViews","ytFollowers","ytViews","liFollowers","inquiries","bookings","revenue"];
+let plan = [], logs = {}, metrics = {}, selectedDate = null, supabase = null, currentUser = null;
+
+const fmtNum = n => Number(n || 0).toLocaleString("en-US");
+const getLocal = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {logs:{},metrics:{}}; } catch { return {logs:{},metrics:{}}; } };
+function saveLocal(){ localStorage.setItem(STORAGE_KEY, JSON.stringify({logs,metrics})); }
+function toast(msg){ const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600); }
+function statusClass(s){ return s==="تم النشر"?"done":s==="قيد التجهيز"||s==="جاهز للنشر"?"progressing":""; }
+function getPlan(date){ return plan.find(x=>x.date===date); }
+function getLog(date){ return logs[date] || {status:"لم يبدأ",published_url:"",content_notes:""}; }
+function allMetrics(){ return Object.values(metrics); }
+function initMonthFilter(){ const months=[...new Set(plan.map(x=>x.month))]; $("monthFilter").innerHTML='<option value="">كل الشهور</option>'+months.map(m=>`<option>${esc(m)}</option>`).join(""); }
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function renderDashboard(){
+  const published=Object.values(logs).filter(x=>x.status==="تم النشر").length;
+  const ms=allMetrics(), inquiries=ms.reduce((a,x)=>a+Number(x.inquiries||0),0), bookings=ms.reduce((a,x)=>a+Number(x.bookings||0),0);
+  const views=ms.reduce((a,x)=>a+["igViews","fbViews","ttViews","ytViews"].reduce((b,k)=>b+Number(x[k]||0),0),0);
+  $("publishedCount").textContent=fmtNum(published);$("completionRate").textContent=Math.round(published/365*100)+"%";
+  $("inquiriesTotal").textContent=fmtNum(inquiries);$("bookingsTotal").textContent=fmtNum(bookings);$("viewsTotal").textContent=fmtNum(views);
+  $("progressText").textContent=`${published} / 365`;$("progressBar").style.width=(published/365*100)+"%";
+  const today=new Date().toISOString().slice(0,10);$("todayLabel").textContent=new Date().toLocaleDateString("ar-EG",{year:"numeric",month:"long",day:"numeric"});
+  const next=plan.find(p=>p.date>=today && getLog(p.date).status!=="تم النشر") || plan.find(p=>getLog(p.date).status!=="تم النشر");
+  $("nextTask").innerHTML=next?`<div class="meta">${esc(next.date)} · ${esc(next.series)}</div><div>${esc(next.title)}</div><div class="hint">${esc(next.task)}</div>`:"أحسنت! لا توجد مهام متبقية مسجلة.";
+  const recent=Object.keys(logs).filter(d=>logs[d].status==="تم النشر").sort().reverse().slice(0,5);
+  $("recentList").innerHTML=recent.length?recent.map(d=>`<div class="recent-item"><b>${esc(getPlan(d)?.title||d)}</b><span>${d}</span></div>`).join(""):'<span class="empty">لسه مفيش تنفيذ مسجل. ابدأ بتحديث أول يوم.</span>';
+}
+function renderPlan(){
+  const q=$("searchInput").value.trim().toLowerCase(), month=$("monthFilter").value, status=$("statusFilter").value;
+  const filtered=plan.filter(p=>(!month||p.month===month)&&(!status||getLog(p.date).status===status)&&(!q||[p.title,p.series,p.month,p.pillar,p.task].join(" ").toLowerCase().includes(q)));
+  $("dayList").innerHTML=filtered.map(p=>{const s=getLog(p.date).status;return `<button class="day-row ${selectedDate===p.date?"selected":""}" data-date="${p.date}"><span class="day-date">${p.date}<br>${esc(p.weekday)}</span><span class="day-info"><b>${esc(p.title)}</b><small>${esc(p.series)} · ${esc(p.format)}</small></span><span class="status ${statusClass(s)}">${esc(s)}</span></button>`}).join("") || '<div class="card">لا توجد نتائج مطابقة.</div>';
+  document.querySelectorAll(".day-row").forEach(b=>b.addEventListener("click",()=>{selectedDate=b.dataset.date;renderPlan();renderDetail();}));
+  if(!selectedDate && filtered.length){selectedDate=filtered[0].date;renderPlan();renderDetail();}
+}
+function renderDetail(){
+  const p=getPlan(selectedDate);if(!p){$("dayDetail").innerHTML='<p class="hint">اختار يوم من القائمة.</p>';return;}
+  const l=getLog(selectedDate);
+  $("dayDetail").innerHTML=`<div class="meta">${p.date} · ${esc(p.weekday)}<br>${esc(p.month)} · ${esc(p.pillar)}</div><h3>${esc(p.title)}</h3><div class="meta">البرنامج: ${esc(p.series)}<br>الصيغة: ${esc(p.format)}<br>المنصات: ${esc(p.platforms)}</div><p>${esc(p.task)}</p><p class="hint">دعوة التفاعل: ${esc(p.cta)}</p>
+  <label>حالة التنفيذ<select id="editStatus">${["لم يبدأ","قيد التجهيز","جاهز للنشر","تم النشر","تم التأجيل"].map(s=>`<option ${l.status===s?"selected":""}>${s}</option>`).join("")}</select></label>
+  <label>رابط المنشور<input id="editUrl" type="url" placeholder="https://…" value="${esc(l.published_url||"")}"></label>
+  <label>ملاحظات التنفيذ<textarea id="editNotes" rows="3" placeholder="سكريبت، تصوير، ملاحظات…">${esc(l.content_notes||"")}</textarea></label>
+  <button id="saveDay" class="btn btn-primary">حفظ تحديث اليوم</button>`;
+  $("saveDay").onclick=async()=>{logs[selectedDate]={status:$("editStatus").value,published_url:$("editUrl").value.trim(),content_notes:$("editNotes").value.trim()};saveLocal();await syncOne(selectedDate);renderAll();toast("تم حفظ تحديث اليوم");};
+}
+function fillMetrics(date){
+  const m=metrics[date]||{};$("metricDate").value=date;
+  METRIC_FIELDS.forEach(k=>$(k).value=m[k]??"");$("metricNotes").value=m.notes||"";
+}
+function renderMetrics(){
+  const dates=Object.keys(metrics).sort().reverse();
+  $("metricsRows").innerHTML=dates.length?dates.map(d=>{const m=metrics[d];return `<tr><td>${d}</td><td>${fmtNum(m.igFollowers)}</td><td>${fmtNum(m.fbFollowers)}</td><td>${fmtNum(m.ttFollowers)}</td><td>${fmtNum(m.ytFollowers)}</td><td>${fmtNum(m.inquiries)}</td><td>${fmtNum(m.bookings)}</td></tr>`}).join(""):'<tr><td colspan="7">لا توجد بيانات مسجلة حتى الآن.</td></tr>';
+}
+function renderReports(){
+  const ms=allMetrics(),views=ms.reduce((a,x)=>a+["igViews","fbViews","ttViews","ytViews"].reduce((b,k)=>b+Number(x[k]||0),0),0);
+  const days=ms.length||0,inq=ms.reduce((a,x)=>a+Number(x.inquiries||0),0),book=ms.reduce((a,x)=>a+Number(x.bookings||0),0),rev=ms.reduce((a,x)=>a+Number(x.revenue||0),0);
+  $("avgViews").textContent=fmtNum(days?Math.round(views/days):0);$("revenueTotal").textContent=fmtNum(rev);$("conversionRate").textContent=inq?(book/inq*100).toFixed(1)+"%":"—";
+  const byMonth={};plan.forEach(p=>{const k=p.date.slice(0,7);byMonth[k]??={name:p.month,total:0,done:0};byMonth[k].total++;if(getLog(p.date).status==="تم النشر")byMonth[k].done++;});
+  $("monthlyReport").innerHTML=Object.values(byMonth).map(m=>`<div class="month-line"><span>${esc(m.name)}</span><div class="month-track"><i style="width:${m.done/m.total*100}%"></i></div><b>${m.done}/${m.total}</b></div>`).join("");
+}
+function renderAll(){renderDashboard();renderPlan();renderMetrics();renderReports();}
+function download(name,content,type){const a=document.createElement("a"),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
+function backup(){return JSON.stringify({version:1,exportedAt:new Date().toISOString(),logs,metrics},null,2);}
+function exportCsv(){const cols=["date",...METRIC_FIELDS,"notes"];const rows=Object.keys(metrics).sort().map(d=>[d,...METRIC_FIELDS.map(k=>metrics[d][k]??""),metrics[d].notes??""]);const csv=[cols,...rows].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");download("samy-2027-metrics.csv","\uFEFF"+csv,"text/csv;charset=utf-8");}
+function configFromUI(){return {url:$("supabaseUrl").value.trim(),key:$("supabaseKey").value.trim()};}
+function setConnection(online){$("connectionState").textContent=online?"متصل بقاعدة البيانات":"وضع محلي";$("connectionState").className="connection "+(online?"online":"offline");}
+async function connect(url,key){
+  if(!window.supabase){toast("تعذر تحميل مكتبة الاتصال. تحقق من الإنترنت.");return;}
+  supabase=window.supabase.createClient(url,key);localStorage.setItem("samy2027_supabase",{url,key});
+  const {data:{session}}=await supabase.auth.getSession();currentUser=session?.user||null;
+  setConnection(!!currentUser);$("authFeedback").textContent=currentUser?`تم تسجيل الدخول: ${currentUser.email}`:"اتصلت بقاعدة البيانات. سجّل الدخول للمزامنة.";
+  if(currentUser)await loadRemote();
+}
+async function loadRemote(){
+  if(!supabase||!currentUser)return;
+  const {data,error}=await supabase.from("daily_logs").select("*");
+  if(error){toast("تعذر تحميل البيانات: "+error.message);return;}
+  (data||[]).forEach(row=>{logs[row.log_date]={status:row.status,published_url:row.published_url,content_notes:row.content_notes};metrics[row.log_date]=row.metrics||{};});
+  saveLocal();renderAll();setConnection(true);
+}
+async function syncOne(date){
+  if(!supabase||!currentUser)return;
+  const l=getLog(date),m=metrics[date]||{};
+  const {error}=await supabase.from("daily_logs").upsert({user_id:currentUser.id,log_date:date,status:l.status,published_url:l.published_url||"",content_notes:l.content_notes||"",metrics:m,updated_at:new Date().toISOString()},{onConflict:"user_id,log_date"});
+  if(error)toast("حفظ محليًا، وتعذرت المزامنة: "+error.message);
+}
+async function syncAll(){
+  if(!supabase||!currentUser)return;
+  const dates=[...new Set([...Object.keys(logs),...Object.keys(metrics)])];
+  for(const d of dates)await syncOne(d);
+}
+function initTabs(){
+  document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>showTab(b.dataset.go));
+}
+function showTab(id){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===id));}
+async function boot(){
+  const res=await fetch("data/content-2027.json");plan=await res.json();
+  const local=getLocal();logs=local.logs||{};metrics=local.metrics||{};
+  initMonthFilter();initTabs();selectedDate=plan[0].date;fillMetrics("2027-01-01");renderAll();
+  $("searchInput").oninput=renderPlan;$("monthFilter").onchange=renderPlan;$("statusFilter").onchange=renderPlan;
+  $("metricDate").onchange=()=>fillMetrics($("metricDate").value);
+  $("metricsForm").onsubmit=async e=>{e.preventDefault();const d=$("metricDate").value;if(!d)return;const obj={};METRIC_FIELDS.forEach(k=>{const v=$(k).value;obj[k]=v===""?null:Number(v);});obj.notes=$("metricNotes").value;metrics[d]=obj;saveLocal();await syncOne(d);renderAll();$("metricFeedback").textContent="تم حفظ بيانات "+d;toast("تم حفظ أرقام اليوم");};
+  $("exportCsv").onclick=exportCsv;$("exportJson").onclick=()=>download("samy-2027-backup.json",backup(),"application/json");$("downloadBackup").onclick=()=>download("samy-2027-backup.json",backup(),"application/json");
+  $("importBackup").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());logs=data.logs||{};metrics=data.metrics||{};saveLocal();await syncAll();renderAll();toast("تم استيراد النسخة الاحتياطية");}catch{toast("ملف النسخة الاحتياطية غير صالح");}};
+  $("resetLocal").onclick=()=>{if(confirm("هل أنت متأكد؟ سيتم مسح بيانات هذا المتصفح فقط.")){logs={};metrics={};saveLocal();renderAll();toast("تم مسح بيانات المتصفح");}};
+  $("connectSupabase").onclick=async()=>{const c=configFromUI();if(!c.url||!c.key){toast("أدخل الرابط والمفتاح أولًا");return;}await connect(c.url,c.key);};
+  $("disconnectSupabase").onclick=()=>{supabase=null;currentUser=null;localStorage.removeItem("samy2027_supabase");setConnection(false);toast("تم فصل الاتصال");};
+  $("signUp").onclick=async()=>{if(!supabase){toast("احفظ إعدادات Supabase أولًا");return;}const {data,error}=await supabase.auth.signUp({email:$("authEmail").value,password:$("authPassword").value});$("authFeedback").textContent=error?.message||"تم إنشاء الحساب. تحقق من بريدك إذا كان تأكيد البريد مفعّلًا.";if(data.user&&!data.session)toast("راجع بريدك لتأكيد الحساب.");};
+  $("signIn").onclick=async()=>{if(!supabase){toast("احفظ إعدادات Supabase أولًا");return;}const {data,error}=await supabase.auth.signInWithPassword({email:$("authEmail").value,password:$("authPassword").value});if(error){$("authFeedback").textContent=error.message;return;}currentUser=data.user;setConnection(true);await loadRemote();await syncAll();$("authFeedback").textContent="تم تسجيل الدخول والمزامنة."};
+  $("signOut").onclick=async()=>{if(supabase)await supabase.auth.signOut();currentUser=null;setConnection(false);$("authFeedback").textContent="تم تسجيل الخروج.";};
+  const saved=JSON.parse(localStorage.getItem("samy2027_supabase")||"null");if(saved){$("supabaseUrl").value=saved.url;$("supabaseKey").value=saved.key;await connect(saved.url,saved.key);}
+}
+boot().catch(err=>{console.error(err);toast("حدث خطأ أثناء تحميل خطة 2027");});

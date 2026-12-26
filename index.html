@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#256D85">
+  <title>SAMY 2027 | Content & Growth Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brand-mark">SG</div><div><strong>SAMY 2027</strong><small>CONTENT & GROWTH HUB</small></div></div>
+  <div class="top-actions"><span id="connectionState" class="connection offline">وضع محلي</span><button id="authButton" class="btn btn-light">ربط قاعدة البيانات</button></div>
+</header>
+<main class="shell">
+  <section class="hero">
+    <div><p class="eyebrow">THE PSYCHOLOGY & HUMAN AWARENESS PROJECT</p><h1>سنة كاملة من الوعي والنمو.</h1><p class="muted">خطتك اليومية، تنفيذك الفعلي، وأرقامك… في مكان واحد.</p></div>
+    <div class="year-chip"><b>2027</b><span>365 يوم</span></div>
+  </section>
+  <nav class="tabs" aria-label="التنقل">
+    <button class="tab active" data-tab="dashboard">نظرة عامة</button>
+    <button class="tab" data-tab="calendar">خطة المحتوى</button>
+    <button class="tab" data-tab="tracking">تسجيل الأرقام</button>
+    <button class="tab" data-tab="reports">التقارير</button>
+    <button class="tab" data-tab="settings">الإعدادات</button>
+  </nav>
+
+  <section id="dashboard" class="panel active">
+    <div class="section-head"><div><h2>لوحة المتابعة</h2><p>ملخص التقدم المسجل في 2027</p></div><span id="todayLabel" class="date-label"></span></div>
+    <div class="stats-grid">
+      <article class="stat-card"><span>المحتوى المخطط</span><strong>365</strong><small>فكرة يومية</small></article>
+      <article class="stat-card"><span>تم نشره</span><strong id="publishedCount">0</strong><small>من أصل 365</small></article>
+      <article class="stat-card"><span>نسبة التنفيذ</span><strong id="completionRate">0%</strong><small>حسب ما سجلته</small></article>
+      <article class="stat-card"><span>استفسارات مسجلة</span><strong id="inquiriesTotal">0</strong><small>كل القنوات</small></article>
+      <article class="stat-card"><span>حجوزات مسجلة</span><strong id="bookingsTotal">0</strong><small>حجوزات فعلية</small></article>
+      <article class="stat-card"><span>إجمالي المشاهدات</span><strong id="viewsTotal">0</strong><small>حسب إدخالك</small></article>
+    </div>
+    <div class="two-col">
+      <article class="card"><div class="card-head"><h3>تقدم التنفيذ</h3><span id="progressText">0 / 365</span></div><div class="progress"><i id="progressBar"></i></div><p class="hint">يتحدث المؤشر عندما تغيّر حالة يوم إلى «تم النشر».</p></article>
+      <article class="card"><div class="card-head"><h3>أقرب مهمة</h3><button class="text-btn" data-go="calendar">عرض الخطة</button></div><div id="nextTask" class="next-task">جارٍ تحميل الخطة…</div></article>
+    </div>
+    <article class="card"><div class="card-head"><h3>آخر الأيام التي سجلتها</h3><button class="text-btn" data-go="tracking">تسجيل يوم جديد</button></div><div id="recentList" class="recent-list empty">لسه مفيش تنفيذ مسجل. ابدأ بتحديث أول يوم.</div></article>
+  </section>
+
+  <section id="calendar" class="panel">
+    <div class="section-head"><div><h2>خطة المحتوى اليومية</h2><p>365 فكرة موزعة على مدار السنة — عدّل الحالة وسجل رابط النشر.</p></div></div>
+    <div class="toolbar">
+      <input id="searchInput" type="search" placeholder="ابحث في الأفكار أو البرامج…">
+      <select id="monthFilter"><option value="">كل الشهور</option></select>
+      <select id="statusFilter"><option value="">كل الحالات</option><option value="لم يبدأ">لم يبدأ</option><option value="قيد التجهيز">قيد التجهيز</option><option value="جاهز للنشر">جاهز للنشر</option><option value="تم النشر">تم النشر</option><option value="تم التأجيل">تم التأجيل</option></select>
+    </div>
+    <div class="calendar-layout">
+      <div id="dayList" class="day-list"></div>
+      <aside id="dayDetail" class="card detail-card"><p class="hint">اختار يوم من القائمة لعرض تفاصيله وتحديث التنفيذ.</p></aside>
+    </div>
+  </section>
+
+  <section id="tracking" class="panel">
+    <div class="section-head"><div><h2>التسجيل اليومي</h2><p>سجل أرقام الحسابات في نهاية اليوم أو في موعد ثابت كل أسبوع.</p></div></div>
+    <form id="metricsForm" class="card form-card">
+      <div class="form-grid">
+        <label>التاريخ<input type="date" id="metricDate" required min="2027-01-01" max="2027-12-31"></label>
+        <label>Instagram — إجمالي المتابعين<input type="number" min="0" id="igFollowers" placeholder="مثال: 1250"></label>
+        <label>Instagram — مشاهدات المحتوى<input type="number" min="0" id="igViews" placeholder="مشاهدات اليوم / الفترة"></label>
+        <label>Facebook — إجمالي المتابعين<input type="number" min="0" id="fbFollowers"></label>
+        <label>Facebook — مشاهدات المحتوى<input type="number" min="0" id="fbViews"></label>
+        <label>TikTok — إجمالي المتابعين<input type="number" min="0" id="ttFollowers"></label>
+        <label>TikTok — مشاهدات المحتوى<input type="number" min="0" id="ttViews"></label>
+        <label>YouTube — إجمالي المشتركين<input type="number" min="0" id="ytFollowers"></label>
+        <label>YouTube — مشاهدات المحتوى<input type="number" min="0" id="ytViews"></label>
+        <label>LinkedIn — المتابعون<input type="number" min="0" id="liFollowers"></label>
+        <label>رسائل الاستفسار<input type="number" min="0" id="inquiries"></label>
+        <label>الحجوزات المؤكدة<input type="number" min="0" id="bookings"></label>
+        <label>دخل الجلسات (جنيه)<input type="number" min="0" step="0.01" id="revenue"></label>
+      </div>
+      <label>ملاحظات اليوم<textarea id="metricNotes" rows="3" placeholder="أفضل محتوى، ملاحظة، سبب تغير الأرقام…"></textarea></label>
+      <div class="form-actions"><button class="btn btn-primary" type="submit">حفظ بيانات اليوم</button><span id="metricFeedback" class="hint"></span></div>
+    </form>
+    <div class="card"><div class="card-head"><h3>سجل الأيام</h3><button id="exportCsv" class="btn btn-light">تصدير CSV</button></div><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>IG متابعون</th><th>FB متابعون</th><th>TikTok</th><th>YouTube</th><th>استفسارات</th><th>حجوزات</th></tr></thead><tbody id="metricsRows"><tr><td colspan="7">لا توجد بيانات مسجلة حتى الآن.</td></tr></tbody></table></div></div>
+  </section>
+
+  <section id="reports" class="panel">
+    <div class="section-head"><div><h2>التقارير والتحليل</h2><p>مقارنة التنفيذ والنمو والتحويلات من الأرقام التي تسجلها.</p></div><button id="exportJson" class="btn btn-light">نسخة احتياطية JSON</button></div>
+    <div class="stats-grid compact">
+      <article class="stat-card"><span>متوسط المشاهدات المسجلة / يوم</span><strong id="avgViews">0</strong></article>
+      <article class="stat-card"><span>إجمالي دخل الجلسات</span><strong id="revenueTotal">0</strong><small>جنيه مصري</small></article>
+      <article class="stat-card"><span>تحويل الاستفسارات لحجوزات</span><strong id="conversionRate">—</strong></article>
+    </div>
+    <article class="card"><h3>التقدم حسب الشهر</h3><div id="monthlyReport" class="monthly-report"></div></article>
+    <p class="hint">تنبيه: الأرقام هنا مبنية على الإدخال اليدوي. لا تُعامل المشاهدات اليومية كأداء نهائي للمنشور إلا إذا سجلت القياس بنفس النافذة الزمنية كل مرة.</p>
+  </section>
+
+  <section id="settings" class="panel">
+    <div class="section-head"><div><h2>الإعدادات والنسخ الاحتياطي</h2><p>اربط قاعدة بياناتك لو عايز نفس البيانات تظهر على كل أجهزتك.</p></div></div>
+    <article class="card">
+      <h3>ربط Supabase</h3>
+      <p>أنشئ مشروع Supabase، نفّذ ملف <code>supabase-schema.sql</code> المرفق، ثم أدخل Project URL و anon public key هنا.</p>
+      <label>Supabase Project URL<input id="supabaseUrl" type="url" placeholder="https://xxxx.supabase.co"></label>
+      <label>Supabase anon public key<textarea id="supabaseKey" rows="2" placeholder="الصق المفتاح العام anon"></textarea></label>
+      <div class="form-actions"><button id="connectSupabase" class="btn btn-primary">حفظ الإعدادات والاتصال</button><button id="disconnectSupabase" class="btn btn-light">فصل الاتصال</button></div>
+      <p class="hint">لا تضع Service Role Key في الموقع مطلقًا. استخدم anon public key فقط مع سياسات RLS الموجودة في ملف SQL.</p>
+      <div id="authArea" class="auth-area">
+        <h4>تسجيل الدخول للمزامنة</h4>
+        <label>البريد الإلكتروني<input id="authEmail" type="email" placeholder="you@example.com"></label>
+        <label>كلمة المرور<input id="authPassword" type="password" placeholder="كلمة مرور"></label>
+        <div class="form-actions"><button id="signUp" class="btn btn-light">إنشاء حساب</button><button id="signIn" class="btn btn-primary">تسجيل الدخول</button><button id="signOut" class="btn btn-light">خروج</button></div>
+        <p id="authFeedback" class="hint"></p>
+      </div>
+    </article>
+    <article class="card">
+      <h3>البيانات والخصوصية</h3>
+      <div class="form-actions"><button id="downloadBackup" class="btn btn-light">تنزيل نسخة JSON</button><label class="file-button">استيراد نسخة JSON<input id="importBackup" type="file" accept="application/json"></label><button id="resetLocal" class="btn btn-danger">مسح بيانات هذا المتصفح</button></div>
+      <p class="hint">احتفظ بنسخة احتياطية دوريًا. لا تسجل أسماء العملاء أو تفاصيلهم العلاجية أو أي بيانات صحية شخصية في هذا النظام.</p>
+    </article>
+  </section>
+  <footer><span>Samy Gamal Isakhron · 2027</span><span>الوعي قبل الحكم · وضوح بدون دراما · دعم بدون حكم</span></footer>
+</main>
+<div id="toast" class="toast" role="status"></div>
+<script src="app.js"></script>
+</body></html>
