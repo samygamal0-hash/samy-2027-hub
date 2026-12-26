@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "brand": {
+    "version": 1,
+    "professional_name": "Samy Gamal Isakhron",
+    "title": "Psychologist | Mental Health & Psychological Counseling",
+    "colors": {
+      "sky_blue": "#87CEEB",
+      "deep_blue": "#256D85",
+      "pale_blue": "#D9F0F7",
+      "background": "#F4FAFD"
+    },
+    "fonts": {
+      "latin": "DM Sans",
+      "arabic": "Noto Sans Arabic"
+    },
+    "hashtags": [
+      "#SamyGamalIsakhron",
+      "#سامي_جمال_اسخرون"
+    ],
+    "visual_rules": {
+      "logo_position": "upper-left",
+      "vertical_post": "1080x1920",
+      "text_line_max_words": 3,
+      "watermarks": false
+    },
+    "voice": "الوعي قبل الحكم، وضوح بدون دراما، دعم بدون حكم"
+  },
+  "days": {},
+  "schema": {
+    "image_prompt": "string",
+    "image_text": "string",
+    "video_script": "string",
+    "on_screen_text": "string",
+    "caption": "string",
+    "hashtags": "string",
+    "platform_versions": "object or string"
+  }
+}
