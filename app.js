@@ -51,7 +51,7 @@ const STUDIO_FIELDS = {
   on_screen_text: {title:"النص الظاهر على الفيديو",hint:"الجمل التي تظهر فوق الفيديو بترتيب ظهورها."},
   caption: {title:"الكابشن",hint:"النص الجاهز للنشر."},
   hashtags: {title:"الهاشتاجات",hint:"الهاشتاجات المناسبة للمحتوى والمنصات."},
-  platform_versions: {title:"نسخ المنصات",hint:"كل منصة في بطاقة مستقلة وبزر نسخ خاص بها."}
+  platform_versions: {title:"نسخ المنصات",hint:"كل منصة في بطاقة مستقلة، والنص والهاشتاجات مدمجون داخل النسخة الجاهزة للنسخ."}
 };
 function isVideoFormat(format){return /reel|video|podcast|shorts/i.test(String(format||""));}
 function renderStudio(){
@@ -77,7 +77,7 @@ function renderStudio(){
   $("studioAssetHint").textContent=field.hint;
   const content=$("studioContent"), copy=$("copyStudioAsset"), head=content.parentElement.querySelector(".studio-content-head");
   if(studioAsset==="platform_versions" && value && typeof value==="object"){
-    content.innerHTML=Object.entries(value).filter(([name])=>name!=="CTA").map(([name,body])=>
+    content.innerHTML=Object.entries(value).filter(([name])=>!["CTA","Follow-up"].includes(name)).map(([name,body])=>
       '<article class="platform-copy-card"><div class="platform-copy-head"><b>'+esc(name)+'</b><button class="btn btn-primary platform-copy-button" data-copy-platform="'+esc(name)+'">نسخ نسخة '+esc(name)+'</button></div><pre>'+esc(typeof body==="string"?body:JSON.stringify(body,null,2))+'</pre></article>'
     ).join("")||"لا توجد نسخ منصات مضافة لهذا اليوم بعد.";
     copy.hidden=true;
