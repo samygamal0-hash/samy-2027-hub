@@ -8,3 +8,24 @@
 .platform-copy-card{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0;background:#fff}.platform-copy-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.platform-copy-head b{font-size:14px;color:var(--blue)}.platform-copy-card pre{white-space:pre-wrap;overflow-wrap:anywhere;direction:rtl;text-align:right;line-height:1.9;font:12px/1.9 "Noto Sans Arabic","DM Sans",sans-serif;color:var(--ink);margin:0}.platform-copy-button{white-space:nowrap}.studio-assets button[hidden],.studio-content-head[hidden],.studio-content-head button[hidden]{display:none!important}@media(max-width:600px){.platform-copy-head{align-items:stretch;flex-direction:column}.platform-copy-button{width:100%}}
 
 .podcast-intro,.podcast-card,.podcast-checklist{margin-bottom:14px}.podcast-formats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}.podcast-format{border:1px solid var(--line);border-radius:11px;padding:13px;background:#f8fcfd}.podcast-format b{color:var(--blue);font-size:13px}.podcast-format p{font-size:12px;line-height:1.8;color:var(--muted);margin:7px 0 0}.podcast-episodes{display:grid;gap:14px;margin-top:14px}.podcast-episode{border:1px solid var(--line);border-radius:12px;padding:15px}.podcast-episode-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.podcast-episode h4{margin:5px 0;font-size:15px}.podcast-episode pre{white-space:pre-wrap;overflow-wrap:anywhere;direction:rtl;text-align:right;line-height:1.9;font:12px/1.9 "Noto Sans Arabic","DM Sans",sans-serif;background:#f7fbfd;border-radius:9px;padding:14px;max-height:520px;overflow:auto;margin:12px 0 0}.podcast-checklist ol{line-height:2.1;font-size:12px;padding-inline-start:22px}@media(max-width:600px){.podcast-formats{grid-template-columns:1fr}.podcast-episode-head{align-items:stretch;flex-direction:column}.podcast-episode-head .btn{width:100%}}
+
+/* Podcast weekly date navigator and per-platform caption cards */
+.podcast-month{margin:12px 0 18px}.podcast-month>h3{font-size:17px;color:var(--blue);margin:8px 0 12px}
+.podcast-week{border:1px solid var(--line);border-radius:13px;background:#fff;margin:10px 0;overflow:hidden}
+.podcast-week summary{list-style:none;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;cursor:pointer;background:#f5fafc}
+.podcast-week summary::-webkit-details-marker{display:none}
+.podcast-week summary:after{content:"＋";margin-inline-start:auto;color:var(--blue);font-weight:800}
+.podcast-week[open] summary:after{content:"−"}
+.podcast-week summary span{font-weight:800;color:var(--blue)}
+.podcast-week summary small{color:var(--muted);font-size:11px}
+.podcast-week summary em{font-style:normal;font-size:10px;color:var(--muted);background:#e7f3f7;padding:4px 8px;border-radius:20px}
+.podcast-week-body{padding:16px}
+.podcast-script-label,.podcast-captions-title{font-weight:800;color:var(--blue);margin:16px 0 8px}
+.podcast-script{white-space:pre-wrap;overflow-wrap:anywhere;direction:rtl;text-align:right;line-height:1.95;font:12px/1.95 "Noto Sans Arabic","DM Sans",sans-serif;background:#f7fbfd;border:1px solid var(--line);border-radius:10px;padding:15px;max-height:560px;overflow:auto;margin:0}
+.podcast-captions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.podcast-caption-card{border:1px solid var(--line);border-radius:11px;padding:12px;min-width:0}
+.podcast-caption-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px}
+.podcast-caption-head b{color:var(--blue);font-size:12px}
+.podcast-caption-card pre{white-space:pre-wrap;overflow-wrap:anywhere;direction:rtl;text-align:right;line-height:1.85;font:11px/1.85 "Noto Sans Arabic","DM Sans",sans-serif;margin:0}
+.podcast-copy-caption{font-size:10px;padding:7px 10px;white-space:nowrap}
+@media(max-width:650px){.podcast-captions{grid-template-columns:1fr}.podcast-week summary{align-items:flex-start;flex-direction:column}.podcast-week summary:after{position:absolute;left:28px}.podcast-caption-head{align-items:stretch;flex-direction:column}.podcast-copy-caption{width:100%}}
