@@ -1,7 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const STORAGE_KEY = "samy2027_hub_v1";
 const METRIC_FIELDS = ["igFollowers","igViews","fbFollowers","fbViews","ttFollowers","ttViews","ytFollowers","ytViews","liFollowers","inquiries","bookings","revenue"];
-let plan = [], logs = {}, metrics = {}, selectedDate = null, supabaseClient = null, currentUser = null;
+let plan = [], logs = {}, metrics = {}, selectedDate = null, supabaseClient = null, currentUser = null, contentAssets = { days: {} }, studioDate = null, studioAsset = "image_prompt";
 
 const fmtNum = n => Number(n || 0).toLocaleString("en-US");
 const getLocal = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {logs:{},metrics:{}}; } catch { return {logs:{},metrics:{}}; } };
@@ -43,6 +43,40 @@ function renderDetail(){
   <button id="saveDay" class="btn btn-primary">حفظ تحديث اليوم</button>`;
   $("saveDay").onclick=async()=>{logs[selectedDate]={status:$("editStatus").value,published_url:$("editUrl").value.trim(),content_notes:$("editNotes").value.trim()};saveLocal();await syncOne(selectedDate);renderAll();toast("تم حفظ تحديث اليوم");};
 }
+
+const STUDIO_FIELDS = {
+  image_prompt: {title:"وصف توليد الصورة",hint:"انسخ الوصف لاستخدامه في أداة توليد الصور."},
+  image_text: {title:"النص المكتوب على الصورة",hint:"النص الحرفي الذي سيظهر داخل التصميم."},
+  video_script: {title:"سكريبت الفيديو",hint:"الكلام الكامل الذي ستقوله أمام الكاميرا."},
+  on_screen_text: {title:"النص الظاهر على الفيديو",hint:"الجمل التي تظهر فوق الفيديو بترتيب ظهورها."},
+  caption: {title:"الكابشن",hint:"النص الجاهز للنشر مع دعوة التفاعل والحجز عند ملاءمتها."},
+  hashtags: {title:"الهاشتاجات",hint:"الهاشتاجات المناسبة للمنصة، مع هاشتاج الهوية الثابت."},
+  platform_versions: {title:"نسخ المنصات",hint:"الصياغات المخصصة لكل منصة."}
+};
+function renderStudio(){
+  const select=$("studioDate");
+  if(!select)return;
+  if(!studioDate)studioDate=selectedDate||plan[0]?.date||"";
+  select.innerHTML=plan.map(p=>'<option value="'+p.date+'" '+(p.date===studioDate?'selected':'')+'>'+p.date+' — '+esc(p.title)+'</option>').join("");
+  const p=getPlan(studioDate), day=contentAssets.days?.[studioDate]||{};
+  $("studioDayTitle").textContent=p?p.title:"اختر يومًا من الخطة";
+  $("studioDayMeta").textContent=p?p.date+" · "+p.series+" · "+p.platforms:"";
+  $("studioBrand").innerHTML='<div class="brand-swatches"><i style="background:#87CEEB"></i><i style="background:#256D85"></i><i style="background:#D9F0F7"></i><i style="background:#F4FAFD"></i></div><div><b>Samy Gamal Isakhron</b><small>#SamyGamalIsakhron · #سامي_جمال_اسخرون</small></div>';
+  document.querySelectorAll("[data-asset]").forEach(b=>b.classList.toggle("active",b.dataset.asset===studioAsset));
+  const field=STUDIO_FIELDS[studioAsset], value=day[studioAsset];
+  $("studioAssetTitle").textContent=field.title;
+  $("studioAssetHint").textContent=field.hint;
+  $("studioContent").textContent=typeof value==="string"?value:(value?JSON.stringify(value,null,2):"لم تتم إضافة هذا الجزء لهذا اليوم بعد. سيظهر هنا بمجرد تجهيز محتوى اليوم وحفظه في ملفات المشروع.");
+  $("copyStudioAsset").disabled=!(typeof value==="string"?value.trim():value);
+}
+async function copyStudioAsset(){
+  const day=contentAssets.days?.[studioDate]||{}, value=day[studioAsset];
+  if(!value){toast("المحتوى غير مضاف لهذا اليوم بعد.");return;}
+  const textValue=typeof value==="string"?value:JSON.stringify(value,null,2);
+  try{await navigator.clipboard.writeText(textValue);toast("تم نسخ المحتوى.");}
+  catch{const area=document.createElement("textarea");area.value=textValue;document.body.appendChild(area);area.select();const ok=document.execCommand("copy");area.remove();toast(ok?"تم نسخ المحتوى.":"تعذر النسخ تلقائيًا؛ اضغط مطولًا على النص لنسخه.");}
+}
+
 function fillMetrics(date){
   const m=metrics[date]||{};$("metricDate").value=date;
   METRIC_FIELDS.forEach(k=>$(k).value=m[k]??"");$("metricNotes").value=m.notes||"";
@@ -118,6 +152,9 @@ async function syncAll(){
 }
 function initTabs(){
   document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+  $("studioDate").onchange=()=>{studioDate=$("studioDate").value;renderStudio();};
+  document.querySelectorAll("[data-asset]").forEach(b=>b.onclick=()=>{studioAsset=b.dataset.asset;renderStudio();});
+  $("copyStudioAsset").onclick=copyStudioAsset;
   document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>showTab(b.dataset.go));
 }
 function showTab(id){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===id));}
@@ -126,8 +163,11 @@ async function boot(){
   if(!res.ok) throw new Error("تعذر تحميل خطة المحتوى: "+res.status);
   plan=await res.json();
   if(!Array.isArray(plan)||plan.length!==365||!plan[0]?.date) throw new Error("ملف خطة المحتوى غير صالح أو لا يحتوي على 365 يومًا");
+  try{const contentRes=await fetch("data/content-assets-2027.json");if(contentRes.ok)contentAssets=await contentRes.json();}catch(error){console.warn("تعذر تحميل مكتبة المحتوى:",error);}
+  if(!contentAssets||typeof contentAssets!=="object")contentAssets={days:{}};
+  contentAssets.days??={};
   const local=getLocal();logs=local.logs||{};metrics=local.metrics||{};
-  initMonthFilter();initTabs();$("authButton").onclick=()=>showTab("settings");selectedDate=plan[0].date;fillMetrics("2027-01-01");renderAll();renderDetail();
+  initMonthFilter();initTabs();$("authButton").onclick=()=>showTab("settings");selectedDate=plan[0].date;studioDate=selectedDate;fillMetrics("2027-01-01");renderAll();renderDetail();renderStudio();
   $("searchInput").oninput=renderPlan;$("monthFilter").onchange=renderPlan;$("statusFilter").onchange=renderPlan;
   $("metricDate").onchange=()=>fillMetrics($("metricDate").value);
   $("metricsForm").onsubmit=async e=>{e.preventDefault();const d=$("metricDate").value;if(!d)return;const obj={};METRIC_FIELDS.forEach(k=>{const v=$(k).value;obj[k]=v===""?null:Number(v);});obj.notes=$("metricNotes").value;metrics[d]=obj;saveLocal();await syncOne(d);renderAll();$("metricFeedback").textContent="تم حفظ بيانات "+d;toast("تم حفظ أرقام اليوم");};
