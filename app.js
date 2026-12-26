@@ -163,7 +163,7 @@ async function boot(){
   if(!res.ok) throw new Error("تعذر تحميل خطة المحتوى: "+res.status);
   plan=await res.json();
   if(!Array.isArray(plan)||plan.length!==365||!plan[0]?.date) throw new Error("ملف خطة المحتوى غير صالح أو لا يحتوي على 365 يومًا");
-  try{const contentRes=await fetch("data/content-assets-2027.json");if(contentRes.ok)contentAssets=await contentRes.json();}catch(error){console.warn("تعذر تحميل مكتبة المحتوى:",error);}
+  try{const contentRes=await fetch("data/content-assets-2027.json?v=20261227-3",{cache:"no-store"});if(!contentRes.ok)throw new Error("HTTP "+contentRes.status);contentAssets=await contentRes.json();if(!contentAssets||typeof contentAssets!=="object"||!contentAssets.days)throw new Error("تنسيق مكتبة المحتوى غير صالح");}catch(error){console.error("تعذر تحميل مكتبة المحتوى:",error);contentAssets={days:{}};}
   if(!contentAssets||typeof contentAssets!=="object")contentAssets={days:{}};
   contentAssets.days??={};
   const local=getLocal();logs=local.logs||{};metrics=local.metrics||{};
