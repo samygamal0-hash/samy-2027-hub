@@ -104,9 +104,29 @@ function renderPodcast(){
   if(!formats||!episodes)return;
   formats.innerHTML=(podcast.formats||[]).map(f=>'<article class="podcast-format"><b>'+esc(f.name)+'</b><p>'+esc(f.description)+'</p></article>').join("");
   const items=podcast.episodes||[];
-  $("podcastCount").textContent=items.length+" عناصر";
-  episodes.innerHTML=items.map((ep,index)=>'<article class="podcast-episode"><div class="podcast-episode-head"><div><span class="hint">'+esc(ep.id||"")+' · '+esc(ep.format||"")+' · '+esc(ep.duration||"")+'</span><h4>'+esc(ep.title||"حلقة بدون عنوان")+'</h4><p class="hint">'+esc(ep.show||"")+ ' · '+esc(ep.status||"")+'</p></div><button class="btn btn-primary" data-copy-podcast="'+index+'">نسخ السكريبت</button></div><pre>'+esc(ep.script||"لم يكتب السكريبت بعد.")+'</pre></article>').join("")||'<p class="hint">لم تتم إضافة حلقات بعد.</p>';
+  $("podcastCount").textContent=items.length+" حلقات";
+  const months={};
+  items.forEach((ep,index)=>{
+    const key=String(ep.publish_start||"2027-01-01").slice(0,7);
+    (months[key]??=[]).push({...ep,_index:index});
+  });
+  const monthNames=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+  episodes.innerHTML=Object.entries(months).sort(([a],[b])=>a.localeCompare(b)).map(([month,monthEpisodes])=>{
+    const [year,monthNo]=month.split("-").map(Number);
+    const groups={};
+    monthEpisodes.forEach(ep=>{const wk=ep.week_number||1;(groups[wk]??=[]).push(ep);});
+    return '<section class="podcast-month"><h3>'+monthNames[monthNo-1]+' '+year+'</h3>'+
+      Object.entries(groups).sort(([a],[b])=>Number(a)-Number(b)).map(([week,weekItems])=>weekItems.map(ep=>{
+        const captions=ep.platform_captions||{};
+        const captionsHtml=Object.entries(captions).map(([platform,caption])=>'<article class="podcast-caption-card"><div class="podcast-caption-head"><b>'+esc(platform)+'</b><button class="btn btn-primary podcast-copy-caption" data-episode="'+ep._index+'" data-platform="'+esc(platform)+'">نسخ الكابشن</button></div><pre>'+esc(caption)+'</pre></article>').join("");
+        return '<details class="podcast-week" '+(Number(week)===1&&month==="2027-01"?'open':'')+'><summary><span>'+esc(ep.week_label||("الأسبوع "+week))+'</span><small>'+esc(ep.publish_start||"")+' إلى '+esc(ep.publish_end||"")+'</small><em>'+esc(ep.format||"")+' · '+esc(ep.duration||"")+'</em></summary>'+
+          '<div class="podcast-week-body"><div class="podcast-episode-head"><div><span class="hint">'+esc(ep.id||"")+' · '+esc(ep.status||"")+'</span><h4>'+esc(ep.title||"حلقة بدون عنوان")+'</h4></div><button class="btn btn-primary" data-copy-podcast="'+ep._index+'">نسخ السكريبت</button></div>'+
+          '<div class="podcast-script-label">سكريبت الحلقة</div><pre class="podcast-script">'+esc(ep.script||"لم يكتب السكريبت بعد.")+'</pre>'+
+          '<div class="podcast-captions-title">كابشن النشر حسب المنصة</div><div class="podcast-captions">'+(captionsHtml||'<p class="hint">لم تتم إضافة كابشنات المنصات بعد.</p>')+'</div></div></details>';
+      }).join("")).join("")+'</section>';
+  }).join("")||'<p class="hint">لم تتم إضافة حلقات بعد.</p>';
   episodes.querySelectorAll("[data-copy-podcast]").forEach(btn=>btn.onclick=()=>{const ep=items[Number(btn.dataset.copyPodcast)];if(ep?.script)copyTextValue(ep.script);});
+  episodes.querySelectorAll("[data-episode][data-platform]").forEach(btn=>btn.onclick=()=>{const ep=items[Number(btn.dataset.episode)];const caption=ep?.platform_captions?.[btn.dataset.platform];if(caption)copyTextValue(caption);});
 }
 async function copyTextValue(textValue){
   try{await navigator.clipboard.writeText(textValue);toast("تم النسخ.");}
