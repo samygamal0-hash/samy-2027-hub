@@ -87,7 +87,7 @@ async function connect(url,key){
     supabaseClient=client;currentUser=data?.session?.user||null;
     localStorage.setItem("samy2027_supabase",JSON.stringify({url:cleanUrl,key:cleanKey}));
     setConnection(true);
-    $("authFeedback").textContent=currentUser?\`تم الاتصال وتسجيل الدخول: \${currentUser.email}\`:"تم الاتصال بقاعدة البيانات. سجّل الدخول للمزامنة.";
+    $("authFeedback").textContent=currentUser?`تم الاتصال وتسجيل الدخول: ${currentUser.email}`:"تم الاتصال بقاعدة البيانات. سجّل الدخول للمزامنة.";
     if(currentUser) await loadRemote();
     return true;
   }catch(error){
