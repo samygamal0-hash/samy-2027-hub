@@ -784,5 +784,47 @@
         "script": "[المحاور]\nخليني أسألك سؤال ناس كتير بتستخدم فيه المصطلحين كأنهم واحد: هل الثقة بالنفس هي تقدير الذات؟\n\n[سامي]\nمش بالضرورة. الأول محتاجين نحدد إحنا بنستخدم كلمة الثقة بالنفس بمعنى إيه. في علم النفس فيه مفهوم الكفاءة الذاتية، وده بيشير لاعتقاد الشخص بقدرته على تنفيذ مهمة أو التعامل مع موقف معين. أما تقدير الذات فهو التقييم العام اللي الشخص بيكوّنه عن نفسه.\n\n[المحاور]\nاديني مثال يوضح الفرق.\n\n[سامي]\nشخص ممكن يكون مقدّر نفسه، لكنه مش واثق من قدرته على التحدث أمام جمهور لأنه ما جربش ده قبل كده. هو مش محتاج يثبت إن له قيمة؛ هو محتاج يتعلم مهارة ويتدرّب عليها تدريجيًا. وممكن شخص تاني يكون ناجح جدًا في شغله، لكنه بيربط قيمته كلها بالإنجاز، فكل خطأ بيهز صورته عن نفسه.\n\n[المحاور]\nيعني لو أنا مش واثق في حاجة، ده مش معناه إن تقديري لذاتي ضعيف؟\n\n[سامي]\nبالضبط. ممكن يكون عندك نقص خبرة أو معلومات أو تدريب، وممكن يكون فيه خوف من التقييم. لازم نفهم الموقف قبل ما نطلق حكمًا عامًا. اسأل: هل أنا شايف نفسي غير قادر في مهمة محددة؟ ولا بحكم على نفسي كلها؟\n\n[المحاور]\nطب أعمل إيه لو محتاج أزود ثقتي في مهارة؟\n\n[سامي]\nحدد المهارة بدقة، قسمها لخطوات صغيرة، اتدرب في بيئة مناسبة، واطلب تغذية راجعة محددة. تابع التقدم بدل ما تنتظر إحساسًا كاملًا بالثقة قبل ما تبدأ. وفي نفس الوقت، خليك واقعي: التدريب مش ضمان إن كل محاولة هتنجح، لكنه بيزود فرص التعلم.\n\n[المحاور]\nوإمتى الموضوع يحتاج مساعدة؟\n\n[سامي]\nلو الخوف أو النقد الذاتي مستمر وبيمنعك من الدراسة أو العمل أو العلاقات، أو بيسبب ضيقًا شديدًا، التقييم مع متخصص ممكن يساعدك تفهم العوامل وتختار دعمًا مناسبًا. محتوى الحلقة تثقيفي، ومش تشخيصًا لحالتك.\n\n[ختام]\nالثقة في مهمة مهارة أو اعتقاد ممكن يتطور، وتقدير الذات أوسع من نجاحك في اختبار واحد. افصل بين «أنا محتاج أتعلم» وبين «أنا ماليش قيمة»؛ الجملتين مش نفس المعنى."
       }
     ]
+  },
+  "platform_policy": {
+    "identity_usage": {
+      "branded_hashtag": "#SamyGamalIsakhron",
+      "arabic_branded_hashtag": "#سامي_جمال_اسخرون",
+      "tiktok_inclusion": "Include #SamyGamalIsakhron among TikTok hashtags.",
+      "visual_identity": "Do not place the professional name as a watermark, logo substitute, or mandatory overlay in generated images/videos. Leave the reserved logo area for the original logo when supplied."
+    },
+    "hashtag_counts": {
+      "Instagram": {
+        "count": 5,
+        "rule": "Maximum 5; use the 5 most relevant."
+      },
+      "Facebook": {
+        "count": "6-8",
+        "rule": "No fixed platform cap relied on; editorial target 6-8 relevant tags."
+      },
+      "LinkedIn": {
+        "count": "5-8",
+        "rule": "No fixed platform cap relied on; editorial target 5-8 professional tags."
+      },
+      "TikTok": {
+        "count": 5,
+        "rule": "Editorial target 5 relevant tags, including #SamyGamalIsakhron."
+      },
+      "YouTube": {
+        "count": "10-15",
+        "rule": "Use 10-15 relevant tags in the description; never exceed 60."
+      },
+      "WhatsApp": {
+        "count": 5,
+        "rule": "Editorial target 5 concise, relevant tags."
+      },
+      "Telegram": {
+        "count": "6-8",
+        "rule": "Editorial target 6-8 relevant tags."
+      }
+    },
+    "youtube_format": {
+      "title": "Separate field; maximum 100 characters.",
+      "description": "Separate field; explanatory description followed by 10-15 relevant hashtags."
+    }
   }
 }
