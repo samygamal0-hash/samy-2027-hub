@@ -62,14 +62,41 @@ function renderAll(){renderDashboard();renderPlan();renderMetrics();renderReport
 function download(name,content,type){const a=document.createElement("a"),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
 function backup(){return JSON.stringify({version:1,exportedAt:new Date().toISOString(),logs,metrics},null,2);}
 function exportCsv(){const cols=["date",...METRIC_FIELDS,"notes"];const rows=Object.keys(metrics).sort().map(d=>[d,...METRIC_FIELDS.map(k=>metrics[d][k]??""),metrics[d].notes??""]);const csv=[cols,...rows].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");download("samy-2027-metrics.csv","\uFEFF"+csv,"text/csv;charset=utf-8");}
-function configFromUI(){return {url:$("supabaseUrl").value.trim(),key:$("supabaseKey").value.trim()};}
+function configFromUI(){
+  let url=$("supabaseUrl").value.trim().replace(/\\/+$/,"");
+  url=url.replace(/\\/rest\\/v1$/,"");
+  return {url,key:$("supabaseKey").value.trim()};
+}
 function setConnection(online){$("connectionState").textContent=online?"متصل بقاعدة البيانات":"وضع محلي";$("connectionState").className="connection "+(online?"online":"offline");}
+function authErrorMessage(error){
+  const message=error?.message||String(error||"خطأ غير معروف");
+  if(/failed to fetch|networkerror|load failed/i.test(message)) return "تعذر الوصول إلى Supabase. راجع Project URL، وتأكد أن المشروع يعمل وأن اتصال الإنترنت يسمح بالوصول إليه.";
+  return message;
+}
 async function connect(url,key){
-  if(!window.supabase){toast("تعذر تحميل مكتبة الاتصال. تحقق من الإنترنت.");return;}
-  supabaseClient=window.supabase.createClient(url,key);localStorage.setItem("samy2027_supabase",JSON.stringify({url,key}));
-  const {data:{session}}=await supabaseClient.auth.getSession();currentUser=session?.user||null;
-  setConnection(!!currentUser);$("authFeedback").textContent=currentUser?`تم تسجيل الدخول: ${currentUser.email}`:"اتصلت بقاعدة البيانات. سجّل الدخول للمزامنة.";
-  if(currentUser)await loadRemote();
+  const cleanUrl=String(url||"").trim().replace(/\\/+$/,"").replace(/\\/rest\\/v1$/,"");
+  const cleanKey=String(key||"").trim();
+  if(!window.supabase) throw new Error("مكتبة Supabase لم يتم تحميلها. تحقق من الإنترنت أو جرّب تحديث الصفحة.");
+  if(!/^https:\\/\\/[a-z0-9-]+\\.supabase\\.co$/i.test(cleanUrl)) throw new Error("رابط المشروع غير صحيح. استخدم Project URL الأساسي بدون /rest/v1.");
+  if(!cleanKey || cleanKey.startsWith("sb_secret_") || cleanKey.startsWith("service_role")) throw new Error("أدخل المفتاح العام sb_publishable_ أو anon public فقط. المفتاح السري غير مسموح.");
+  if(!cleanKey.startsWith("sb_publishable_") && !cleanKey.startsWith("eyJ")) throw new Error("نوع المفتاح غير معروف. استخدم Publishable key أو anon public key.");
+  try{
+    const client=window.supabase.createClient(cleanUrl,cleanKey);
+    const {data,error}=await client.auth.getSession();
+    if(error) throw error;
+    supabaseClient=client;currentUser=data?.session?.user||null;
+    localStorage.setItem("samy2027_supabase",JSON.stringify({url:cleanUrl,key:cleanKey}));
+    setConnection(true);
+    $("authFeedback").textContent=currentUser?`تم الاتصال وتسجيل الدخول: ${currentUser.email}`:"تم الاتصال بقاعدة البيانات. سجّل الدخول للمزامنة.";
+    if(currentUser) await loadRemote();
+    return true;
+  }catch(error){
+    supabaseClient=null;currentUser=null;setConnection(false);
+    localStorage.removeItem("samy2027_supabase");
+    const message=authErrorMessage(error);
+    if($("authFeedback")) $("authFeedback").textContent=message;
+    throw new Error(message);
+  }
 }
 async function loadRemote(){
   if(!supabaseClient||!currentUser)return;
@@ -107,13 +134,13 @@ async function boot(){
   $("exportCsv").onclick=exportCsv;$("exportJson").onclick=()=>download("samy-2027-backup.json",backup(),"application/json");$("downloadBackup").onclick=()=>download("samy-2027-backup.json",backup(),"application/json");
   $("importBackup").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());logs=data.logs||{};metrics=data.metrics||{};saveLocal();await syncAll();renderAll();toast("تم استيراد النسخة الاحتياطية");}catch{toast("ملف النسخة الاحتياطية غير صالح");}};
   $("resetLocal").onclick=()=>{if(confirm("هل أنت متأكد؟ سيتم مسح بيانات هذا المتصفح فقط.")){logs={};metrics={};saveLocal();renderAll();toast("تم مسح بيانات المتصفح");}};
-  $("connectSupabase").onclick=async()=>{const c=configFromUI();if(!c.url||!c.key){toast("أدخل الرابط والمفتاح أولًا");return;}await connect(c.url,c.key);};
-  $("disconnectSupabase").onclick=()=>{supabaseClient=null;currentUser=null;localStorage.removeItem("samy2027_supabase");setConnection(false);toast("تم فصل الاتصال");};
-  $("signUp").onclick=async()=>{if(!supabaseClient){toast("احفظ إعدادات Supabase أولًا");return;}const {data,error}=await supabaseClient.auth.signUp({email:$("authEmail").value,password:$("authPassword").value});$("authFeedback").textContent=error?.message||"تم إنشاء الحساب. تحقق من بريدك إذا كان تأكيد البريد مفعّلًا.";if(data.user&&!data.session)toast("راجع بريدك لتأكيد الحساب.");};
-  $("signIn").onclick=async()=>{if(!supabaseClient){toast("احفظ إعدادات Supabase أولًا");return;}const {data,error}=await supabaseClient.auth.signInWithPassword({email:$("authEmail").value,password:$("authPassword").value});if(error){$("authFeedback").textContent=error.message;return;}currentUser=data.user;setConnection(true);await loadRemote();await syncAll();$("authFeedback").textContent="تم تسجيل الدخول والمزامنة."};
-  $("signOut").onclick=async()=>{if(supabaseClient)await supabaseClient.auth.signOut();currentUser=null;setConnection(false);$("authFeedback").textContent="تم تسجيل الخروج.";};
+  $("connectSupabase").onclick=async()=>{const c=configFromUI();if(!c.url||!c.key){toast("أدخل الرابط والمفتاح العام أولًا");return;}toast("جارٍ اختبار الاتصال…");try{await connect(c.url,c.key);toast("تم الاتصال بقاعدة البيانات.");}catch(error){toast("فشل الاتصال: "+authErrorMessage(error));}};
+  $("disconnectSupabase").onclick=async()=>{try{if(supabaseClient)await supabaseClient.auth.signOut();}catch(error){console.warn("تعذر إنهاء جلسة Supabase:",error);}supabaseClient=null;currentUser=null;localStorage.removeItem("samy2027_supabase");setConnection(false);$("authFeedback").textContent="تم فصل الاتصال من هذا المتصفح.";toast("تم فصل الاتصال");};
+  $("signUp").onclick=async()=>{try{if(!supabaseClient)throw new Error("اختبر الاتصال بقاعدة البيانات أولًا.");const email=$("authEmail").value.trim(),password=$("authPassword").value;if(!email||!password)throw new Error("اكتب البريد الإلكتروني وكلمة المرور أولًا.");const {data,error}=await supabaseClient.auth.signUp({email,password});if(error)throw error;$("authFeedback").textContent=data.user&&!data.session?"تم إرسال رسالة تأكيد إلى بريدك الإلكتروني. افتحها ثم سجّل الدخول.":"تم إنشاء الحساب بنجاح.";if(data.user&&!data.session)toast("راجع بريدك لتأكيد الحساب.");}catch(error){$("authFeedback").textContent=authErrorMessage(error);toast("تعذر إنشاء الحساب: "+authErrorMessage(error));}};
+  $("signIn").onclick=async()=>{try{if(!supabaseClient)throw new Error("اختبر الاتصال بقاعدة البيانات أولًا.");const email=$("authEmail").value.trim(),password=$("authPassword").value;if(!email||!password)throw new Error("اكتب البريد الإلكتروني وكلمة المرور أولًا.");const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)throw error;currentUser=data.user;setConnection(true);await loadRemote();await syncAll();$("authFeedback").textContent="تم تسجيل الدخول والمزامنة.";}catch(error){$("authFeedback").textContent=authErrorMessage(error);toast("تعذر تسجيل الدخول: "+authErrorMessage(error));}};
+  $("signOut").onclick=async()=>{try{if(supabaseClient){const {error}=await supabaseClient.auth.signOut();if(error)throw error;}currentUser=null;setConnection(!!supabaseClient);$("authFeedback").textContent="تم تسجيل الخروج.";toast("تم تسجيل الخروج.");}catch(error){$("authFeedback").textContent=authErrorMessage(error);toast("تعذر تسجيل الخروج: "+authErrorMessage(error));}};
   window.__samyHandlersReady = true;
-  let saved=null;try{const raw=localStorage.getItem("samy2027_supabase");saved=raw?JSON.parse(raw):null;}catch(err){console.warn("إعدادات المزامنة المحفوظة غير صالحة، تم تجاهلها.",err);localStorage.removeItem("samy2027_supabase");}if(saved?.url&&saved?.key){$("supabaseUrl").value=saved.url;$("supabaseKey").value=saved.key;await connect(saved.url,saved.key);}
+  let saved=null;try{const raw=localStorage.getItem("samy2027_supabase");saved=raw?JSON.parse(raw):null;}catch(err){console.warn("إعدادات المزامنة المحفوظة غير صالحة، تم تجاهلها.",err);localStorage.removeItem("samy2027_supabase");}if(saved?.url&&saved?.key){$("supabaseUrl").value=saved.url;$("supabaseKey").value=saved.key;try{await connect(saved.url,saved.key);}catch(error){console.warn("تعذر الاتصال بالإعدادات المحفوظة:",error);}}
 }
 
 // Emergency controls: keep database actions available even if the content plan
