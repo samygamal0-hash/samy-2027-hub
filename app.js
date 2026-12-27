@@ -140,12 +140,15 @@ function renderPodcastAnalytics(){
   if(previous&&episodes.some(ep=>ep.id===previous))select.value=previous;
   const tracked=Object.values(podcastAnalytics||{});
   const sum=k=>tracked.reduce((n,x)=>n+Number(x[k]||0),0);
-  const consumption=sum("spotifyPlays")+sum("appleDownloads")+sum("youtubeViews")+sum("facebookViews")+sum("instagramViews")+sum("tiktokViews");
+  const spotifyTotal=sum("spotifyPlays"), downloadsTotal=sum("appleDownloads"), youtubeTotal=sum("youtubeViews"), socialTotal=sum("facebookViews")+sum("instagramViews")+sum("tiktokViews");
   const engagement=sum("shares")+sum("saves")+sum("comments");
   const clicks=sum("linkClicks"), inquiries=sum("inquiries"), bookings=sum("bookings");
-  const completionValues=tracked.map(x=>Number(x.completionRate)).filter(x=>Number.isFinite(x)&&x>0);
+  const completionValues=tracked.filter(x=>x.completionRate!==null&&x.completionRate!==undefined&&x.completionRate!=="").map(x=>Number(x.completionRate)).filter(x=>Number.isFinite(x)&&x>=0&&x<=100);
   $("podcastTrackedCount").textContent=tracked.length+" / "+episodes.length;
-  $("podcastConsumptionTotal").textContent=fmtNum(consumption);
+  $("podcastSpotifyTotal").textContent=fmtNum(spotifyTotal);
+  $("podcastDownloadsTotal").textContent=fmtNum(downloadsTotal);
+  $("podcastYoutubeTotal").textContent=fmtNum(youtubeTotal);
+  $("podcastSocialTotal").textContent=fmtNum(socialTotal);
   $("podcastEngagementTotal").textContent=fmtNum(engagement);
   $("podcastClicksTotal").textContent=fmtNum(clicks);
   $("podcastInquiriesTotal").textContent=fmtNum(inquiries);
@@ -153,8 +156,8 @@ function renderPodcastAnalytics(){
   $("podcastCompletionAverage").textContent=completionValues.length?(completionValues.reduce((a,b)=>a+b,0)/completionValues.length).toFixed(1)+"%":"—";
   table.innerHTML=episodes.map(ep=>{
     const x=podcastAnalytics[ep.id]||{};
-    const views=["spotifyPlays","appleDownloads","youtubeViews","facebookViews","instagramViews","tiktokViews"].reduce((n,k)=>n+Number(x[k]||0),0);
-    return '<tr><td>'+esc(ep.title)+'</td><td>'+fmtNum(views)+'</td><td>'+fmtNum(x.shares||0)+'</td><td>'+fmtNum(x.saves||0)+'</td><td>'+fmtNum(x.comments||0)+'</td><td>'+(x.completionRate?esc(x.completionRate)+"%":"—")+'</td><td>'+fmtNum(x.inquiries||0)+'</td><td>'+fmtNum(x.bookings||0)+'</td><td>'+(x.measuredAt?esc(x.measuredAt):"—")+'</td></tr>';
+    const social=Number(x.facebookViews||0)+Number(x.instagramViews||0)+Number(x.tiktokViews||0);
+    return '<tr><td>'+esc(ep.title)+'</td><td>'+fmtNum(x.spotifyPlays||0)+'</td><td>'+fmtNum(x.youtubeViews||0)+'</td><td>'+fmtNum(social)+'</td><td>'+fmtNum(x.appleDownloads||0)+'</td><td>'+fmtNum(x.shares||0)+'</td><td>'+fmtNum(x.saves||0)+'</td><td>'+fmtNum(x.comments||0)+'</td><td>'+(x.completionRate!==null&&x.completionRate!==undefined&&x.completionRate!==""?esc(x.completionRate)+"%":"—")+'</td><td>'+fmtNum(x.inquiries||0)+'</td><td>'+fmtNum(x.bookings||0)+'</td><td>'+(x.measuredAt?esc(x.measuredAt):"—")+'</td></tr>';
   }).join("")||'<tr><td colspan="9">لا توجد حلقات في قاعدة البيانات.</td></tr>';
   const current=podcastAnalytics[select.value]||{};
   const fields=["spotifyPlays","appleDownloads","youtubeViews","facebookViews","instagramViews","tiktokViews","averageMinutes","completionRate","shares","saves","comments","linkClicks","inquiries","bookings"];
