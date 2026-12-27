@@ -26,6 +26,7 @@
     <button class="tab" data-tab="podcast">استوديو البودكاست</button>
     <button class="tab" data-tab="tracking">تسجيل الأرقام</button>
     <button class="tab" data-tab="reports">التقارير</button>
+    <button class="tab" data-tab="metricool">إحصائيات المنصات</button>
     <button class="tab" data-tab="settings">الإعدادات</button>
   </nav>
 
@@ -181,6 +182,18 @@
     <p class="hint">تنبيه: الأرقام هنا مبنية على الإدخال اليدوي. لا تُعامل المشاهدات اليومية كأداء نهائي للمنشور إلا إذا سجلت القياس بنفس النافذة الزمنية كل مرة.</p>
   </section>
 
+  <section id="metricool" class="panel">
+    <div class="section-head">
+      <div><h2>إحصائيات المنصات</h2><p>بيانات فعلية من Metricool للحسابات المتصلة — آخر 30 يومًا.</p></div>
+      <button id="refreshMetricoolBtn" class="btn btn-primary">تحديث البيانات</button>
+    </div>
+    <div id="metricoolStatus" class="metricool-status">جارٍ تحميل آخر تحديث…</div>
+    <div id="metricoolNetworkGrid" class="metricool-grid">
+      <article class="card"><p class="hint">جارٍ تحميل الإحصائيات…</p></article>
+    </div>
+    <p class="hint">كل منصة تعرض مقياس المشاهدة/الظهور الخاص بها؛ لا نجمعها في إجمالي واحد لأن تعريف القياس يختلف بين المنصات. عدد المتابعين يعرض معه تاريخ آخر قيمة أتاحها Metricool.</p>
+  </section>
+
   <section id="settings" class="panel">
     <div class="section-head"><div><h2>الإعدادات والنسخ الاحتياطي</h2><p>اربط قاعدة بياناتك لو عايز نفس البيانات تظهر على كل أجهزتك.</p></div></div>
     <article class="card">
@@ -217,5 +230,5 @@ window.addEventListener("unhandledrejection",function(e){
   if(t){t.textContent="خطأ تشغيل: "+(r&&r.message?r.message:String(r));t.classList.add("show");}
 });
 </script>
-<script src="app.js?v=20261227-podcast-analytics1" onerror="var t=document.getElementById('toast');if(t){t.textContent='تعذر تحميل app.js';t.classList.add('show');}"></script>
+<script src="app.js?v=20261227-metricool-live1" onerror="var t=document.getElementById('toast');if(t){t.textContent='تعذر تحميل app.js';t.classList.add('show');}"></script>
 </body></html>
