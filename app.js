@@ -158,7 +158,7 @@ function renderPodcastAnalytics(){
     const x=podcastAnalytics[ep.id]||{};
     const social=Number(x.facebookViews||0)+Number(x.instagramViews||0)+Number(x.tiktokViews||0);
     return '<tr><td>'+esc(ep.title)+'</td><td>'+fmtNum(x.spotifyPlays||0)+'</td><td>'+fmtNum(x.youtubeViews||0)+'</td><td>'+fmtNum(social)+'</td><td>'+fmtNum(x.appleDownloads||0)+'</td><td>'+fmtNum(x.shares||0)+'</td><td>'+fmtNum(x.saves||0)+'</td><td>'+fmtNum(x.comments||0)+'</td><td>'+(x.completionRate!==null&&x.completionRate!==undefined&&x.completionRate!==""?esc(x.completionRate)+"%":"—")+'</td><td>'+fmtNum(x.inquiries||0)+'</td><td>'+fmtNum(x.bookings||0)+'</td><td>'+(x.measuredAt?esc(x.measuredAt):"—")+'</td></tr>';
-  }).join("")||'<tr><td colspan="9">لا توجد حلقات في قاعدة البيانات.</td></tr>';
+  }).join("")||'<tr><td colspan="12">لا توجد حلقات في قاعدة البيانات.</td></tr>';
   const current=podcastAnalytics[select.value]||{};
   const fields=["spotifyPlays","appleDownloads","youtubeViews","facebookViews","instagramViews","tiktokViews","averageMinutes","completionRate","shares","saves","comments","linkClicks","inquiries","bookings"];
   fields.forEach(k=>{const el=$(k);if(el&&document.activeElement!==el)el.value=current[k]??"";});
