@@ -1,7 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const STORAGE_KEY = "samy2027_hub_v1";
 const METRIC_FIELDS = ["igFollowers","igViews","fbFollowers","fbViews","ttFollowers","ttViews","ytFollowers","ytViews","liFollowers","inquiries","bookings","revenue"];
-let plan = [], logs = {}, metrics = {}, podcastAnalytics = {}, annualRecords = [], selectedDate = null, supabaseClient = null, currentUser = null, contentAssets = { days: {} }, studioDate = null, studioAsset = "image_prompt_portrait";
+let plan = [], logs = {}, metrics = {}, podcastAnalytics = {}, annualRecords = [], selectedDate = null, calendarMonth = 0, supabaseClient = null, currentUser = null, contentAssets = { days: {} }, studioDate = null, studioAsset = "image_prompt_portrait";
 
 const fmtNum = n => Number(n || 0).toLocaleString("en-US");
 const getLocal = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {logs:{},metrics:{},podcastAnalytics:{},annualRecords:[]}; } catch { return {logs:{},metrics:{},podcastAnalytics:{},annualRecords:[]}; } };
@@ -30,15 +30,74 @@ function renderPlan(){
   document.querySelectorAll(".day-row").forEach(b=>b.addEventListener("click",()=>{selectedDate=b.dataset.date;renderPlan();renderDetail();}));
   if(!selectedDate && filtered.length){selectedDate=filtered[0].date;renderPlan();renderDetail();}
 }
+function getAsset(date){return contentAssets?.days?.[date]||{};}
+function mediaInfo(format){
+  const f=String(format||"");
+  if(/carousel|كاروسيل/i.test(f))return {icon:"▤",label:"5 صور متتابعة",kind:"image"};
+  if(/stories|ستوري/i.test(f))return {icon:"▧",label:"4–5 شرائح Stories",kind:"story"};
+  if(/reel|video|podcast|shorts|فيديو|بودكاست/i.test(f))return {icon:"▶",label:"فيديو",kind:"video"};
+  if(/linkedin post|post تحليلي|reflection|منشور|تصميم/i.test(f))return {icon:"▣",label:"تصميم + نص",kind:"image"};
+  return {icon:"▣",label:"محتوى بصري/نصي",kind:"image"};
+}
+function dateLabel(date){return new Date(date+"T12:00:00").toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long",year:"numeric"});}
+function renderCalendar(){
+  const monthName=new Date(Date.UTC(2027,calendarMonth,1,12)).toLocaleDateString("ar-EG",{month:"long",year:"numeric",timeZone:"UTC"});
+  $("calendarMonthLabel").textContent=monthName;
+  $("calendarMonthSelect").value=String(calendarMonth);
+  const first=new Date(Date.UTC(2027,calendarMonth,1)).getUTCDay();
+  const days=new Date(Date.UTC(2027,calendarMonth+1,0)).getUTCDate();
+  const today=new Date(),todayKey=[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");
+  const week=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+  let cells=week.map(d=>`<div class="calendar-weekday">${d}</div>`).join("");
+  for(let i=0;i<first;i++)cells+='<div class="calendar-empty" aria-hidden="true"></div>';
+  for(let day=1;day<=days;day++){
+    const date=`2027-${String(calendarMonth+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+    const p=getPlan(date),l=getLog(date),a=getAsset(date),m=mediaInfo(p?.format),decision=l.publish_decision||"مخطط للنشر";
+    const classes=["calendar-day",selectedDate===date?"selected":"",todayKey===date?"today":"",decision!=="مخطط للنشر"?"not-planned":""].filter(Boolean).join(" ");
+    cells+=`<button class="${classes}" data-calendar-date="${date}" title="${esc(p?.title||date)}">
+      <span class="calendar-day-number">${day}</span>
+      ${p?`<span class="calendar-media ${m.kind}"><b>${m.icon}</b> ${m.label}</span><span class="calendar-day-title">${esc(p.title)}</span>`:''}
+      ${p?.special_observance||a.special_observance?`<span class="calendar-event-dot" title="مناسبة"></span>`:''}
+      <span class="calendar-status-dot ${statusClass(l.status)}" title="${esc(l.status)}"></span>
+    </button>`;
+  }
+  $("calendarGrid").innerHTML=cells;
+  $("calendarGrid").querySelectorAll("[data-calendar-date]").forEach(b=>b.onclick=()=>{
+    selectedDate=b.dataset.calendarDate;
+    renderCalendar();renderPlan();renderDetail();
+  });
+  const planned=plan.filter(p=>p.date.startsWith(`2027-${String(calendarMonth+1).padStart(2,"0")}-`)&&(getLog(p.date).publish_decision||"مخطط للنشر")==="مخطط للنشر").length;
+  const published=plan.filter(p=>p.date.startsWith(`2027-${String(calendarMonth+1).padStart(2,"0")}-`)&&getLog(p.date).status==="تم النشر").length;
+  $("calendarMonthStats").textContent=`${planned} يومًا مخططًا للنشر · ${published} تم نشره`;
+}
 function renderDetail(){
-  const p=getPlan(selectedDate);if(!p){$("dayDetail").innerHTML='<p class="hint">اختار يوم من القائمة.</p>';return;}
-  const l=getLog(selectedDate);
-  $("dayDetail").innerHTML=`<div class="meta">${p.date} · ${esc(p.weekday)}<br>${esc(p.month)} · ${esc(p.pillar)}</div><h3>${esc(p.title)}</h3><div class="meta">البرنامج: ${esc(p.series)}<br>الصيغة: ${esc(p.format)}<br>المنصات: ${esc(p.platforms)}</div><p>${esc(p.task)}</p><p class="hint">دعوة التفاعل: ${esc(p.cta)}</p>
-  <label>حالة التنفيذ<select id="editStatus">${["لم يبدأ","قيد التجهيز","جاهز للنشر","تم النشر","تم التأجيل"].map(s=>`<option ${l.status===s?"selected":""}>${s}</option>`).join("")}</select></label>
-  <label>رابط المنشور<input id="editUrl" type="url" placeholder="https://…" value="${esc(l.published_url||"")}"></label>
-  <label>ملاحظات التنفيذ<textarea id="editNotes" rows="3" placeholder="سكريبت، تصوير، ملاحظات…">${esc(l.content_notes||"")}</textarea></label>
-  <button id="saveDay" class="btn btn-primary">حفظ تحديث اليوم</button>`;
-  $("saveDay").onclick=async()=>{logs[selectedDate]={status:$("editStatus").value,published_url:$("editUrl").value.trim(),content_notes:$("editNotes").value.trim()};saveLocal();await syncOne(selectedDate);renderAll();toast("تم حفظ تحديث اليوم");};
+  const p=getPlan(selectedDate);if(!p){$("dayDetail").innerHTML='<p class="hint">اختار يوم من التقويم.</p>';return;}
+  const l=getLog(selectedDate),a=getAsset(selectedDate),m=mediaInfo(p.format);
+  const occasion=p.special_observance||a.special_observance||"";
+  const extras=Array.isArray(a.additional_publications)?a.additional_publications:[];
+  const extraHtml=extras.length?`<div class="detail-extra"><b>منشور إضافي في نفس اليوم</b>${extras.map(x=>`<div><strong>${esc(x.title||"محتوى إضافي")}</strong><small>${esc(x.occasion||"")}</small><small>${esc(x.format||"")}</small>${x.hook?`<p>${esc(x.hook)}</p>`:''}</div>`).join("")}</div>`:"";
+  const decision=l.publish_decision||"مخطط للنشر";
+  $("dayDetail").innerHTML=`<div class="detail-date">${dateLabel(p.date)}</div>
+    <div class="detail-badges"><span class="detail-badge">${m.icon} ${m.label}</span><span class="detail-badge">${esc(decision)}</span>${occasion?`<span class="detail-badge event">${esc(occasion)}</span>`:''}</div>
+    <h3>${esc(p.title)}</h3>
+    <div class="meta">المحور: ${esc(p.month)} · ${esc(p.pillar)}<br>السلسلة: ${esc(p.series)}<br>الصيغة الأساسية: ${esc(p.format)}</div>
+    ${occasion?`<div class="detail-occasion"><b>المناسبة</b><p>${esc(occasion)}</p>${p.editorial_note?`<small>${esc(p.editorial_note)}</small>`:''}</div>`:''}
+    <div class="detail-section"><b>إيه اللي هيتنشر؟</b><p>${esc(p.task)}</p>${a.objective?`<small>${esc(a.objective)}</small>`:''}</div>
+    ${a.hook?`<div class="detail-section"><b>الافتتاحية / Hook</b><p>${esc(a.hook)}</p></div>`:''}
+    ${a.production_spec?`<div class="detail-section"><b>مواصفات الإنتاج</b><p>${esc(a.production_spec)}</p></div>`:''}
+    ${extraHtml}
+    <div class="detail-section"><b>النشر والتوزيع</b><p>${esc(p.publication_scope||"")}</p><small>${esc(p.platforms||"")}</small></div>
+    <p class="hint">دعوة التفاعل: ${esc(p.cta)}</p>
+    <label>قرار النشر<select id="editPublishDecision">${["مخطط للنشر","لا نشر — راحة/مراجعة","مؤجل"].map(s=>`<option ${decision===s?"selected":""}>${s}</option>`).join("")}</select></label>
+    <label>حالة التنفيذ<select id="editStatus">${["لم يبدأ","قيد التجهيز","جاهز للنشر","تم النشر","تم التأجيل"].map(s=>`<option ${l.status===s?"selected":""}>${s}</option>`).join("")}</select></label>
+    <label>رابط المنشور<input id="editUrl" type="url" placeholder="https://…" value="${esc(l.published_url||"")}"></label>
+    <label>ملاحظات التنفيذ<textarea id="editNotes" rows="3" placeholder="سكريبت، تصوير، ملاحظات…">${esc(l.content_notes||"")}</textarea></label>
+    <div class="form-actions"><button id="saveDay" class="btn btn-primary">حفظ تحديث اليوم</button><button id="openStudioForDay" class="btn btn-light">فتح تفاصيل المحتوى</button></div>`;
+  $("saveDay").onclick=async()=>{
+    logs[selectedDate]={...getLog(selectedDate),publish_decision:$("editPublishDecision").value,status:$("editStatus").value,published_url:$("editUrl").value.trim(),content_notes:$("editNotes").value.trim()};
+    saveLocal();await syncOne(selectedDate);renderAll();renderDetail();toast("تم حفظ تحديث اليوم");
+  };
+  $("openStudioForDay").onclick=()=>{studioDate=selectedDate;$("studioDate").value=studioDate;renderStudio();showTab("studio");};
 }
 
 const STUDIO_FIELDS = {
@@ -308,7 +367,7 @@ function exportAnnualRecords(){
   download("samy-2027-annual-records.json",JSON.stringify(payload,null,2),"application/json");
 }
 
-function renderAll(){renderDashboard();renderPlan();renderAnnualRecords();}
+function renderAll(){renderDashboard();renderPlan();renderCalendar();renderAnnualRecords();}
 function download(name,content,type){const a=document.createElement("a"),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
 function backup(){return JSON.stringify({version:3,exportedAt:new Date().toISOString(),logs,metrics,podcastAnalytics,annualRecords},null,2);}
 function exportCsv(){const cols=["date",...METRIC_FIELDS,"notes"];const rows=Object.keys(metrics).sort().map(d=>[d,...METRIC_FIELDS.map(k=>metrics[d][k]??""),metrics[d].notes??""]);const csv=[cols,...rows].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");download("samy-2027-metrics.csv","\uFEFF"+csv,"text/csv;charset=utf-8");}
@@ -382,6 +441,10 @@ async function syncAll(){
 function initTabs(){
   document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
   $("studioDate").onchange=()=>{studioDate=$("studioDate").value;renderStudio();};
+  $("calendarPrev").onclick=()=>{calendarMonth=Math.max(0,calendarMonth-1);renderCalendar();};
+  $("calendarNext").onclick=()=>{calendarMonth=Math.min(11,calendarMonth+1);renderCalendar();};
+  $("calendarMonthSelect").onchange=()=>{calendarMonth=Number($("calendarMonthSelect").value);renderCalendar();};
+  $("calendarToday").onclick=()=>{const now=new Date();if(now.getFullYear()===2027){calendarMonth=now.getMonth();selectedDate=now.toISOString().slice(0,10);}else{calendarMonth=0;selectedDate=plan[0]?.date||"2027-01-01";}renderCalendar();renderDetail();};
   document.querySelectorAll("[data-asset]").forEach(b=>b.onclick=()=>{studioAsset=b.dataset.asset;renderStudio();});
   $("copyStudioAsset").onclick=copyStudioAsset;
   renderPodcast();
@@ -398,7 +461,7 @@ async function boot(){
   if(!contentAssets||typeof contentAssets!=="object")contentAssets={days:{}};
   contentAssets.days??={};
   const local=getLocal();logs=local.logs||{};metrics=local.metrics||{};podcastAnalytics=local.podcastAnalytics||{};annualRecords=Array.isArray(local.annualRecords)?local.annualRecords:[];
-  initMonthFilter();initTabs();$("authButton").onclick=()=>showTab("settings");selectedDate=plan[0].date;studioDate=selectedDate;renderAll();renderDetail();renderStudio();renderPodcast();loadMetricoolLive();$("refreshMetricoolBtn").onclick=()=>loadMetricoolLive(true);
+  initMonthFilter();initTabs();$("authButton").onclick=()=>showTab("settings");const now=new Date();calendarMonth=now.getFullYear()===2027?now.getMonth():0;selectedDate=now.getFullYear()===2027?now.toISOString().slice(0,10):plan[0].date;studioDate=selectedDate;renderAll();renderDetail();renderStudio();renderPodcast();loadMetricoolLive();$("refreshMetricoolBtn").onclick=()=>loadMetricoolLive(true);
   $("searchInput").oninput=renderPlan;$("monthFilter").onchange=renderPlan;$("statusFilter").onchange=renderPlan;
   $("downloadBackup").onclick=()=>download("samy-2027-backup.json",backup(),"application/json");
   $("annualRecordDate").value=new Date().toISOString().slice(0,10);
