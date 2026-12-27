@@ -32,3 +32,19 @@
 
 /* Podcast analytics */
 .podcast-analytics{margin:14px 0}.podcast-analytics-stats{margin:12px 0 20px}.podcast-analytics h4{margin:18px 0 10px;color:var(--blue)}.podcast-metric-grid{margin:10px 0}.podcast-analytics .table-wrap{overflow:auto}.podcast-analytics table{min-width:820px;width:100%;border-collapse:collapse}.podcast-analytics th,.podcast-analytics td{padding:9px;border-bottom:1px solid var(--line);text-align:right;font-size:11px;white-space:nowrap}
+
+/* Live Metricool analytics */
+.metricool-status{font-size:11px;color:var(--muted);margin:-6px 0 14px}
+.metricool-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:14px}
+.metricool-card{min-width:0}
+.metricool-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.metricool-card-head h3{margin:0;color:var(--blue);font:700 15px "DM Sans","Noto Sans Arabic",sans-serif}
+.metricool-live-dot{font-size:10px;color:#21734a;background:#e4f5ec;padding:4px 8px;border-radius:20px}
+.metricool-primary{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px}
+.metricool-primary span,.metricool-primary small{display:block;color:var(--muted);font-size:11px}
+.metricool-primary strong{display:block;color:var(--blue);font:700 27px "DM Sans";margin:5px 0}
+.metricool-mini-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.metricool-mini-grid span{display:block;font-size:10px;color:var(--muted);line-height:1.5}
+.metricool-mini-grid b{display:block;font:700 15px "DM Sans";margin-top:4px;color:var(--ink)}
+@media(max-width:800px){.metricool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.metricool-grid{grid-template-columns:1fr}.metricool-mini-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
