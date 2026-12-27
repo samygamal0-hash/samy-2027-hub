@@ -165,7 +165,7 @@ function renderPodcastAnalytics(){
   const date=$("podcastMetricDate");if(date&&document.activeElement!==date)date.value=current.measuredAt||new Date().toISOString().slice(0,10);
   const notes=$("podcastMetricNotes");if(notes&&document.activeElement!==notes)notes.value=current.notes||"";
 }
-function savePodcastEpisodeMetrics(){
+async function savePodcastEpisodeMetrics(){
   const id=$("podcastMetricEpisode").value;if(!id)return;
   const fields=["spotifyPlays","appleDownloads","youtubeViews","facebookViews","instagramViews","tiktokViews","averageMinutes","completionRate","shares","saves","comments","linkClicks","inquiries","bookings"];
   const record={measuredAt:$("podcastMetricDate").value||new Date().toISOString().slice(0,10),notes:$("podcastMetricNotes").value||""};
