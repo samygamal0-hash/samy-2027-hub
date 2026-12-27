@@ -50,6 +50,9 @@ const STUDIO_FIELDS = {
   caption: {title:"الكابشن",hint:"النص الجاهز للنشر."},
   hashtags: {title:"الهاشتاجات",hint:"الهاشتاجات المناسبة للمحتوى والمنصات."},
   platform_versions: {title:"نسخ المنصات",hint:"كل منصة في بطاقة مستقلة، والنص والهاشتاجات مدمجون داخل النسخة الجاهزة للنسخ."},
+  production_spec: {title:"خطة التنفيذ والإنتاج",hint:"الأصل المطلوب، المقاس، عدد الشرائح أو مدة الفيديو، وكيفية تكييفه."},
+  promotion_plan: {title:"خطة الترويج",hint:"خطوات التمهيد والنشر وإعادة التدوير وقياس النتيجة."},
+  additional_publications: {title:"منشورات إضافية للمناسبة",hint:"محتوى مستقل إضافي في اليوم نفسه عند تزامن مناسبتين، دون دمج رسالتيهما."},
 };
 function isVideoFormat(format){return /reel|video|podcast|shorts/i.test(String(format||""));}
 function renderStudio(){
@@ -65,7 +68,7 @@ function renderStudio(){
     const key=b.dataset.asset;
     const imageFields=["image_prompt_portrait","image_prompt_landscape","image_text"];
     const videoFields=["video_script","on_screen_text"];
-    const commonFields=["caption","hashtags","platform_versions"];
+    const commonFields=["caption","hashtags","platform_versions","production_spec","promotion_plan","additional_publications"];
     // Image prompts stay available on every day, including video days, for covers and thumbnails.
     const relevant=imageFields.includes(key)||commonFields.includes(key)||(video&&videoFields.includes(key));
     b.hidden=!relevant;
@@ -390,7 +393,7 @@ async function boot(){
   if(!res.ok) throw new Error("تعذر تحميل خطة المحتوى: "+res.status);
   plan=await res.json();
   if(!Array.isArray(plan)||plan.length!==365||!plan[0]?.date) throw new Error("ملف خطة المحتوى غير صالح أو لا يحتوي على 365 يومًا");
-  contentAssets={days:{}};try{const contentRes=await fetch("data/content-assets-2027.json?v=20261227-13",{cache:"no-store"});if(!contentRes.ok)throw new Error("HTTP "+contentRes.status);const baseAssets=await contentRes.json();if(!baseAssets||typeof baseAssets!=="object"||!baseAssets.days)throw new Error("تنسيق مكتبة المحتوى الأساسية غير صالح");contentAssets=baseAssets;}catch(error){console.error("تعذر تحميل المكتبة الأساسية:",error);}const extraMonths=await Promise.all([8,9,10,11,12].map(async m=>{const file="data/content-assets-2027-"+String(m).padStart(2,"0")+".json?v=20261227-13";try{const response=await fetch(file,{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);const monthFile=await response.json();return {month:m,days:monthFile.days||{},error:null};}catch(error){console.error("تعذر تحميل ملف الشهر "+m+":",error);return {month:m,days:{},error:String(error)};}}));extraMonths.forEach(monthFile=>Object.assign(contentAssets.days,monthFile.days||{}));try{const fixesRes=await fetch("data/content-assets-2027-fixes.json?v=20261227-13",{cache:"no-store"});if(!fixesRes.ok)throw new Error("HTTP "+fixesRes.status);const fixes=await fixesRes.json();Object.entries(fixes.days||{}).forEach(([date,patch])=>{contentAssets.days[date]={...(contentAssets.days[date]||{}),...patch};});}catch(error){console.error("تعذر تحميل تصحيحات المكتبة:",error);}
+  contentAssets={days:{}};try{const contentRes=await fetch("data/content-assets-2027.json?v=20261227-editorial1",{cache:"no-store"});if(!contentRes.ok)throw new Error("HTTP "+contentRes.status);const baseAssets=await contentRes.json();if(!baseAssets||typeof baseAssets!=="object"||!baseAssets.days)throw new Error("تنسيق مكتبة المحتوى الأساسية غير صالح");contentAssets=baseAssets;}catch(error){console.error("تعذر تحميل المكتبة الأساسية:",error);}const extraMonths=await Promise.all([8,9,10,11,12].map(async m=>{const file="data/content-assets-2027-"+String(m).padStart(2,"0")+".json?v=20261227-editorial1";try{const response=await fetch(file,{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);const monthFile=await response.json();return {month:m,days:monthFile.days||{},error:null};}catch(error){console.error("تعذر تحميل ملف الشهر "+m+":",error);return {month:m,days:{},error:String(error)};}}));extraMonths.forEach(monthFile=>Object.assign(contentAssets.days,monthFile.days||{}));try{const fixesRes=await fetch("data/content-assets-2027-fixes.json?v=20261227-editorial1",{cache:"no-store"});if(!fixesRes.ok)throw new Error("HTTP "+fixesRes.status);const fixes=await fixesRes.json();Object.entries(fixes.days||{}).forEach(([date,patch])=>{contentAssets.days[date]={...(contentAssets.days[date]||{}),...patch};});}catch(error){console.error("تعذر تحميل تصحيحات المكتبة:",error);}
   try{const podcastRes=await fetch("data/podcast-2027.json?v=20261227-review1",{cache:"no-store"});if(!podcastRes.ok)throw new Error("HTTP "+podcastRes.status);contentAssets.podcast_studio=await podcastRes.json();}catch(error){console.error("تعذر تحميل مكتبة البودكاست:",error);contentAssets.podcast_studio={formats:[],episodes:[]};}
   if(!contentAssets||typeof contentAssets!=="object")contentAssets={days:{}};
   contentAssets.days??={};
