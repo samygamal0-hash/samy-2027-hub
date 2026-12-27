@@ -24,8 +24,6 @@
     <button class="tab" data-tab="calendar">خطة المحتوى</button>
     <button class="tab" data-tab="studio">استوديو المحتوى</button>
     <button class="tab" data-tab="podcast">استوديو البودكاست</button>
-    <button class="tab" data-tab="tracking">تسجيل الأرقام</button>
-    <button class="tab" data-tab="reports">التقارير</button>
     <button class="tab" data-tab="metricool">إحصائيات المنصات</button>
     <button class="tab" data-tab="settings">الإعدادات</button>
   </nav>
@@ -36,15 +34,12 @@
       <article class="stat-card"><span>المحتوى المخطط</span><strong>365</strong><small>فكرة يومية</small></article>
       <article class="stat-card"><span>تم نشره</span><strong id="publishedCount">0</strong><small>من أصل 365</small></article>
       <article class="stat-card"><span>نسبة التنفيذ</span><strong id="completionRate">0%</strong><small>حسب ما سجلته</small></article>
-      <article class="stat-card"><span>استفسارات مسجلة</span><strong id="inquiriesTotal">0</strong><small>كل القنوات</small></article>
-      <article class="stat-card"><span>حجوزات مسجلة</span><strong id="bookingsTotal">0</strong><small>حجوزات فعلية</small></article>
-      <article class="stat-card"><span>إجمالي المشاهدات</span><strong id="viewsTotal">0</strong><small>حسب إدخالك</small></article>
     </div>
     <div class="two-col">
       <article class="card"><div class="card-head"><h3>تقدم التنفيذ</h3><span id="progressText">0 / 365</span></div><div class="progress"><i id="progressBar"></i></div><p class="hint">يتحدث المؤشر عندما تغيّر حالة يوم إلى «تم النشر».</p></article>
       <article class="card"><div class="card-head"><h3>أقرب مهمة</h3><button class="text-btn" data-go="calendar">عرض الخطة</button></div><div id="nextTask" class="next-task">جارٍ تحميل الخطة…</div></article>
     </div>
-    <article class="card"><div class="card-head"><h3>آخر الأيام التي سجلتها</h3><button class="text-btn" data-go="tracking">تسجيل يوم جديد</button></div><div id="recentList" class="recent-list empty">لسه مفيش تنفيذ مسجل. ابدأ بتحديث أول يوم.</div></article>
+    <article class="card"><div class="card-head"><h3>آخر الأيام التي سجلتها</h3></div><div id="recentList" class="recent-list empty">لسه مفيش تنفيذ مسجل. ابدأ بتحديث أول يوم.</div></article>
   </section>
 
   <section id="calendar" class="panel">
@@ -89,46 +84,7 @@
       <div id="podcastFormats" class="podcast-formats"></div>
       <p class="hint">كل حلقة تُراجع علميًا قبل التسجيل، وتُجهّز منها مقاطع قصيرة وعناوين وأوصاف ونسخ نشر تناسب المنصات.</p>
     </article>
-    <article class="card podcast-analytics">
-      <div class="card-head"><div><h3>نظرة عامة على أداء البودكاست</h3><p class="hint">سجل نتائج كل حلقة بعد النشر، وقارن الوصول والتفاعل والتحويل.</p></div><button id="exportPodcastMetrics" class="btn btn-light">تصدير CSV</button></div>
-      <div class="stats-grid compact podcast-analytics-stats">
-        <article class="stat-card"><span>حلقات لها بيانات</span><strong id="podcastTrackedCount">0 / 48</strong></article>
-        <article class="stat-card"><span>Spotify Plays</span><strong id="podcastSpotifyTotal">0</strong></article>
-        <article class="stat-card"><span>Apple / منصات أخرى — Downloads</span><strong id="podcastDownloadsTotal">0</strong></article>
-        <article class="stat-card"><span>YouTube Views</span><strong id="podcastYoutubeTotal">0</strong></article>
-        <article class="stat-card"><span>مشاهدات السوشيال (FB + IG + TikTok)</span><strong id="podcastSocialTotal">0</strong></article>
-        <article class="stat-card"><span>التفاعل (مشاركات + حفظ + تعليقات)</span><strong id="podcastEngagementTotal">0</strong></article>
-        <article class="stat-card"><span>نقرات الروابط</span><strong id="podcastClicksTotal">0</strong></article>
-        <article class="stat-card"><span>استفسارات</span><strong id="podcastInquiriesTotal">0</strong></article>
-        <article class="stat-card"><span>حجوزات</span><strong id="podcastBookingsTotal">0</strong></article>
-        <article class="stat-card"><span>متوسط إكمال الحلقة المسجل</span><strong id="podcastCompletionAverage">—</strong></article>
-      </div>
-      <h4>تسجيل أداء حلقة</h4>
-      <div class="form-grid podcast-metric-grid">
-        <label>الحلقة<select id="podcastMetricEpisode"></select></label>
-        <label>تاريخ قياس الأرقام<input type="date" id="podcastMetricDate"></label>
-        <label>Spotify — Plays (تشغيلات 30 ثانية فأكثر)<input type="number" min="0" id="spotifyPlays"></label>
-        <label>Apple / منصات أخرى — Downloads<input type="number" min="0" id="appleDownloads"></label>
-        <label>YouTube — Views<input type="number" min="0" id="youtubeViews"></label>
-        <label>Facebook — Views<input type="number" min="0" id="facebookViews"></label>
-        <label>Instagram — Views<input type="number" min="0" id="instagramViews"></label>
-        <label>TikTok — Views<input type="number" min="0" id="tiktokViews"></label>
-        <label>متوسط وقت الاستماع (دقيقة)<input type="number" min="0" step="0.1" id="averageMinutes"></label>
-        <label>نسبة إكمال الحلقة %<input type="number" min="0" max="100" step="0.1" id="completionRate"></label>
-        <label>المشاركات Shares<input type="number" min="0" id="shares"></label>
-        <label>عمليات الحفظ Saves<input type="number" min="0" id="saves"></label>
-        <label>التعليقات Comments<input type="number" min="0" id="comments"></label>
-        <label>نقرات رابط الحلقة / الحجز<input type="number" min="0" id="linkClicks"></label>
-        <label>استفسارات من الحلقة<input type="number" min="0" id="inquiries"></label>
-        <label>حجوزات منسوبة للحلقة<input type="number" min="0" id="bookings"></label>
-      </div>
-      <label>ملاحظات التحليل<textarea id="podcastMetricNotes" rows="2" placeholder="مثال: أعلى هبوط في أول دقيقة، أو زيادة المشاركات بعد مقطع معين…"></textarea></label>
-      <div class="form-actions"><button id="savePodcastMetrics" class="btn btn-primary">حفظ إحصائيات الحلقة</button></div>
-      <h4>مقارنة الحلقات</h4>
-      <div class="table-wrap"><table><thead><tr><th>الحلقة</th><th>Spotify Plays</th><th>YouTube Views</th><th>مشاهدات السوشيال</th><th>Downloads</th><th>مشاركات</th><th>حفظ</th><th>تعليقات</th><th>الإكمال</th><th>استفسارات</th><th>حجوزات</th><th>تاريخ القياس</th></tr></thead><tbody id="podcastMetricsRows"><tr><td colspan="9">لا توجد بيانات بعد.</td></tr></tbody></table></div>
-      <p class="hint">لا تجمع أرقام المنصات المختلفة في رقم واحد؛ تعريف المشاهدة والتشغيل والتنزيل يختلف، وقد يتكرر الشخص نفسه عبر أكثر من منصة. سجّل كل منصة منفصلة، واستخدم نفس نافذة القياس لكل حلقة. متوسط الإكمال المعروض هو متوسط حسابي للحلقات التي لها بيانات، وليس نسبة موحدة للجمهور كله.</p>
-    </article>
-    <p class="hint"><a href="podcast/analytics-guide-2027.md" target="_blank" rel="noopener">افتح دليل قياس أداء البودكاست — 2027</a></p>
+ target="_blank" rel="noopener">افتح دليل قياس أداء البودكاست — 2027</a></p>
     <div class="card podcast-card">
       <div class="card-head"><h3>الحلقات والسكريبتات</h3><span class="hint" id="podcastCount"></span></div>
       <div id="podcastEpisodes" class="podcast-episodes"><p class="hint">جارٍ تحميل الحلقات…</p></div>
@@ -147,42 +103,7 @@
     </article>
   </section>
 
-  <section id="tracking" class="panel">
-    <div class="section-head"><div><h2>التسجيل اليومي</h2><p>سجل أرقام الحسابات في نهاية اليوم أو في موعد ثابت كل أسبوع.</p></div></div>
-    <form id="metricsForm" class="card form-card">
-      <div class="form-grid">
-        <label>التاريخ<input type="date" id="metricDate" required min="2027-01-01" max="2027-12-31"></label>
-        <label>Instagram — إجمالي المتابعين<input type="number" min="0" id="igFollowers" placeholder="مثال: 1250"></label>
-        <label>Instagram — مشاهدات المحتوى<input type="number" min="0" id="igViews" placeholder="مشاهدات اليوم / الفترة"></label>
-        <label>Facebook — إجمالي المتابعين<input type="number" min="0" id="fbFollowers"></label>
-        <label>Facebook — مشاهدات المحتوى<input type="number" min="0" id="fbViews"></label>
-        <label>TikTok — إجمالي المتابعين<input type="number" min="0" id="ttFollowers"></label>
-        <label>TikTok — مشاهدات المحتوى<input type="number" min="0" id="ttViews"></label>
-        <label>YouTube — إجمالي المشتركين<input type="number" min="0" id="ytFollowers"></label>
-        <label>YouTube — مشاهدات المحتوى<input type="number" min="0" id="ytViews"></label>
-        <label>LinkedIn — المتابعون<input type="number" min="0" id="liFollowers"></label>
-        <label>رسائل الاستفسار<input type="number" min="0" id="inquiries"></label>
-        <label>الحجوزات المؤكدة<input type="number" min="0" id="bookings"></label>
-        <label>دخل الجلسات (جنيه)<input type="number" min="0" step="0.01" id="revenue"></label>
-      </div>
-      <label>ملاحظات اليوم<textarea id="metricNotes" rows="3" placeholder="أفضل محتوى، ملاحظة، سبب تغير الأرقام…"></textarea></label>
-      <div class="form-actions"><button class="btn btn-primary" type="submit">حفظ بيانات اليوم</button><span id="metricFeedback" class="hint"></span></div>
-    </form>
-    <div class="card"><div class="card-head"><h3>سجل الأيام</h3><button id="exportCsv" class="btn btn-light">تصدير CSV</button></div><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>IG متابعون</th><th>FB متابعون</th><th>TikTok</th><th>YouTube</th><th>استفسارات</th><th>حجوزات</th></tr></thead><tbody id="metricsRows"><tr><td colspan="7">لا توجد بيانات مسجلة حتى الآن.</td></tr></tbody></table></div></div>
-  </section>
 
-  <section id="reports" class="panel">
-    <div class="section-head"><div><h2>التقارير والتحليل</h2><p>مقارنة التنفيذ والنمو والتحويلات من الأرقام التي تسجلها.</p></div><button id="exportJson" class="btn btn-light">نسخة احتياطية JSON</button></div>
-    <div class="stats-grid compact">
-      <article class="stat-card"><span>متوسط المشاهدات المسجلة / يوم</span><strong id="avgViews">0</strong></article>
-      <article class="stat-card"><span>إجمالي دخل الجلسات</span><strong id="revenueTotal">0</strong><small>جنيه مصري</small></article>
-      <article class="stat-card"><span>تحويل الاستفسارات لحجوزات</span><strong id="conversionRate">—</strong></article>
-    </div>
-    <article class="card"><h3>التقدم حسب الشهر</h3><div id="monthlyReport" class="monthly-report"></div></article>
-    <p class="hint">تنبيه: الأرقام هنا مبنية على الإدخال اليدوي. لا تُعامل المشاهدات اليومية كأداء نهائي للمنشور إلا إذا سجلت القياس بنفس النافذة الزمنية كل مرة.</p>
-  </section>
-
-  <section id="metricool" class="panel">
     <div class="section-head">
       <div><h2>إحصائيات المنصات</h2><p>بيانات فعلية من Metricool للحسابات المتصلة — آخر 30 يومًا.</p></div>
       <button id="refreshMetricoolBtn" class="btn btn-primary">تحديث البيانات</button>
@@ -230,5 +151,5 @@ window.addEventListener("unhandledrejection",function(e){
   if(t){t.textContent="خطأ تشغيل: "+(r&&r.message?r.message:String(r));t.classList.add("show");}
 });
 </script>
-<script src="app.js?v=20261227-metricool-fix1" onerror="var t=document.getElementById('toast');if(t){t.textContent='تعذر تحميل app.js';t.classList.add('show');}"></script>
+<script src="app.js?v=20261227-auto-dashboard1" onerror="var t=document.getElementById('toast');if(t){t.textContent='تعذر تحميل app.js';t.classList.add('show');}"></script>
 </body></html>
