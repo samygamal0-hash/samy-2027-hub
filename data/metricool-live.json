@@ -1,0 +1,81 @@
+{
+  "brand": "Samy Gamal _ سامي جمال",
+  "timezone": "Africa/Cairo",
+  "period": {
+    "from": "2026-11-28",
+    "to": "2026-12-27",
+    "label": "آخر 30 يومًا"
+  },
+  "updatedAt": "2026-12-27T01:12:05.727Z",
+  "networks": {
+    "facebook": {
+      "followers": 1500,
+      "followersAsOf": "2026-12-26",
+      "views": 27,
+      "viewLabel": "زيارات الصفحة",
+      "interactions": 4,
+      "content": 1,
+      "contentLabel": "إجمالي المحتوى",
+      "reels": 0,
+      "reelViews": 0,
+      "stories": 0,
+      "followersGained": 3,
+      "followersLost": 6
+    },
+    "instagram": {
+      "followers": 293,
+      "followersAsOf": "2026-12-26",
+      "views": 2208,
+      "viewLabel": "مشاهدات الحساب",
+      "interactions": 684,
+      "content": 109,
+      "contentLabel": "إجمالي المحتوى",
+      "reels": 18,
+      "reelsViews": 9319,
+      "followersGained": 12,
+      "followersLost": 43
+    },
+    "threads": {
+      "followers": 54,
+      "followersAsOf": "2026-12-26",
+      "views": 2524,
+      "viewLabel": "مشاهدات المنشورات",
+      "interactions": 48,
+      "content": null,
+      "contentLabel": "المحتوى",
+      "profileViews": 23
+    },
+    "linkedin": {
+      "followers": 1181,
+      "followersAsOf": "2026-12-26",
+      "views": 1470,
+      "viewLabel": "مرات الظهور",
+      "interactions": 45,
+      "content": null,
+      "contentLabel": "عدد المنشورات",
+      "postImpressions": 994
+    },
+    "tiktok": {
+      "followers": 341,
+      "followersAsOf": "2026-12-24",
+      "views": 24231,
+      "viewLabel": "مشاهدات الفيديو",
+      "interactions": 358,
+      "content": 39,
+      "contentLabel": "الفيديوهات",
+      "profileViews": 108,
+      "newFollowers": 19
+    },
+    "youtube": {
+      "followers": 75,
+      "followersAsOf": "2026-12-27",
+      "views": 7518,
+      "viewLabel": "مشاهدات الفيديو",
+      "interactions": 0,
+      "content": 28,
+      "contentLabel": "الفيديوهات",
+      "subscribersGained": 21,
+      "subscribersLost": 2
+    }
+  }
+}
