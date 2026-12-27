@@ -6,7 +6,7 @@
   <title>SAMY 2027 | Content & Growth Hub</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261227-annual1">
+  <link rel="stylesheet" href="styles.css?v=20261227-editorial1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -23,6 +23,7 @@
     <button class="tab active" data-tab="dashboard">نظرة عامة</button>
     <button class="tab" data-tab="calendar">خطة المحتوى</button>
     <button class="tab" data-tab="studio">استوديو المحتوى</button>
+    <button class="tab" data-tab="distribution">دليل النشر والترويج</button>
     <button class="tab" data-tab="podcast">استوديو البودكاست</button>
     <button class="tab" data-tab="annual">تسجيل الإنجازات</button>
     <button class="tab" data-tab="metricool">إحصائيات المنصات</button>
@@ -71,6 +72,9 @@
         <button class="studio-asset" data-asset="caption">الكابشن</button>
         <button class="studio-asset" data-asset="hashtags">الهاشتاجات</button>
         <button class="studio-asset" data-asset="platform_versions">نسخ المنصات</button>
+        <button class="studio-asset" data-asset="production_spec">خطة التنفيذ والإنتاج</button>
+        <button class="studio-asset" data-asset="promotion_plan">خطة الترويج</button>
+        <button class="studio-asset" data-asset="additional_publications">منشورات إضافية للمناسبة</button>
       </div>
       <div class="studio-content-head"><div><h3 id="studioAssetTitle">وصف توليد الصورة</h3><p id="studioAssetHint" class="hint"></p></div><button id="copyStudioAsset" class="btn btn-primary" disabled>نسخ المحتوى</button></div>
       <pre id="studioContent" class="studio-content">جارٍ تحميل المحتوى…</pre>
@@ -78,6 +82,23 @@
     </div>
   </section>
 
+
+  <section id="distribution" class="panel">
+    <div class="section-head"><div><h2>دليل النشر والإنتاج والترويج</h2><p>قواعد موحدة لكل محتوى 2027 — علمية أولًا، وكل المنصات في خطة النشر.</p></div></div>
+    <article class="card editorial-principle"><h3>القاعدة الأساسية</h3><p><strong>نوع المحتوى يحدد شكل الأصل، وليس المنصة الحصرية.</strong> كل مادة تُنشر على Facebook وInstagram وTikTok وYouTube وLinkedIn وWhatsApp وTelegram، مع تكييف المقاس وطول النص وطريقة العرض.</p><p>لا نطارد الترند ولا ننشر مناسبة بلا رابط نفسي أو صحي أو اجتماعي واضح. لو مفيش زاوية علمية نافعة، لا ننشر عنها.</p></article>
+    <div class="editorial-grid">
+      <article class="card"><h3>1. Reel / Short</h3><p>فيديو رأسي 9:16 بدقة 1080×1920، بحد أقصى دقيقتين. Hook في أول 2–3 ثوانٍ، ترجمة عربية، غلاف مستقل، وصوت واضح. يُنشر كـReel وTikTok وYouTube Short وFacebook Reel، مع نسخ نصية مناسبة لباقي القنوات.</p></article>
+      <article class="card"><h3>2. Carousel — خمس صور متتابعة</h3><p>بالضبط 5 صور 1080×1350: (1) غلاف وHook، (2) تعريف، (3) شرح أو دليل، (4) مثال افتراضي أو خطوة عملية، (5) خلاصة وحدود ومصدر/CTA. نفس التسلسل يتحول إلى ألبوم في Facebook وPDF في LinkedIn وPhoto Mode/Voice-over في TikTok.</p></article>
+      <article class="card"><h3>3. Stories — أربع إلى خمس شرائح</h3><p>إطارات 9:16: سؤال، معلومة، مثال أو تصحيح، تفاعل، خلاصة. لا تظل حبيسة Stories؛ تتحول إلى بطاقة أو فيديو قصير أو منشور مجتمع حسب المنصة.</p></article>
+      <article class="card"><h3>4. منشور تحليلي + تصميم</h3><p>نص تحليلي مع تصميم ثابت واحد. LinkedIn يأخذ الصياغة المهنية والمراجع، لكن نفس الفكرة تُنشر على Facebook وInstagram وTikTok وYouTube Community وWhatsApp وTelegram.</p></article>
+      <article class="card"><h3>5. منشور تأملي + تصميم</h3><p>صورة واحدة وكابشن واضح وسؤال مجتمعي. لا نصنع فيديو جديدًا لمجرد ملء اليوم؛ التنوع الحقيقي يعني اختيار الصيغة الأنسب للفكرة.</p></article>
+      <article class="card"><h3>6. فيديو شرح / بودكاست</h3><p>فيديو الظهور أمام الكاميرا لا يتجاوز دقيقتين. لا نطلب حلقة طويلة جديدة؛ إذا وُجد تسجيل بودكاست مستقل، نقتطع منه مقطعًا قصيرًا مناسبًا ونوزعه على المنصات.</p></article>
+    </div>
+    <article class="card"><h3>خطة الترويج العضوي لكل قطعة</h3><ol><li>قبل النشر بـ12–24 ساعة: Story تمهيدية بسؤال أو مفارقة.</li><li>يوم النشر: انشر النسخ الملائمة على المنصات السبع.</li><li>بعد 3–6 ساعات: أعد مشاركة الفكرة مع سؤال واحد.</li><li>بعد 24–72 ساعة: أعد تدوير أفضل شريحة أو جملة أو لقطة بصيغة مختلفة.</li><li>أسبوعيًا: راجع الحفظ والمشاركة والاحتفاظ بالمشاهدة وزيارات الملف والنقرات والحجوزات، لا الإعجابات وحدها.</li></ol></article>
+    <article class="card"><h3>الإعلانات المدفوعة — إمتى وإزاي؟</h3><ul><li>اختبر المحتوى عضويًا أولًا؛ لا تروّج لكل منشور.</li><li>حملة وعي للمحتوى الأعلى فائدة واحتفاظًا، وقياس جودة التفاعل.</li><li>حملة حجز منفصلة فقط عند وجود صلة مباشرة بالخدمة، وتوجيه واضح لصفحة الخدمات.</li><li>اختبر رسالة أو تصميمًا واحدًا في كل مرة، وقيّم زيارات صفحة الحجز والاستفسارات والحجوزات الفعلية.</li><li>لا تستهدف أشخاصًا بناءً على تشخيصات أو بيانات صحية حساسة، ولا تستخدم التخويف أو وعود النتائج العلاجية.</li></ul><p><a href="https://samygamal0-hash.github.io/samy-professional-website/index.html?view=services" target="_blank" rel="noopener">صفحة الخدمات والحجز</a></p></article>
+    <article class="card"><h3>المناسبات المصرية التي لها زاوية نفسية واضحة</h3><ul><li><strong>25 يناير — عيد الشرطة:</strong> الصحة النفسية في المهن عالية المسؤولية والدعم المؤسسي، دون تعميم أو خطاب سياسي.</li><li><strong>14 فبراير — عيد الحب:</strong> الأمان والاحترام والحدود في العلاقات.</li><li><strong>21 مارس — عيد الأم في مصر:</strong> الصحة النفسية للأم والدعم وتقاسم المسؤوليات، بمنشور مستقل عن اليوم العالمي لمتلازمة داون.</li><li><strong>1 مايو — عيد العمال:</strong> أثر ظروف العمل على الصحة النفسية.</li><li><strong>4 نوفمبر — عيد الحب المصري:</strong> التعبير العملي عن التقدير في العلاقات اليومية.</li></ul><p class="hint">لن نضيف منشورًا تلقائيًا لمجرد مناسبة وطنية أو دينية؛ لازم تكون الزاوية النفسية أو الصحية حقيقية. تواريخ الأعياد المتغيرة تُراجع بعد الإعلان الرسمي.</p></article>
+    <article class="card"><h3>بوابة المراجعة العلمية قبل النشر</h3><ul><li>تعريف دقيق وعدم خلط المصطلحات.</li><li>تمييز الارتباط عن السببية، والدليل عن الرأي.</li><li>لا تشخيص من Reel أو قائمة علامات، ولا وصم أو وعود علاجية.</li><li>أمثلة افتراضية فقط، ولا حالات عملاء.</li><li>مصادر قابلة للتحقق وحدود واضحة للتعميم.</li><li>CTA مناسب وغير ضاغط؛ رابط الحجز لا يظهر في كل منشور.</li></ul></article>
+  </section>
   <section id="podcast" class="panel">
     <div class="section-head"><div><h2>استوديو البودكاست</h2><p>إنتاج حلقات فردية، حوارية، مع ضيوف، أو بصيغة سؤال وجواب.</p></div></div>
     <article class="card podcast-intro">
@@ -192,5 +213,5 @@ window.addEventListener("unhandledrejection",function(e){
   if(t){t.textContent="خطأ تشغيل: "+(r&&r.message?r.message:String(r));t.classList.add("show");}
 });
 </script>
-<script src="app.js?v=20261227-annual2" onerror="var t=document.getElementById('toast');if(t){t.textContent='تعذر تحميل app.js';t.classList.add('show');}"></script>
+<script src="app.js?v=20261227-editorial1" onerror="var t=document.getElementById('toast');if(t){t.textContent='تعذر تحميل app.js';t.classList.add('show');}"></script>
 </body></html>
