@@ -6,7 +6,7 @@
     "to": "2026-12-27",
     "label": "آخر 30 يومًا"
   },
-  "updatedAt": "2026-12-27T01:12:05.727Z",
+  "updatedAt": "2026-12-27T01:13:05.696Z",
   "networks": {
     "facebook": {
       "followers": 1500,
@@ -77,5 +77,6 @@
       "subscribersGained": 21,
       "subscribersLost": 2
     }
-  }
+  },
+  "updateNote": null
 }
