@@ -88,6 +88,42 @@
       <div id="podcastFormats" class="podcast-formats"></div>
       <p class="hint">كل حلقة تُراجع علميًا قبل التسجيل، وتُجهّز منها مقاطع قصيرة وعناوين وأوصاف ونسخ نشر تناسب المنصات.</p>
     </article>
+    <article class="card podcast-analytics">
+      <div class="card-head"><div><h3>نظرة عامة على أداء البودكاست</h3><p class="hint">سجل نتائج كل حلقة بعد النشر، وقارن الوصول والتفاعل والتحويل.</p></div><button id="exportPodcastMetrics" class="btn btn-light">تصدير CSV</button></div>
+      <div class="stats-grid compact podcast-analytics-stats">
+        <article class="stat-card"><span>حلقات لها بيانات</span><strong id="podcastTrackedCount">0 / 48</strong></article>
+        <article class="stat-card"><span>إجمالي التشغيلات والمشاهدات المسجلة</span><strong id="podcastConsumptionTotal">0</strong></article>
+        <article class="stat-card"><span>التفاعل (مشاركات + حفظ + تعليقات)</span><strong id="podcastEngagementTotal">0</strong></article>
+        <article class="stat-card"><span>نقرات الروابط</span><strong id="podcastClicksTotal">0</strong></article>
+        <article class="stat-card"><span>استفسارات</span><strong id="podcastInquiriesTotal">0</strong></article>
+        <article class="stat-card"><span>حجوزات</span><strong id="podcastBookingsTotal">0</strong></article>
+        <article class="stat-card"><span>متوسط إكمال الحلقة المسجل</span><strong id="podcastCompletionAverage">—</strong></article>
+      </div>
+      <h4>تسجيل أداء حلقة</h4>
+      <div class="form-grid podcast-metric-grid">
+        <label>الحلقة<select id="podcastMetricEpisode"></select></label>
+        <label>تاريخ قياس الأرقام<input type="date" id="podcastMetricDate"></label>
+        <label>Spotify — Plays (تشغيلات 30 ثانية فأكثر)<input type="number" min="0" id="spotifyPlays"></label>
+        <label>Apple / منصات أخرى — Downloads<input type="number" min="0" id="appleDownloads"></label>
+        <label>YouTube — Views<input type="number" min="0" id="youtubeViews"></label>
+        <label>Facebook — Views<input type="number" min="0" id="facebookViews"></label>
+        <label>Instagram — Views<input type="number" min="0" id="instagramViews"></label>
+        <label>TikTok — Views<input type="number" min="0" id="tiktokViews"></label>
+        <label>متوسط وقت الاستماع (دقيقة)<input type="number" min="0" step="0.1" id="averageMinutes"></label>
+        <label>نسبة إكمال الحلقة %<input type="number" min="0" max="100" step="0.1" id="completionRate"></label>
+        <label>المشاركات Shares<input type="number" min="0" id="shares"></label>
+        <label>عمليات الحفظ Saves<input type="number" min="0" id="saves"></label>
+        <label>التعليقات Comments<input type="number" min="0" id="comments"></label>
+        <label>نقرات رابط الحلقة / الحجز<input type="number" min="0" id="linkClicks"></label>
+        <label>استفسارات من الحلقة<input type="number" min="0" id="inquiries"></label>
+        <label>حجوزات منسوبة للحلقة<input type="number" min="0" id="bookings"></label>
+      </div>
+      <label>ملاحظات التحليل<textarea id="podcastMetricNotes" rows="2" placeholder="مثال: أعلى هبوط في أول دقيقة، أو زيادة المشاركات بعد مقطع معين…"></textarea></label>
+      <div class="form-actions"><button id="savePodcastMetrics" class="btn btn-primary">حفظ إحصائيات الحلقة</button></div>
+      <h4>مقارنة الحلقات</h4>
+      <div class="table-wrap"><table><thead><tr><th>الحلقة</th><th>الوصول المسجل*</th><th>مشاركات</th><th>حفظ</th><th>تعليقات</th><th>الإكمال</th><th>استفسارات</th><th>حجوزات</th><th>تاريخ القياس</th></tr></thead><tbody id="podcastMetricsRows"><tr><td colspan="9">لا توجد بيانات بعد.</td></tr></tbody></table></div>
+      <p class="hint">* مجموع أرقام التشغيل والمشاهدات عبر المنصات، وليس عدد أشخاص فريدين؛ قد يتكرر الشخص نفسه على أكثر من منصة. تُحفظ هذه الإحصائيات محليًا على هذا الجهاز حاليًا. استخدم تصدير CSV أو النسخة الاحتياطية، وسنربطها بقاعدة Supabase في خطوة منفصلة.</p>
+    </article>
     <div class="card podcast-card">
       <div class="card-head"><h3>الحلقات والسكريبتات</h3><span class="hint" id="podcastCount"></span></div>
       <div id="podcastEpisodes" class="podcast-episodes"><p class="hint">جارٍ تحميل الحلقات…</p></div>
