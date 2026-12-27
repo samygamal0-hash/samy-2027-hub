@@ -45,15 +45,28 @@
   </section>
 
   <section id="calendar" class="panel">
-    <div class="section-head"><div><h2>خطة المحتوى اليومية</h2><p>365 فكرة موزعة على مدار السنة — عدّل الحالة وسجل رابط النشر.</p></div></div>
-    <div class="toolbar">
-      <input id="searchInput" type="search" placeholder="ابحث في الأفكار أو البرامج…">
-      <select id="monthFilter"><option value="">كل الشهور</option></select>
-      <select id="statusFilter"><option value="">كل الحالات</option><option value="لم يبدأ">لم يبدأ</option><option value="قيد التجهيز">قيد التجهيز</option><option value="جاهز للنشر">جاهز للنشر</option><option value="تم النشر">تم النشر</option><option value="تم التأجيل">تم التأجيل</option></select>
+    <div class="section-head"><div><h2>التقويم الداخلي للمحتوى 2027</h2><p>تقويم شهري تفاعلي لكل يوم في السنة: نوع المادة، المناسبة، قرار النشر، وحالة التنفيذ.</p></div><span class="calendar-year-chip">365 يوم</span></div>
+    <div class="calendar-toolbar card">
+      <button id="calendarPrev" class="btn btn-light" aria-label="الشهر السابق">‹ السابق</button>
+      <div class="calendar-current"><b id="calendarMonthLabel">يناير 2027</b><small id="calendarMonthStats">31 يومًا</small></div>
+      <select id="calendarMonthSelect" aria-label="اختيار الشهر">${Array.from({length:12},(_,i)=>`<option value="${i}">${new Date(Date.UTC(2027,i,1)).toLocaleDateString("ar-EG",{month:"long",timeZone:"UTC"})}</option>`).join("")}</select>
+      <button id="calendarNext" class="btn btn-light" aria-label="الشهر التالي">التالي ›</button>
+      <button id="calendarToday" class="btn btn-primary">اليوم / أقرب يوم</button>
     </div>
     <div class="calendar-layout">
-      <div id="dayList" class="day-list"></div>
-      <aside id="dayDetail" class="card detail-card"><p class="hint">اختار يوم من القائمة لعرض تفاصيله وتحديث التنفيذ.</p></aside>
+      <div class="calendar-main">
+        <div class="calendar-legend"><span><i class="legend-dot video"></i> فيديو</span><span><i class="legend-dot image"></i> صورة / تصميم</span><span><i class="legend-dot story"></i> Stories</span><span><i class="legend-dot event"></i> مناسبة</span><span><i class="legend-dot published"></i> تم النشر</span></div>
+        <div id="calendarGrid" class="calendar-grid" aria-label="أيام الشهر"></div>
+        <details class="calendar-list-details"><summary>البحث وعرض الأيام في قائمة</summary>
+          <div class="toolbar calendar-search">
+            <input id="searchInput" type="search" placeholder="ابحث في الموضوع أو المناسبة أو البرنامج…">
+            <select id="monthFilter"><option value="">كل الشهور</option></select>
+            <select id="statusFilter"><option value="">كل الحالات</option><option value="لم يبدأ">لم يبدأ</option><option value="قيد التجهيز">قيد التجهيز</option><option value="جاهز للنشر">جاهز للنشر</option><option value="تم النشر">تم النشر</option><option value="تم التأجيل">تم التأجيل</option></select>
+          </div>
+          <div id="dayList" class="day-list"></div>
+        </details>
+      </div>
+      <aside id="dayDetail" class="card detail-card"><p class="hint">اختار أي يوم من التقويم لعرض تفاصيله.</p></aside>
     </div>
   </section>
 
