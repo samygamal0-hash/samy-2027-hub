@@ -167,7 +167,7 @@ function savePodcastEpisodeMetrics(){
   const fields=["spotifyPlays","appleDownloads","youtubeViews","facebookViews","instagramViews","tiktokViews","averageMinutes","completionRate","shares","saves","comments","linkClicks","inquiries","bookings"];
   const record={measuredAt:$("podcastMetricDate").value||new Date().toISOString().slice(0,10),notes:$("podcastMetricNotes").value||""};
   fields.forEach(k=>{const raw=$(k).value;record[k]=raw===""?null:Number(raw);});
-  podcastAnalytics[id]=record;saveLocal();renderPodcastAnalytics();toast("تم حفظ إحصائيات الحلقة على هذا الجهاز.");
+  podcastAnalytics[id]=record;saveLocal();await syncPodcastEpisodeMetrics(id);renderPodcastAnalytics();toast("تم حفظ إحصائيات الحلقة.");
 }
 function exportPodcastAnalytics(){
   const podcast=contentAssets.podcast_studio||{}, episodes=podcast.episodes||[];
@@ -257,7 +257,10 @@ async function loadRemote(){
   const {data,error}=await supabaseClient.from("daily_logs").select("*");
   if(error){toast("تعذر تحميل البيانات: "+error.message);return;}
   (data||[]).forEach(row=>{logs[row.log_date]={status:row.status,published_url:row.published_url,content_notes:row.content_notes};metrics[row.log_date]=row.metrics||{};});
-  saveLocal();renderAll();setConnection(true);
+  const podcastResult=await supabaseClient.from("podcast_episode_metrics").select("*");
+  if(podcastResult.error){toast("تعذر تحميل إحصائيات البودكاست من Supabase. شغّل تحديث supabase-schema.sql أولًا.");}
+  else (podcastResult.data||[]).forEach(row=>{podcastAnalytics[row.episode_id]=row.metrics||{};});
+  saveLocal();renderAll();renderPodcastAnalytics();setConnection(true);
 }
 async function syncOne(date){
   if(!supabaseClient||!currentUser)return;
@@ -265,10 +268,16 @@ async function syncOne(date){
   const {error}=await supabaseClient.from("daily_logs").upsert({user_id:currentUser.id,log_date:date,status:l.status,published_url:l.published_url||"",content_notes:l.content_notes||"",metrics:m,updated_at:new Date().toISOString()},{onConflict:"user_id,log_date"});
   if(error)toast("حفظ محليًا، وتعذرت المزامنة: "+error.message);
 }
+async function syncPodcastEpisodeMetrics(episodeId){
+  if(!supabaseClient||!currentUser||!podcastAnalytics[episodeId])return;
+  const {error}=await supabaseClient.from("podcast_episode_metrics").upsert({user_id:currentUser.id,episode_id:episodeId,metrics:podcastAnalytics[episodeId],updated_at:new Date().toISOString()},{onConflict:"user_id,episode_id"});
+  if(error)toast("حُفظت الإحصائيات محليًا، وتعذرت مزامنتها: "+error.message);
+}
 async function syncAll(){
   if(!supabaseClient||!currentUser)return;
   const dates=[...new Set([...Object.keys(logs),...Object.keys(metrics)])];
   for(const d of dates)await syncOne(d);
+  for(const id of Object.keys(podcastAnalytics))await syncPodcastEpisodeMetrics(id);
 }
 function initTabs(){
   document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
@@ -298,7 +307,7 @@ async function boot(){
   $("metricsForm").onsubmit=async e=>{e.preventDefault();const d=$("metricDate").value;if(!d)return;const obj={};METRIC_FIELDS.forEach(k=>{const v=$(k).value;obj[k]=v===""?null:Number(v);});obj.notes=$("metricNotes").value;metrics[d]=obj;saveLocal();await syncOne(d);renderAll();$("metricFeedback").textContent="تم حفظ بيانات "+d;toast("تم حفظ أرقام اليوم");};
   $("exportCsv").onclick=exportCsv;$("exportJson").onclick=()=>download("samy-2027-backup.json",backup(),"application/json");$("downloadBackup").onclick=()=>download("samy-2027-backup.json",backup(),"application/json");
   $("importBackup").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());logs=data.logs||{};metrics=data.metrics||{};podcastAnalytics=data.podcastAnalytics||{};saveLocal();await syncAll();renderAll();toast("تم استيراد النسخة الاحتياطية");}catch{toast("ملف النسخة الاحتياطية غير صالح");}};
-  $("resetLocal").onclick=()=>{if(confirm("هل أنت متأكد؟ سيتم مسح بيانات هذا المتصفح فقط.")){logs={};metrics={};saveLocal();renderAll();toast("تم مسح بيانات المتصفح");}};
+  $("resetLocal").onclick=()=>{if(confirm("هل أنت متأكد؟ سيتم مسح بيانات هذا المتصفح فقط.")){logs={};metrics={};podcastAnalytics={};saveLocal();renderAll();toast("تم مسح بيانات المتصفح");}};
   $("connectSupabase").onclick=async()=>{const c=configFromUI();if(!c.url||!c.key){toast("أدخل الرابط والمفتاح العام أولًا");return;}toast("جارٍ اختبار الاتصال…");try{await connect(c.url,c.key);toast("تم الاتصال بقاعدة البيانات.");}catch(error){toast("فشل الاتصال: "+authErrorMessage(error));}};
   $("disconnectSupabase").onclick=async()=>{try{if(supabaseClient)await supabaseClient.auth.signOut();}catch(error){console.warn("تعذر إنهاء جلسة Supabase:",error);}supabaseClient=null;currentUser=null;localStorage.removeItem("samy2027_supabase");setConnection(false);$("authFeedback").textContent="تم فصل الاتصال من هذا المتصفح.";toast("تم فصل الاتصال");};
   $("signUp").onclick=async()=>{try{if(!supabaseClient)throw new Error("اختبر الاتصال بقاعدة البيانات أولًا.");const email=$("authEmail").value.trim(),password=$("authPassword").value;if(!email||!password)throw new Error("اكتب البريد الإلكتروني وكلمة المرور أولًا.");const {data,error}=await supabaseClient.auth.signUp({email,password});if(error)throw error;$("authFeedback").textContent=data.user&&!data.session?"تم إرسال رسالة تأكيد إلى بريدك الإلكتروني. افتحها ثم سجّل الدخول.":"تم إنشاء الحساب بنجاح.";if(data.user&&!data.session)toast("راجع بريدك لتأكيد الحساب.");}catch(error){$("authFeedback").textContent=authErrorMessage(error);toast("تعذر إنشاء الحساب: "+authErrorMessage(error));}};
