@@ -1,11 +1,11 @@
 const $ = (id) => document.getElementById(id);
 const STORAGE_KEY = "samy2027_hub_v1";
 const METRIC_FIELDS = ["igFollowers","igViews","fbFollowers","fbViews","ttFollowers","ttViews","ytFollowers","ytViews","liFollowers","inquiries","bookings","revenue"];
-let plan = [], logs = {}, metrics = {}, selectedDate = null, supabaseClient = null, currentUser = null, contentAssets = { days: {} }, studioDate = null, studioAsset = "image_prompt_portrait";
+let plan = [], logs = {}, metrics = {}, podcastAnalytics = {}, selectedDate = null, supabaseClient = null, currentUser = null, contentAssets = { days: {} }, studioDate = null, studioAsset = "image_prompt_portrait";
 
 const fmtNum = n => Number(n || 0).toLocaleString("en-US");
-const getLocal = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {logs:{},metrics:{}}; } catch { return {logs:{},metrics:{}}; } };
-function saveLocal(){ localStorage.setItem(STORAGE_KEY, JSON.stringify({logs,metrics})); }
+const getLocal = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {logs:{},metrics:{},podcastAnalytics:{}}; } catch { return {logs:{},metrics:{},podcastAnalytics:{}}; } };
+function saveLocal(){ localStorage.setItem(STORAGE_KEY, JSON.stringify({logs,metrics,podcastAnalytics})); }
 function toast(msg){ const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600); }
 function statusClass(s){ return s==="تم النشر"?"done":s==="قيد التجهيز"||s==="جاهز للنشر"?"progressing":""; }
 function getPlan(date){ return plan.find(x=>x.date===date); }
@@ -130,6 +130,53 @@ function renderPodcast(){
   episodes.querySelectorAll(".podcast-copy-youtube-title").forEach(btn=>btn.onclick=()=>{const ep=items[Number(btn.dataset.episode)];if(ep?.youtube_title)copyTextValue(ep.youtube_title);});
   episodes.querySelectorAll(".podcast-copy-youtube-description").forEach(btn=>btn.onclick=()=>{const ep=items[Number(btn.dataset.episode)];if(ep?.youtube_description)copyTextValue(ep.youtube_description+"\n\n"+((ep.platform_hashtags||{}).YouTube||[]).join(" "));});
 }
+
+function renderPodcastAnalytics(){
+  const podcast=contentAssets.podcast_studio||{}, episodes=podcast.episodes||[];
+  const select=$("podcastMetricEpisode"), table=$("podcastMetricsRows");
+  if(!select||!table)return;
+  const previous=select.value;
+  select.innerHTML=episodes.map(ep=>'<option value="'+esc(ep.id)+'">'+esc(ep.title)+'</option>').join("");
+  if(previous&&episodes.some(ep=>ep.id===previous))select.value=previous;
+  const tracked=Object.values(podcastAnalytics||{});
+  const sum=k=>tracked.reduce((n,x)=>n+Number(x[k]||0),0);
+  const consumption=sum("spotifyPlays")+sum("appleDownloads")+sum("youtubeViews")+sum("facebookViews")+sum("instagramViews")+sum("tiktokViews");
+  const engagement=sum("shares")+sum("saves")+sum("comments");
+  const clicks=sum("linkClicks"), inquiries=sum("inquiries"), bookings=sum("bookings");
+  const completionValues=tracked.map(x=>Number(x.completionRate)).filter(x=>Number.isFinite(x)&&x>0);
+  $("podcastTrackedCount").textContent=tracked.length+" / "+episodes.length;
+  $("podcastConsumptionTotal").textContent=fmtNum(consumption);
+  $("podcastEngagementTotal").textContent=fmtNum(engagement);
+  $("podcastClicksTotal").textContent=fmtNum(clicks);
+  $("podcastInquiriesTotal").textContent=fmtNum(inquiries);
+  $("podcastBookingsTotal").textContent=fmtNum(bookings);
+  $("podcastCompletionAverage").textContent=completionValues.length?(completionValues.reduce((a,b)=>a+b,0)/completionValues.length).toFixed(1)+"%":"—";
+  table.innerHTML=episodes.map(ep=>{
+    const x=podcastAnalytics[ep.id]||{};
+    const views=["spotifyPlays","appleDownloads","youtubeViews","facebookViews","instagramViews","tiktokViews"].reduce((n,k)=>n+Number(x[k]||0),0);
+    return '<tr><td>'+esc(ep.title)+'</td><td>'+fmtNum(views)+'</td><td>'+fmtNum(x.shares||0)+'</td><td>'+fmtNum(x.saves||0)+'</td><td>'+fmtNum(x.comments||0)+'</td><td>'+(x.completionRate?esc(x.completionRate)+"%":"—")+'</td><td>'+fmtNum(x.inquiries||0)+'</td><td>'+fmtNum(x.bookings||0)+'</td><td>'+(x.measuredAt?esc(x.measuredAt):"—")+'</td></tr>';
+  }).join("")||'<tr><td colspan="9">لا توجد حلقات في قاعدة البيانات.</td></tr>';
+  const current=podcastAnalytics[select.value]||{};
+  const fields=["spotifyPlays","appleDownloads","youtubeViews","facebookViews","instagramViews","tiktokViews","averageMinutes","completionRate","shares","saves","comments","linkClicks","inquiries","bookings"];
+  fields.forEach(k=>{const el($(k));});
+  fields.forEach(k=>{const el=$(k);if(el&&document.activeElement!==el)el.value=current[k]??"";});
+  const date=$("podcastMetricDate");if(date&&document.activeElement!==date)date.value=current.measuredAt||new Date().toISOString().slice(0,10);
+}
+function savePodcastEpisodeMetrics(){
+  const id=$("podcastMetricEpisode").value;if(!id)return;
+  const fields=["spotifyPlays","appleDownloads","youtubeViews","facebookViews","instagramViews","tiktokViews","averageMinutes","completionRate","shares","saves","comments","linkClicks","inquiries","bookings"];
+  const record={measuredAt:$("podcastMetricDate").value||new Date().toISOString().slice(0,10),notes:$("podcastMetricNotes").value||""};
+  fields.forEach(k=>{const raw=$(k).value;record[k]=raw===""?null:Number(raw);});
+  podcastAnalytics[id]=record;saveLocal();renderPodcastAnalytics();toast("تم حفظ إحصائيات الحلقة على هذا الجهاز.");
+}
+function exportPodcastAnalytics(){
+  const podcast=contentAssets.podcast_studio||{}, episodes=podcast.episodes||[];
+  const cols=["episode_id","title","measured_at","spotify_plays","apple_downloads","youtube_views","facebook_views","instagram_views","tiktok_views","average_minutes","completion_rate","shares","saves","comments","link_clicks","inquiries","bookings","notes"];
+  const rows=episodes.filter(ep=>podcastAnalytics[ep.id]).map(ep=>{const x=podcastAnalytics[ep.id];return [ep.id,ep.title,x.measuredAt,...["spotifyPlays","appleDownloads","youtubeViews","facebookViews","instagramViews","tiktokViews","averageMinutes","completionRate","shares","saves","comments","linkClicks","inquiries","bookings"].map(k=>x[k]??""),x.notes||""];});
+  const csv=[cols,...rows].map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");
+  download("wase3-el-taree2-podcast-analytics.csv","\\uFEFF"+csv,"text/csv;charset=utf-8");
+}
+
 async function copyTextValue(textValue){
   try{await navigator.clipboard.writeText(textValue);toast("تم النسخ.");}
   catch{const area=document.createElement("textarea");area.value=textValue;document.body.appendChild(area);area.select();const ok=document.execCommand("copy");area.remove();toast(ok?"تم النسخ.":"تعذر النسخ تلقائيًا؛ اضغط مطولًا على النص لنسخه.");}
@@ -167,7 +214,7 @@ function renderReports(){
 }
 function renderAll(){renderDashboard();renderPlan();renderMetrics();renderReports();}
 function download(name,content,type){const a=document.createElement("a"),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
-function backup(){return JSON.stringify({version:1,exportedAt:new Date().toISOString(),logs,metrics},null,2);}
+function backup(){return JSON.stringify({version:2,exportedAt:new Date().toISOString(),logs,metrics,podcastAnalytics},null,2);}
 function exportCsv(){const cols=["date",...METRIC_FIELDS,"notes"];const rows=Object.keys(metrics).sort().map(d=>[d,...METRIC_FIELDS.map(k=>metrics[d][k]??""),metrics[d].notes??""]);const csv=[cols,...rows].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");download("samy-2027-metrics.csv","\uFEFF"+csv,"text/csv;charset=utf-8");}
 function configFromUI(){
   let url=$("supabaseUrl").value.trim().replace(/\/+$/,"");
@@ -229,6 +276,9 @@ function initTabs(){
   document.querySelectorAll("[data-asset]").forEach(b=>b.onclick=()=>{studioAsset=b.dataset.asset;renderStudio();});
   $("copyStudioAsset").onclick=copyStudioAsset;
   renderPodcast();
+  $("podcastMetricEpisode").onchange=renderPodcastAnalytics;
+  $("savePodcastMetrics").onclick=savePodcastEpisodeMetrics;
+  $("exportPodcastMetrics").onclick=exportPodcastAnalytics;
   document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>showTab(b.dataset.go));
 }
 function showTab(id){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===id));}
@@ -241,13 +291,13 @@ async function boot(){
   try{const podcastRes=await fetch("data/podcast-2027.json?v=20261227-review1",{cache:"no-store"});if(!podcastRes.ok)throw new Error("HTTP "+podcastRes.status);contentAssets.podcast_studio=await podcastRes.json();}catch(error){console.error("تعذر تحميل مكتبة البودكاست:",error);contentAssets.podcast_studio={formats:[],episodes:[]};}
   if(!contentAssets||typeof contentAssets!=="object")contentAssets={days:{}};
   contentAssets.days??={};
-  const local=getLocal();logs=local.logs||{};metrics=local.metrics||{};
+  const local=getLocal();logs=local.logs||{};metrics=local.metrics||{};podcastAnalytics=local.podcastAnalytics||{};
   initMonthFilter();initTabs();$("authButton").onclick=()=>showTab("settings");selectedDate=plan[0].date;studioDate=selectedDate;fillMetrics("2027-01-01");renderAll();renderDetail();renderStudio();renderPodcast();
   $("searchInput").oninput=renderPlan;$("monthFilter").onchange=renderPlan;$("statusFilter").onchange=renderPlan;
   $("metricDate").onchange=()=>fillMetrics($("metricDate").value);
   $("metricsForm").onsubmit=async e=>{e.preventDefault();const d=$("metricDate").value;if(!d)return;const obj={};METRIC_FIELDS.forEach(k=>{const v=$(k).value;obj[k]=v===""?null:Number(v);});obj.notes=$("metricNotes").value;metrics[d]=obj;saveLocal();await syncOne(d);renderAll();$("metricFeedback").textContent="تم حفظ بيانات "+d;toast("تم حفظ أرقام اليوم");};
   $("exportCsv").onclick=exportCsv;$("exportJson").onclick=()=>download("samy-2027-backup.json",backup(),"application/json");$("downloadBackup").onclick=()=>download("samy-2027-backup.json",backup(),"application/json");
-  $("importBackup").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());logs=data.logs||{};metrics=data.metrics||{};saveLocal();await syncAll();renderAll();toast("تم استيراد النسخة الاحتياطية");}catch{toast("ملف النسخة الاحتياطية غير صالح");}};
+  $("importBackup").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());logs=data.logs||{};metrics=data.metrics||{};podcastAnalytics=data.podcastAnalytics||{};saveLocal();await syncAll();renderAll();toast("تم استيراد النسخة الاحتياطية");}catch{toast("ملف النسخة الاحتياطية غير صالح");}};
   $("resetLocal").onclick=()=>{if(confirm("هل أنت متأكد؟ سيتم مسح بيانات هذا المتصفح فقط.")){logs={};metrics={};saveLocal();renderAll();toast("تم مسح بيانات المتصفح");}};
   $("connectSupabase").onclick=async()=>{const c=configFromUI();if(!c.url||!c.key){toast("أدخل الرابط والمفتاح العام أولًا");return;}toast("جارٍ اختبار الاتصال…");try{await connect(c.url,c.key);toast("تم الاتصال بقاعدة البيانات.");}catch(error){toast("فشل الاتصال: "+authErrorMessage(error));}};
   $("disconnectSupabase").onclick=async()=>{try{if(supabaseClient)await supabaseClient.auth.signOut();}catch(error){console.warn("تعذر إنهاء جلسة Supabase:",error);}supabaseClient=null;currentUser=null;localStorage.removeItem("samy2027_supabase");setConnection(false);$("authFeedback").textContent="تم فصل الاتصال من هذا المتصفح.";toast("تم فصل الاتصال");};
