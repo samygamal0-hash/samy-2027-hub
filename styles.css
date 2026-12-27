@@ -62,3 +62,6 @@
 .annual-table{min-width:620px}
 .annual-table .btn{padding:6px 9px;font-size:10px}
 @media(max-width:650px){.annual-summary{grid-template-columns:1fr 1fr}.annual-category-summary{grid-template-columns:1fr 1fr}.annual-year-label{display:block}.annual-year-label select{margin-top:5px}}
+
+/* Editorial distribution and promotion guide */
+.editorial-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:14px 0}.editorial-grid .card{min-width:0}.editorial-grid p,.editorial-principle p,.panel#distribution li{font-size:12px;line-height:2;color:var(--muted)}.editorial-grid h3,.panel#distribution h3{color:var(--blue)}.editorial-principle{border-inline-start:4px solid var(--blue);background:#f6fbfd}.panel#distribution article{margin-bottom:14px}.panel#distribution ol,.panel#distribution ul{padding-inline-start:22px;line-height:2.1}.panel#distribution a{color:var(--blue);font-weight:700}@media(max-width:650px){.editorial-grid{grid-template-columns:1fr}}
