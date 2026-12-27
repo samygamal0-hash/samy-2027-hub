@@ -27,7 +27,7 @@ function renderPlan(){
   const q=$("searchInput").value.trim().toLowerCase(), month=$("monthFilter").value, status=$("statusFilter").value;
   const filtered=plan.filter(p=>(!month||p.month===month)&&(!status||getLog(p.date).status===status)&&(!q||[p.title,p.series,p.month,p.pillar,p.task].join(" ").toLowerCase().includes(q)));
   $("dayList").innerHTML=filtered.map(p=>{const s=getLog(p.date).status;return `<button class="day-row ${selectedDate===p.date?"selected":""}" data-date="${p.date}"><span class="day-date">${p.date}<br>${esc(p.weekday)}</span><span class="day-info"><b>${esc(p.title)}</b><small>${esc(p.series)} · ${esc(p.format)}</small></span><span class="status ${statusClass(s)}">${esc(s)}</span></button>`}).join("") || '<div class="card">لا توجد نتائج مطابقة.</div>';
-  document.querySelectorAll(".day-row").forEach(b=>b.addEventListener("click",()=>{selectedDate=b.dataset.date;renderPlan();renderDetail();}));
+  document.querySelectorAll(".day-row").forEach(b=>b.addEventListener("click",()=>{selectedDate=b.dataset.date;calendarMonth=Number(selectedDate.slice(5,7))-1;renderCalendar();renderPlan();renderDetail();}));
   if(!selectedDate && filtered.length){selectedDate=filtered[0].date;renderPlan();renderDetail();}
 }
 function getAsset(date){return contentAssets?.days?.[date]||{};}
@@ -444,7 +444,7 @@ function initTabs(){
   $("calendarPrev").onclick=()=>{calendarMonth=Math.max(0,calendarMonth-1);renderCalendar();};
   $("calendarNext").onclick=()=>{calendarMonth=Math.min(11,calendarMonth+1);renderCalendar();};
   $("calendarMonthSelect").onchange=()=>{calendarMonth=Number($("calendarMonthSelect").value);renderCalendar();};
-  $("calendarToday").onclick=()=>{const now=new Date();if(now.getFullYear()===2027){calendarMonth=now.getMonth();selectedDate=now.toISOString().slice(0,10);}else{calendarMonth=0;selectedDate=plan[0]?.date||"2027-01-01";}renderCalendar();renderDetail();};
+  $("calendarToday").onclick=()=>{const now=new Date();if(now.getFullYear()===2027){calendarMonth=now.getMonth();selectedDate=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");}else{calendarMonth=0;selectedDate=plan[0]?.date||"2027-01-01";}renderCalendar();renderDetail();};
   document.querySelectorAll("[data-asset]").forEach(b=>b.onclick=()=>{studioAsset=b.dataset.asset;renderStudio();});
   $("copyStudioAsset").onclick=copyStudioAsset;
   renderPodcast();
@@ -461,7 +461,7 @@ async function boot(){
   if(!contentAssets||typeof contentAssets!=="object")contentAssets={days:{}};
   contentAssets.days??={};
   const local=getLocal();logs=local.logs||{};metrics=local.metrics||{};podcastAnalytics=local.podcastAnalytics||{};annualRecords=Array.isArray(local.annualRecords)?local.annualRecords:[];
-  initMonthFilter();initTabs();$("authButton").onclick=()=>showTab("settings");const now=new Date();calendarMonth=now.getFullYear()===2027?now.getMonth():0;selectedDate=now.getFullYear()===2027?now.toISOString().slice(0,10):plan[0].date;studioDate=selectedDate;renderAll();renderDetail();renderStudio();renderPodcast();loadMetricoolLive();$("refreshMetricoolBtn").onclick=()=>loadMetricoolLive(true);
+  initMonthFilter();initTabs();$("authButton").onclick=()=>showTab("settings");const now=new Date();calendarMonth=now.getFullYear()===2027?now.getMonth():0;selectedDate=now.getFullYear()===2027?[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-"):plan[0].date;studioDate=selectedDate;renderAll();renderDetail();renderStudio();renderPodcast();loadMetricoolLive();$("refreshMetricoolBtn").onclick=()=>loadMetricoolLive(true);
   $("searchInput").oninput=renderPlan;$("monthFilter").onchange=renderPlan;$("statusFilter").onchange=renderPlan;
   $("downloadBackup").onclick=()=>download("samy-2027-backup.json",backup(),"application/json");
   $("annualRecordDate").value=new Date().toISOString().slice(0,10);
