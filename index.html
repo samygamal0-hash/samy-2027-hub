@@ -6,7 +6,7 @@
   <title>SAMY 2027 | Content & Growth Hub</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261227-6">
+  <link rel="stylesheet" href="styles.css?v=20261227-annual1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -24,6 +24,7 @@
     <button class="tab" data-tab="calendar">خطة المحتوى</button>
     <button class="tab" data-tab="studio">استوديو المحتوى</button>
     <button class="tab" data-tab="podcast">استوديو البودكاست</button>
+    <button class="tab" data-tab="annual">تسجيل الإنجازات</button>
     <button class="tab" data-tab="metricool">إحصائيات المنصات</button>
     <button class="tab" data-tab="settings">الإعدادات</button>
   </nav>
@@ -104,6 +105,47 @@
   </section>
 
 
+
+  <section id="annual" class="panel">
+    <div class="section-head"><div><h2>تسجيل الإنجازات</h2><p>سجل إنجازاتك المهنية خلال السنة، بدون أسماء أو بيانات عملاء.</p></div><button id="exportAnnualRecords" class="btn btn-light">تصدير السجل لتحليله هنا</button></div>
+    <div class="stats-grid annual-summary">
+      <article class="stat-card"><span>إجمالي الإنجازات</span><strong id="annualTotal">0</strong><small>حسب السجلات المحفوظة</small></article>
+      <article class="stat-card"><span>عدد مرات التسجيل</span><strong id="annualEntries">0</strong><small>سجل مستقل لكل إنجاز</small></article>
+      <article class="stat-card"><span>إنجازات السنة المختارة</span><strong id="annualYearTotal">0</strong><small>يمكن تغيير السنة</small></article>
+    </div>
+    <article class="card form-card annual-form">
+      <h3>إضافة إنجاز جديد</h3>
+      <div class="form-grid">
+        <label>نوع الإنجاز<select id="annualRecordCategory">
+          <option value="حجز جلسة جديدة">حجز جلسة جديدة</option>
+          <option value="تنفيذ جلسة">تنفيذ جلسة</option>
+          <option value="طلب محاضرة جديد">طلب محاضرة جديد</option>
+          <option value="تنفيذ محاضرة">تنفيذ محاضرة</option>
+          <option value="ورشة أو تدريب">ورشة أو تدريب</option>
+          <option value="تعاون مؤسسي">تعاون مؤسسي</option>
+          <option value="حلقة بودكاست">حلقة بودكاست</option>
+          <option value="شهادة أو اعتماد مهني">شهادة أو اعتماد مهني</option>
+          <option value="إنجاز آخر">إنجاز آخر</option>
+        </select></label>
+        <label>التاريخ<input id="annualRecordDate" type="date" required></label>
+        <label>العدد<input id="annualRecordQuantity" type="number" min="1" step="1" value="1" required></label>
+      </div>
+      <label>وصف مختصر (اختياري)<textarea id="annualRecordNotes" rows="2" maxlength="500" placeholder="مثال: محاضرة توعوية عن القلق — بدون أسماء أو بيانات شخصية."></textarea></label>
+      <div class="form-actions"><button id="saveAnnualRecord" class="btn btn-primary">حفظ الإنجاز</button><span class="hint" id="annualSaveHint">يُحفظ محليًا، ويُزامن مع قاعدة البيانات عند تسجيل الدخول.</span></div>
+    </article>
+    <article class="card annual-list-card">
+      <div class="card-head"><h3>ملخص الإنجازات</h3><label class="annual-year-label">السنة<select id="annualYear"><option>2026</option><option selected>2027</option><option>2028</option><option>2029</option><option>2030</option></select></label></div>
+      <div id="annualCategorySummary" class="annual-category-summary"></div>
+      <h3 class="annual-month-title">التوزيع الشهري</h3>
+      <div id="annualMonthlySummary" class="monthly-report"></div>
+    </article>
+    <article class="card annual-list-card">
+      <div class="card-head"><h3>السجل المسجل</h3><span id="annualRecordCount" class="hint"></span></div>
+      <div class="table-wrap"><table class="annual-table"><thead><tr><th>التاريخ</th><th>النوع</th><th>العدد</th><th>الوصف</th><th>إجراء</th></tr></thead><tbody id="annualRecordsRows"><tr><td colspan="5">لا توجد إنجازات مسجلة بعد.</td></tr></tbody></table></div>
+    </article>
+  </section>
+
+  <section id="metricool" class="panel">
     <div class="section-head">
       <div><h2>إحصائيات المنصات</h2><p>بيانات فعلية من Metricool للحسابات المتصلة — آخر 30 يومًا.</p></div>
       <button id="refreshMetricoolBtn" class="btn btn-primary">تحديث البيانات</button>
@@ -119,7 +161,7 @@
     <div class="section-head"><div><h2>الإعدادات والنسخ الاحتياطي</h2><p>اربط قاعدة بياناتك لو عايز نفس البيانات تظهر على كل أجهزتك.</p></div></div>
     <article class="card">
       <h3>ربط Supabase</h3>
-      <p>أنشئ مشروع Supabase، ثم نفّذ أو أعد تشغيل ملف <code>supabase-schema.sql</code> بعد تحديثه لإضافة جدول إحصائيات البودكاست، ثم أدخل Project URL والمفتاح العام Publishable أو anon public هنا.</p>
+      <p>أنشئ مشروع Supabase، ثم نفّذ أو أعد تشغيل ملف <code>supabase-schema.sql</code> بعد تحديثه لإضافة سجل الإنجازات السنوي، ثم أدخل Project URL والمفتاح العام Publishable أو anon public هنا.</p>
       <label>Supabase Project URL<input id="supabaseUrl" type="url" placeholder="https://xxxx.supabase.co"></label>
       <label>Supabase Publishable key أو anon public key<textarea id="supabaseKey" rows="2" placeholder="الصق المفتاح العام sb_publishable_ أو anon"></textarea></label>
       <div class="form-actions"><button id="connectSupabase" class="btn btn-primary">حفظ الإعدادات والاتصال</button><button id="disconnectSupabase" class="btn btn-light">فصل الاتصال</button></div>
@@ -151,5 +193,5 @@ window.addEventListener("unhandledrejection",function(e){
   if(t){t.textContent="خطأ تشغيل: "+(r&&r.message?r.message:String(r));t.classList.add("show");}
 });
 </script>
-<script src="app.js?v=20261227-auto-dashboard1" onerror="var t=document.getElementById('toast');if(t){t.textContent='تعذر تحميل app.js';t.classList.add('show');}"></script>
+<script src="app.js?v=20261227-annual1" onerror="var t=document.getElementById('toast');if(t){t.textContent='تعذر تحميل app.js';t.classList.add('show');}"></script>
 </body></html>
