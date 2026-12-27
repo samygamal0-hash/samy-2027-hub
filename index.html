@@ -92,7 +92,10 @@
       <div class="card-head"><div><h3>نظرة عامة على أداء البودكاست</h3><p class="hint">سجل نتائج كل حلقة بعد النشر، وقارن الوصول والتفاعل والتحويل.</p></div><button id="exportPodcastMetrics" class="btn btn-light">تصدير CSV</button></div>
       <div class="stats-grid compact podcast-analytics-stats">
         <article class="stat-card"><span>حلقات لها بيانات</span><strong id="podcastTrackedCount">0 / 48</strong></article>
-        <article class="stat-card"><span>إجمالي التشغيلات والمشاهدات المسجلة</span><strong id="podcastConsumptionTotal">0</strong></article>
+        <article class="stat-card"><span>Spotify Plays</span><strong id="podcastSpotifyTotal">0</strong></article>
+        <article class="stat-card"><span>Apple / منصات أخرى — Downloads</span><strong id="podcastDownloadsTotal">0</strong></article>
+        <article class="stat-card"><span>YouTube Views</span><strong id="podcastYoutubeTotal">0</strong></article>
+        <article class="stat-card"><span>مشاهدات السوشيال (FB + IG + TikTok)</span><strong id="podcastSocialTotal">0</strong></article>
         <article class="stat-card"><span>التفاعل (مشاركات + حفظ + تعليقات)</span><strong id="podcastEngagementTotal">0</strong></article>
         <article class="stat-card"><span>نقرات الروابط</span><strong id="podcastClicksTotal">0</strong></article>
         <article class="stat-card"><span>استفسارات</span><strong id="podcastInquiriesTotal">0</strong></article>
@@ -121,8 +124,8 @@
       <label>ملاحظات التحليل<textarea id="podcastMetricNotes" rows="2" placeholder="مثال: أعلى هبوط في أول دقيقة، أو زيادة المشاركات بعد مقطع معين…"></textarea></label>
       <div class="form-actions"><button id="savePodcastMetrics" class="btn btn-primary">حفظ إحصائيات الحلقة</button></div>
       <h4>مقارنة الحلقات</h4>
-      <div class="table-wrap"><table><thead><tr><th>الحلقة</th><th>الوصول المسجل*</th><th>مشاركات</th><th>حفظ</th><th>تعليقات</th><th>الإكمال</th><th>استفسارات</th><th>حجوزات</th><th>تاريخ القياس</th></tr></thead><tbody id="podcastMetricsRows"><tr><td colspan="9">لا توجد بيانات بعد.</td></tr></tbody></table></div>
-      <p class="hint">* مجموع أرقام التشغيل والمشاهدات عبر المنصات، وليس عدد أشخاص فريدين؛ قد يتكرر الشخص نفسه على أكثر من منصة. تُحفظ هذه الإحصائيات محليًا على هذا الجهاز حاليًا. استخدم تصدير CSV أو النسخة الاحتياطية، وسنربطها بقاعدة Supabase في خطوة منفصلة.</p>
+      <div class="table-wrap"><table><thead><tr><th>الحلقة</th><th>Spotify Plays</th><th>YouTube Views</th><th>مشاهدات السوشيال</th><th>Downloads</th><th>مشاركات</th><th>حفظ</th><th>تعليقات</th><th>الإكمال</th><th>استفسارات</th><th>حجوزات</th><th>تاريخ القياس</th></tr></thead><tbody id="podcastMetricsRows"><tr><td colspan="9">لا توجد بيانات بعد.</td></tr></tbody></table></div>
+      <p class="hint">لا تجمع أرقام المنصات المختلفة في رقم واحد؛ تعريف المشاهدة والتشغيل والتنزيل يختلف، وقد يتكرر الشخص نفسه عبر أكثر من منصة. سجّل كل منصة منفصلة، واستخدم نفس نافذة القياس لكل حلقة. متوسط الإكمال المعروض هو متوسط حسابي للحلقات التي لها بيانات، وليس نسبة موحدة للجمهور كله.</p>
     </article>
     <div class="card podcast-card">
       <div class="card-head"><h3>الحلقات والسكريبتات</h3><span class="hint" id="podcastCount"></span></div>
