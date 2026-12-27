@@ -15,10 +15,7 @@ function initMonthFilter(){ const months=[...new Set(plan.map(x=>x.month))]; $("
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function renderDashboard(){
   const published=Object.values(logs).filter(x=>x.status==="تم النشر").length;
-  const ms=allMetrics(), inquiries=ms.reduce((a,x)=>a+Number(x.inquiries||0),0), bookings=ms.reduce((a,x)=>a+Number(x.bookings||0),0);
-  const views=ms.reduce((a,x)=>a+["igViews","fbViews","ttViews","ytViews"].reduce((b,k)=>b+Number(x[k]||0),0),0);
   $("publishedCount").textContent=fmtNum(published);$("completionRate").textContent=Math.round(published/365*100)+"%";
-  $("inquiriesTotal").textContent=fmtNum(inquiries);$("bookingsTotal").textContent=fmtNum(bookings);$("viewsTotal").textContent=fmtNum(views);
   $("progressText").textContent=`${published} / 365`;$("progressBar").style.width=(published/365*100)+"%";
   const today=new Date().toISOString().slice(0,10);$("todayLabel").textContent=new Date().toLocaleDateString("ar-EG",{year:"numeric",month:"long",day:"numeric"});
   const next=plan.find(p=>p.date>=today && getLog(p.date).status!=="تم النشر") || plan.find(p=>getLog(p.date).status!=="تم النشر");
@@ -257,7 +254,7 @@ function renderReports(){
   const byMonth={};plan.forEach(p=>{const k=p.date.slice(0,7);byMonth[k]??={name:p.month,total:0,done:0};byMonth[k].total++;if(getLog(p.date).status==="تم النشر")byMonth[k].done++;});
   $("monthlyReport").innerHTML=Object.values(byMonth).map(m=>`<div class="month-line"><span>${esc(m.name)}</span><div class="month-track"><i style="width:${m.done/m.total*100}%"></i></div><b>${m.done}/${m.total}</b></div>`).join("");
 }
-function renderAll(){renderDashboard();renderPlan();renderMetrics();renderReports();}
+function renderAll(){renderDashboard();renderPlan();}
 function download(name,content,type){const a=document.createElement("a"),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
 function backup(){return JSON.stringify({version:2,exportedAt:new Date().toISOString(),logs,metrics,podcastAnalytics},null,2);}
 function exportCsv(){const cols=["date",...METRIC_FIELDS,"notes"];const rows=Object.keys(metrics).sort().map(d=>[d,...METRIC_FIELDS.map(k=>metrics[d][k]??""),metrics[d].notes??""]);const csv=[cols,...rows].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");download("samy-2027-metrics.csv","\uFEFF"+csv,"text/csv;charset=utf-8");}
@@ -305,7 +302,7 @@ async function loadRemote(){
   const podcastResult=await supabaseClient.from("podcast_episode_metrics").select("*");
   if(podcastResult.error){toast("تعذر تحميل إحصائيات البودكاست من Supabase. شغّل تحديث supabase-schema.sql أولًا.");}
   else (podcastResult.data||[]).forEach(row=>{podcastAnalytics[row.episode_id]=row.metrics||{};});
-  saveLocal();renderAll();renderPodcastAnalytics();setConnection(true);
+  saveLocal();renderAll();setConnection(true);
 }
 async function syncOne(date){
   if(!supabaseClient||!currentUser)return;
@@ -330,9 +327,6 @@ function initTabs(){
   document.querySelectorAll("[data-asset]").forEach(b=>b.onclick=()=>{studioAsset=b.dataset.asset;renderStudio();});
   $("copyStudioAsset").onclick=copyStudioAsset;
   renderPodcast();
-  $("podcastMetricEpisode").onchange=renderPodcastAnalytics;
-  $("savePodcastMetrics").onclick=savePodcastEpisodeMetrics;
-  $("exportPodcastMetrics").onclick=exportPodcastAnalytics;
   document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>showTab(b.dataset.go));
 }
 function showTab(id){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===id));}
@@ -346,13 +340,11 @@ async function boot(){
   if(!contentAssets||typeof contentAssets!=="object")contentAssets={days:{}};
   contentAssets.days??={};
   const local=getLocal();logs=local.logs||{};metrics=local.metrics||{};podcastAnalytics=local.podcastAnalytics||{};
-  initMonthFilter();initTabs();$("authButton").onclick=()=>showTab("settings");selectedDate=plan[0].date;studioDate=selectedDate;fillMetrics("2027-01-01");renderAll();renderDetail();renderStudio();renderPodcast();loadMetricoolLive();$("refreshMetricoolBtn").onclick=()=>loadMetricoolLive(true);
+  initMonthFilter();initTabs();$("authButton").onclick=()=>showTab("settings");selectedDate=plan[0].date;studioDate=selectedDate;renderAll();renderDetail();renderStudio();renderPodcast();loadMetricoolLive();$("refreshMetricoolBtn").onclick=()=>loadMetricoolLive(true);
   $("searchInput").oninput=renderPlan;$("monthFilter").onchange=renderPlan;$("statusFilter").onchange=renderPlan;
-  $("metricDate").onchange=()=>fillMetrics($("metricDate").value);
-  $("metricsForm").onsubmit=async e=>{e.preventDefault();const d=$("metricDate").value;if(!d)return;const obj={};METRIC_FIELDS.forEach(k=>{const v=$(k).value;obj[k]=v===""?null:Number(v);});obj.notes=$("metricNotes").value;metrics[d]=obj;saveLocal();await syncOne(d);renderAll();$("metricFeedback").textContent="تم حفظ بيانات "+d;toast("تم حفظ أرقام اليوم");};
-  $("exportCsv").onclick=exportCsv;$("exportJson").onclick=()=>download("samy-2027-backup.json",backup(),"application/json");$("downloadBackup").onclick=()=>download("samy-2027-backup.json",backup(),"application/json");
-  $("importBackup").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());logs=data.logs||{};metrics=data.metrics||{};podcastAnalytics=data.podcastAnalytics||{};saveLocal();await syncAll();renderAll();toast("تم استيراد النسخة الاحتياطية");}catch{toast("ملف النسخة الاحتياطية غير صالح");}};
-  $("resetLocal").onclick=()=>{if(confirm("هل أنت متأكد؟ سيتم مسح بيانات هذا المتصفح فقط.")){logs={};metrics={};podcastAnalytics={};saveLocal();renderAll();toast("تم مسح بيانات المتصفح");}};
+  $("downloadBackup").onclick=()=>download("samy-2027-backup.json",backup(),"application/json");
+  $("importBackup").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());logs=data.logs||{};saveLocal();await syncAll();renderAll();toast("تم استيراد النسخة الاحتياطية");}catch{toast("ملف النسخة الاحتياطية غير صالح");}};
+  $("resetLocal").onclick=()=>{if(confirm("هل أنت متأكد؟ سيتم مسح بيانات هذا المتصفح فقط.")){logs={};saveLocal();renderAll();toast("تم مسح بيانات المتصفح");}};
   $("connectSupabase").onclick=async()=>{const c=configFromUI();if(!c.url||!c.key){toast("أدخل الرابط والمفتاح العام أولًا");return;}toast("جارٍ اختبار الاتصال…");try{await connect(c.url,c.key);toast("تم الاتصال بقاعدة البيانات.");}catch(error){toast("فشل الاتصال: "+authErrorMessage(error));}};
   $("disconnectSupabase").onclick=async()=>{try{if(supabaseClient)await supabaseClient.auth.signOut();}catch(error){console.warn("تعذر إنهاء جلسة Supabase:",error);}supabaseClient=null;currentUser=null;localStorage.removeItem("samy2027_supabase");setConnection(false);$("authFeedback").textContent="تم فصل الاتصال من هذا المتصفح.";toast("تم فصل الاتصال");};
   $("signUp").onclick=async()=>{try{if(!supabaseClient)throw new Error("اختبر الاتصال بقاعدة البيانات أولًا.");const email=$("authEmail").value.trim(),password=$("authPassword").value;if(!email||!password)throw new Error("اكتب البريد الإلكتروني وكلمة المرور أولًا.");const {data,error}=await supabaseClient.auth.signUp({email,password});if(error)throw error;$("authFeedback").textContent=data.user&&!data.session?"تم إرسال رسالة تأكيد إلى بريدك الإلكتروني. افتحها ثم سجّل الدخول.":"تم إنشاء الحساب بنجاح.";if(data.user&&!data.session)toast("راجع بريدك لتأكيد الحساب.");}catch(error){$("authFeedback").textContent=authErrorMessage(error);toast("تعذر إنشاء الحساب: "+authErrorMessage(error));}};
