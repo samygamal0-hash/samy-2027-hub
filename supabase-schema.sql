@@ -38,3 +38,25 @@ drop policy if exists "Users can update own podcast metrics" on public.podcast_e
 create policy "Users can update own podcast metrics" on public.podcast_episode_metrics for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
 drop policy if exists "Users can delete own podcast metrics" on public.podcast_episode_metrics;
 create policy "Users can delete own podcast metrics" on public.podcast_episode_metrics for delete using (auth.uid() = user_id);
+
+
+-- سجل الإنجازات السنوي: لا يحتوي على أسماء عملاء أو بيانات علاجية.
+create table if not exists public.annual_records (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  event_date date not null,
+  category text not null,
+  quantity integer not null default 1 check (quantity >= 1),
+  notes text not null default '',
+  created_at timestamptz not null default now()
+);
+create index if not exists annual_records_user_date_idx on public.annual_records(user_id, event_date desc);
+alter table public.annual_records enable row level security;
+drop policy if exists "Users can read own annual records" on public.annual_records;
+create policy "Users can read own annual records" on public.annual_records for select using (auth.uid() = user_id);
+drop policy if exists "Users can insert own annual records" on public.annual_records;
+create policy "Users can insert own annual records" on public.annual_records for insert with check (auth.uid() = user_id);
+drop policy if exists "Users can update own annual records" on public.annual_records;
+create policy "Users can update own annual records" on public.annual_records for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+drop policy if exists "Users can delete own annual records" on public.annual_records;
+create policy "Users can delete own annual records" on public.annual_records for delete using (auth.uid() = user_id);
