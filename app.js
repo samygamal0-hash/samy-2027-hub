@@ -112,6 +112,8 @@ const STUDIO_FIELDS = {
   production_spec: {title:"خطة التنفيذ والإنتاج",hint:"الأصل المطلوب، المقاس، عدد الشرائح أو مدة الفيديو، وكيفية تكييفه."},
   promotion_plan: {title:"خطة الترويج",hint:"خطوات التمهيد والنشر وإعادة التدوير وقياس النتيجة."},
   additional_publications: {title:"منشورات إضافية للمناسبة",hint:"محتوى مستقل إضافي في اليوم نفسه عند تزامن مناسبتين، دون دمج رسالتيهما."},
+  carousel_slides: {title:"نصوص الكاروسيل — خمس صور",hint:"النص النهائي لكل صورة بالترتيب، جاهز للتصميم."},
+  carousel_image_prompts: {title:"أوصاف الصور الخمس",hint:"وصف منفصل لكل صورة، مع ترك النص ليُضاف في التصميم."},
 };
 function isVideoFormat(format){return /reel|video|podcast|shorts|فيديو|بودكاست/i.test(String(format||""));}
 function renderStudio(){
@@ -127,7 +129,7 @@ function renderStudio(){
     const key=b.dataset.asset;
     const imageFields=["image_prompt_portrait","image_prompt_landscape","image_text"];
     const videoFields=["video_script","on_screen_text"];
-    const commonFields=["caption","hashtags","platform_versions","production_spec","promotion_plan","additional_publications"];
+    const commonFields=["caption","hashtags","platform_versions","production_spec","promotion_plan","additional_publications","carousel_slides","carousel_image_prompts"];
     // Image prompts stay available on every day, including video days, for covers and thumbnails.
     const relevant=imageFields.includes(key)||commonFields.includes(key)||(video&&videoFields.includes(key));
     b.hidden=!relevant;
