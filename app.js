@@ -1,11 +1,11 @@
 const $ = (id) => document.getElementById(id);
 const STORAGE_KEY = "samy2027_hub_v1";
 const METRIC_FIELDS = ["igFollowers","igViews","fbFollowers","fbViews","ttFollowers","ttViews","ytFollowers","ytViews","liFollowers","inquiries","bookings","revenue"];
-let plan = [], logs = {}, metrics = {}, podcastAnalytics = {}, selectedDate = null, supabaseClient = null, currentUser = null, contentAssets = { days: {} }, studioDate = null, studioAsset = "image_prompt_portrait";
+let plan = [], logs = {}, metrics = {}, podcastAnalytics = {}, annualRecords = [], selectedDate = null, supabaseClient = null, currentUser = null, contentAssets = { days: {} }, studioDate = null, studioAsset = "image_prompt_portrait";
 
 const fmtNum = n => Number(n || 0).toLocaleString("en-US");
-const getLocal = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {logs:{},metrics:{},podcastAnalytics:{}}; } catch { return {logs:{},metrics:{},podcastAnalytics:{}}; } };
-function saveLocal(){ localStorage.setItem(STORAGE_KEY, JSON.stringify({logs,metrics,podcastAnalytics})); }
+const getLocal = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {logs:{},metrics:{},podcastAnalytics:{},annualRecords:[]}; } catch { return {logs:{},metrics:{},podcastAnalytics:{},annualRecords:[]}; } };
+function saveLocal(){ localStorage.setItem(STORAGE_KEY, JSON.stringify({logs,metrics,podcastAnalytics,annualRecords})); }
 function toast(msg){ const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600); }
 function statusClass(s){ return s==="تم النشر"?"done":s==="قيد التجهيز"||s==="جاهز للنشر"?"progressing":""; }
 function getPlan(date){ return plan.find(x=>x.date===date); }
@@ -254,9 +254,60 @@ function renderReports(){
   const byMonth={};plan.forEach(p=>{const k=p.date.slice(0,7);byMonth[k]??={name:p.month,total:0,done:0};byMonth[k].total++;if(getLog(p.date).status==="تم النشر")byMonth[k].done++;});
   $("monthlyReport").innerHTML=Object.values(byMonth).map(m=>`<div class="month-line"><span>${esc(m.name)}</span><div class="month-track"><i style="width:${m.done/m.total*100}%"></i></div><b>${m.done}/${m.total}</b></div>`).join("");
 }
-function renderAll(){renderDashboard();renderPlan();}
+
+const ANNUAL_CATEGORIES = ["حجز جلسة جديدة","تنفيذ جلسة","طلب محاضرة جديد","تنفيذ محاضرة","ورشة أو تدريب","تعاون مؤسسي","حلقة بودكاست","شهادة أو اعتماد مهني","إنجاز آخر"];
+function renderAnnualRecords(){
+  const year=Number($("annualYear")?.value||2027);
+  const valid=annualRecords.filter(r=>r&&r.event_date&&ANNUAL_CATEGORIES.includes(r.category));
+  const sum=items=>items.reduce((n,r)=>n+Number(r.quantity||1),0);
+  $("annualTotal").textContent=fmtNum(sum(valid));
+  $("annualEntries").textContent=fmtNum(valid.length);
+  const yearly=valid.filter(r=>Number(String(r.event_date).slice(0,4))===year);
+  $("annualYearTotal").textContent=fmtNum(sum(yearly));
+  $("annualCategorySummary").innerHTML=ANNUAL_CATEGORIES.map(category=>{
+    const items=yearly.filter(r=>r.category===category),count=sum(items);
+    return '<div class="annual-category-line"><span>'+esc(category)+'</span><b>'+fmtNum(count)+'</b></div>';
+  }).join("");
+  const monthNames=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+  const byMonth=Array.from({length:12},(_,i)=>({name:monthNames[i],count:sum(yearly.filter(r=>Number(String(r.event_date).slice(5,7))===i+1))}));
+  const max=Math.max(1,...byMonth.map(x=>x.count));
+  $("annualMonthlySummary").innerHTML=byMonth.map(m=>'<div class="month-line"><span>'+m.name+'</span><div class="month-track"><i style="width:'+(m.count/max*100)+'%"></i></div><b>'+fmtNum(m.count)+'</b></div>').join("");
+  const rows=[...valid].sort((a,b)=>String(b.event_date).localeCompare(String(a.event_date))||String(b.created_at||"").localeCompare(String(a.created_at||"")));
+  $("annualRecordCount").textContent=rows.length+" سجل";
+  $("annualRecordsRows").innerHTML=rows.length?rows.map(r=>'<tr><td>'+esc(r.event_date)+'</td><td>'+esc(r.category)+'</td><td>'+fmtNum(r.quantity||1)+'</td><td>'+esc(r.notes||"—")+'</td><td><button class="btn btn-light annual-delete" data-id="'+esc(r.id)+'">حذف</button></td></tr>').join(""):'<tr><td colspan="5">لا توجد إنجازات مسجلة بعد.</td></tr>';
+  document.querySelectorAll(".annual-delete").forEach(btn=>btn.onclick=()=>deleteAnnualRecord(btn.dataset.id));
+}
+async function saveAnnualRecord(){
+  const category=$("annualRecordCategory").value,date=$("annualRecordDate").value;
+  const quantity=Number($("annualRecordQuantity").value||1),notes=$("annualRecordNotes").value.trim();
+  if(!ANNUAL_CATEGORIES.includes(category)||!date||!Number.isInteger(quantity)||quantity<1){toast("راجع نوع الإنجاز والتاريخ والعدد.");return;}
+  const record={id:crypto.randomUUID(),event_date:date,category,quantity,notes,created_at:new Date().toISOString()};
+  annualRecords.push(record);saveLocal();renderAnnualRecords();
+  if(supabaseClient&&currentUser)await syncAnnualRecord(record);
+  $("annualRecordNotes").value="";$("annualRecordQuantity").value="1";
+  toast("تم حفظ الإنجاز.");
+}
+async function syncAnnualRecord(record){
+  if(!supabaseClient||!currentUser)return;
+  const {error}=await supabaseClient.from("annual_records").upsert({id:record.id,user_id:currentUser.id,event_date:record.event_date,category:record.category,quantity:record.quantity,notes:record.notes||"",created_at:record.created_at||new Date().toISOString()},{onConflict:"id"});
+  if(error)toast("تم الحفظ محليًا، لكن تعذرت المزامنة: "+error.message);
+}
+async function deleteAnnualRecord(id){
+  if(!confirm("تحذف السجل المحدد؟"))return;
+  if(supabaseClient&&currentUser){
+    const {error}=await supabaseClient.from("annual_records").delete().eq("id",id);
+    if(error){toast("تعذر حذف السجل من قاعدة البيانات: "+error.message);return;}
+  }
+  annualRecords=annualRecords.filter(r=>r.id!==id);saveLocal();renderAnnualRecords();toast("تم حذف السجل.");
+}
+function exportAnnualRecords(){
+  const payload={type:"samy-2027-annual-records",exportedAt:new Date().toISOString(),records:annualRecords};
+  download("samy-2027-annual-records.json",JSON.stringify(payload,null,2),"application/json");
+}
+
+function renderAll(){renderDashboard();renderPlan();renderAnnualRecords();}
 function download(name,content,type){const a=document.createElement("a"),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
-function backup(){return JSON.stringify({version:2,exportedAt:new Date().toISOString(),logs,metrics,podcastAnalytics},null,2);}
+function backup(){return JSON.stringify({version:3,exportedAt:new Date().toISOString(),logs,metrics,podcastAnalytics,annualRecords},null,2);}
 function exportCsv(){const cols=["date",...METRIC_FIELDS,"notes"];const rows=Object.keys(metrics).sort().map(d=>[d,...METRIC_FIELDS.map(k=>metrics[d][k]??""),metrics[d].notes??""]);const csv=[cols,...rows].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");download("samy-2027-metrics.csv","\uFEFF"+csv,"text/csv;charset=utf-8");}
 function configFromUI(){
   let url=$("supabaseUrl").value.trim().replace(/\/+$/,"");
@@ -302,6 +353,9 @@ async function loadRemote(){
   const podcastResult=await supabaseClient.from("podcast_episode_metrics").select("*");
   if(podcastResult.error){toast("تعذر تحميل إحصائيات البودكاست من Supabase. شغّل تحديث supabase-schema.sql أولًا.");}
   else (podcastResult.data||[]).forEach(row=>{podcastAnalytics[row.episode_id]=row.metrics||{};});
+  const annualResult=await supabaseClient.from("annual_records").select("*");
+  if(annualResult.error){toast("تعذر تحميل سجل الإنجازات. تأكد من تشغيل تحديث supabase-schema.sql.");}
+  else { const remoteIds=new Set((annualResult.data||[]).map(row=>row.id)); annualRecords=annualRecords.filter(row=>!remoteIds.has(row.id)); annualRecords.push(...(annualResult.data||[])); }
   saveLocal();renderAll();setConnection(true);
 }
 async function syncOne(date){
@@ -320,6 +374,7 @@ async function syncAll(){
   const dates=[...new Set([...Object.keys(logs),...Object.keys(metrics)])];
   for(const d of dates)await syncOne(d);
   for(const id of Object.keys(podcastAnalytics))await syncPodcastEpisodeMetrics(id);
+  for(const record of annualRecords)await syncAnnualRecord(record);
 }
 function initTabs(){
   document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
@@ -339,12 +394,16 @@ async function boot(){
   try{const podcastRes=await fetch("data/podcast-2027.json?v=20261227-review1",{cache:"no-store"});if(!podcastRes.ok)throw new Error("HTTP "+podcastRes.status);contentAssets.podcast_studio=await podcastRes.json();}catch(error){console.error("تعذر تحميل مكتبة البودكاست:",error);contentAssets.podcast_studio={formats:[],episodes:[]};}
   if(!contentAssets||typeof contentAssets!=="object")contentAssets={days:{}};
   contentAssets.days??={};
-  const local=getLocal();logs=local.logs||{};metrics=local.metrics||{};podcastAnalytics=local.podcastAnalytics||{};
+  const local=getLocal();logs=local.logs||{};metrics=local.metrics||{};podcastAnalytics=local.podcastAnalytics||{};annualRecords=Array.isArray(local.annualRecords)?local.annualRecords:[];
   initMonthFilter();initTabs();$("authButton").onclick=()=>showTab("settings");selectedDate=plan[0].date;studioDate=selectedDate;renderAll();renderDetail();renderStudio();renderPodcast();loadMetricoolLive();$("refreshMetricoolBtn").onclick=()=>loadMetricoolLive(true);
   $("searchInput").oninput=renderPlan;$("monthFilter").onchange=renderPlan;$("statusFilter").onchange=renderPlan;
   $("downloadBackup").onclick=()=>download("samy-2027-backup.json",backup(),"application/json");
-  $("importBackup").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());logs=data.logs||{};saveLocal();await syncAll();renderAll();toast("تم استيراد النسخة الاحتياطية");}catch{toast("ملف النسخة الاحتياطية غير صالح");}};
-  $("resetLocal").onclick=()=>{if(confirm("هل أنت متأكد؟ سيتم مسح بيانات هذا المتصفح فقط.")){logs={};saveLocal();renderAll();toast("تم مسح بيانات المتصفح");}};
+  $("annualRecordDate").value=new Date().toISOString().slice(0,10);
+  $("saveAnnualRecord").onclick=saveAnnualRecord;
+  $("annualYear").onchange=renderAnnualRecords;
+  $("exportAnnualRecords").onclick=exportAnnualRecords;
+  $("importBackup").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());logs=data.logs||{};annualRecords=Array.isArray(data.annualRecords)?data.annualRecords:annualRecords;saveLocal();await syncAll();renderAll();toast("تم استيراد النسخة الاحتياطية");}catch{toast("ملف النسخة الاحتياطية غير صالح");}};
+  $("resetLocal").onclick=()=>{if(confirm("هل أنت متأكد؟ سيتم مسح بيانات هذا المتصفح فقط.")){logs={};annualRecords=[];saveLocal();renderAll();toast("تم مسح بيانات المتصفح");}};
   $("connectSupabase").onclick=async()=>{const c=configFromUI();if(!c.url||!c.key){toast("أدخل الرابط والمفتاح العام أولًا");return;}toast("جارٍ اختبار الاتصال…");try{await connect(c.url,c.key);toast("تم الاتصال بقاعدة البيانات.");}catch(error){toast("فشل الاتصال: "+authErrorMessage(error));}};
   $("disconnectSupabase").onclick=async()=>{try{if(supabaseClient)await supabaseClient.auth.signOut();}catch(error){console.warn("تعذر إنهاء جلسة Supabase:",error);}supabaseClient=null;currentUser=null;localStorage.removeItem("samy2027_supabase");setConnection(false);$("authFeedback").textContent="تم فصل الاتصال من هذا المتصفح.";toast("تم فصل الاتصال");};
   $("signUp").onclick=async()=>{try{if(!supabaseClient)throw new Error("اختبر الاتصال بقاعدة البيانات أولًا.");const email=$("authEmail").value.trim(),password=$("authPassword").value;if(!email||!password)throw new Error("اكتب البريد الإلكتروني وكلمة المرور أولًا.");const {data,error}=await supabaseClient.auth.signUp({email,password});if(error)throw error;$("authFeedback").textContent=data.user&&!data.session?"تم إرسال رسالة تأكيد إلى بريدك الإلكتروني. افتحها ثم سجّل الدخول.":"تم إنشاء الحساب بنجاح.";if(data.user&&!data.session)toast("راجع بريدك لتأكيد الحساب.");}catch(error){$("authFeedback").textContent=authErrorMessage(error);toast("تعذر إنشاء الحساب: "+authErrorMessage(error));}};
