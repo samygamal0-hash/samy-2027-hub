@@ -54,7 +54,7 @@ const STUDIO_FIELDS = {
   promotion_plan: {title:"خطة الترويج",hint:"خطوات التمهيد والنشر وإعادة التدوير وقياس النتيجة."},
   additional_publications: {title:"منشورات إضافية للمناسبة",hint:"محتوى مستقل إضافي في اليوم نفسه عند تزامن مناسبتين، دون دمج رسالتيهما."},
 };
-function isVideoFormat(format){return /reel|video|podcast|shorts/i.test(String(format||""));}
+function isVideoFormat(format){return /reel|video|podcast|shorts|فيديو|بودكاست/i.test(String(format||""));}
 function renderStudio(){
   const select=$("studioDate");
   if(!select)return;
@@ -389,7 +389,7 @@ function initTabs(){
 }
 function showTab(id){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===id));}
 async function boot(){
-  const res=await fetch("data/content-2027.json");
+  const res=await fetch("data/content-2027.json?v=20261227-editorial1",{cache:"no-store"});
   if(!res.ok) throw new Error("تعذر تحميل خطة المحتوى: "+res.status);
   plan=await res.json();
   if(!Array.isArray(plan)||plan.length!==365||!plan[0]?.date) throw new Error("ملف خطة المحتوى غير صالح أو لا يحتوي على 365 يومًا");
