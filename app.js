@@ -354,7 +354,7 @@ async function loadRemote(){
   if(podcastResult.error){toast("تعذر تحميل إحصائيات البودكاست من Supabase. شغّل تحديث supabase-schema.sql أولًا.");}
   else (podcastResult.data||[]).forEach(row=>{podcastAnalytics[row.episode_id]=row.metrics||{};});
   const annualResult=await supabaseClient.from("annual_records").select("*");
-  if(annualResult.error){toast("تعذر تحميل سجل الإنجازات. تأكد من تشغيل تحديث supabase-schema.sql.");}
+  if(annualResult.error){console.error("Annual records load failed:",annualResult.error);toast("تعذر تحميل سجل الإنجازات ("+(annualResult.error.code||"بدون رمز")+"): "+annualResult.error.message);}
   else { const remoteIds=new Set((annualResult.data||[]).map(row=>row.id)); annualRecords=annualRecords.filter(row=>!remoteIds.has(row.id)); annualRecords.push(...(annualResult.data||[])); }
   saveLocal();renderAll();setConnection(true);
 }
