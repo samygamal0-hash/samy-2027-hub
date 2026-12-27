@@ -158,9 +158,9 @@ function renderPodcastAnalytics(){
   }).join("")||'<tr><td colspan="9">لا توجد حلقات في قاعدة البيانات.</td></tr>';
   const current=podcastAnalytics[select.value]||{};
   const fields=["spotifyPlays","appleDownloads","youtubeViews","facebookViews","instagramViews","tiktokViews","averageMinutes","completionRate","shares","saves","comments","linkClicks","inquiries","bookings"];
-  fields.forEach(k=>{const el($(k));});
   fields.forEach(k=>{const el=$(k);if(el&&document.activeElement!==el)el.value=current[k]??"";});
   const date=$("podcastMetricDate");if(date&&document.activeElement!==date)date.value=current.measuredAt||new Date().toISOString().slice(0,10);
+  const notes=$("podcastMetricNotes");if(notes&&document.activeElement!==notes)notes.value=current.notes||"";
 }
 function savePodcastEpisodeMetrics(){
   const id=$("podcastMetricEpisode").value;if(!id)return;
