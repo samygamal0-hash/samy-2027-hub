@@ -200,6 +200,48 @@ async function copyStudioAsset(){
   await copyTextValue(typeof value==="string"?value:JSON.stringify(value,null,2));
 }
 
+let metricoolLive = null;
+const METRICOOL_NETWORKS = [
+  ["facebook","Facebook"],["instagram","Instagram"],["threads","Threads"],
+  ["linkedin","LinkedIn"],["tiktok","TikTok"],["youtube","YouTube"]
+];
+function metricoolNumber(v){return v===null||v===undefined?"—":Number(v).toLocaleString("en-US");}
+function renderMetricoolLive(){
+  const grid=$("metricoolNetworkGrid"),status=$("metricoolStatus");
+  if(!grid||!status)return;
+  if(!metricoolLive?.networks){grid.innerHTML='<article class="card">لا توجد بيانات متاحة حاليًا.</article>';return;}
+  const p=metricoolLive.period||{},updated=metricoolLive.updatedAt?new Date(metricoolLive.updatedAt):null;
+  status.textContent="آخر تحديث: "+(updated&&!isNaN(updated)?updated.toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"}):"غير محدد")+" · الفترة: "+(p.from||"")+" إلى "+(p.to||"")+" · "+(metricoolLive.timezone||"");
+  grid.innerHTML=METRICOOL_NETWORKS.map(([key,name])=>{
+    const n=metricoolLive.networks[key]||{};
+    const followerDate=n.followersAsOf?"آخر تسجيل: "+n.followersAsOf:"لا يوجد تاريخ متاح";
+    const content=n.content===null||n.content===undefined?"—":metricoolNumber(n.content);
+    return '<article class="card metricool-card"><div class="metricool-card-head"><h3>'+name+'</h3><span class="metricool-live-dot">متصل</span></div>'+
+      '<div class="metricool-primary"><span>المتابعون / المشتركون</span><strong>'+metricoolNumber(n.followers)+'</strong><small>'+followerDate+'</small></div>'+
+      '<div class="metricool-mini-grid"><div><span>'+String(n.viewLabel||"المشاهدات")+'</span><b>'+metricoolNumber(n.views)+'</b></div>'+
+      '<div><span>التفاعلات</span><b>'+metricoolNumber(n.interactions)+'</b></div>'+
+      '<div><span>'+String(n.contentLabel||"المحتوى")+'</span><b>'+content+'</b></div></div>'+
+      (key==="instagram"&&n.reelsViews!==undefined?'<p class="hint">مشاهدات الريلز: '+metricoolNumber(n.reelsViews)+' · عدد الريلز: '+metricoolNumber(n.reels)+'</p>':"")+
+      (key==="facebook"&&n.reels!==undefined?'<p class="hint">ريلز: '+metricoolNumber(n.reels)+' · ستوري: '+metricoolNumber(n.stories)+'</p>':"")+
+      '</article>';
+  }).join("");
+}
+async function loadMetricoolLive(showToast=false){
+  const button=$("refreshMetricoolBtn"),status=$("metricoolStatus");
+  if(button)button.disabled=true;
+  if(status)status.textContent="جارٍ تحميل أحدث ملف إحصائيات…";
+  try{
+    const response=await fetch("data/metricool-live.json?v="+Date.now(),{cache:"no-store"});
+    if(!response.ok)throw new Error("HTTP "+response.status);
+    metricoolLive=await response.json();
+    renderMetricoolLive();
+    if(showToast)toast("تم تحميل آخر بيانات محفوظة من Metricool.");
+  }catch(error){
+    if(status)status.textContent="تعذر تحميل بيانات المنصات: "+(error?.message||"خطأ غير معروف");
+    if(showToast)toast("تعذر تحديث البيانات.");
+  }finally{if(button)button.disabled=false;}
+}
+
 function fillMetrics(date){
   const m=metrics[date]||{};$("metricDate").value=date;
   METRIC_FIELDS.forEach(k=>$(k).value=m[k]??"");$("metricNotes").value=m.notes||"";
@@ -304,7 +346,7 @@ async function boot(){
   if(!contentAssets||typeof contentAssets!=="object")contentAssets={days:{}};
   contentAssets.days??={};
   const local=getLocal();logs=local.logs||{};metrics=local.metrics||{};podcastAnalytics=local.podcastAnalytics||{};
-  initMonthFilter();initTabs();$("authButton").onclick=()=>showTab("settings");selectedDate=plan[0].date;studioDate=selectedDate;fillMetrics("2027-01-01");renderAll();renderDetail();renderStudio();renderPodcast();
+  initMonthFilter();initTabs();$("authButton").onclick=()=>showTab("settings");selectedDate=plan[0].date;studioDate=selectedDate;fillMetrics("2027-01-01");renderAll();renderDetail();renderStudio();renderPodcast();loadMetricoolLive();$("refreshMetricoolBtn").onclick=()=>loadMetricoolLive(true);
   $("searchInput").oninput=renderPlan;$("monthFilter").onchange=renderPlan;$("statusFilter").onchange=renderPlan;
   $("metricDate").onchange=()=>fillMetrics($("metricDate").value);
   $("metricsForm").onsubmit=async e=>{e.preventDefault();const d=$("metricDate").value;if(!d)return;const obj={};METRIC_FIELDS.forEach(k=>{const v=$(k).value;obj[k]=v===""?null:Number(v);});obj.notes=$("metricNotes").value;metrics[d]=obj;saveLocal();await syncOne(d);renderAll();$("metricFeedback").textContent="تم حفظ بيانات "+d;toast("تم حفظ أرقام اليوم");};
