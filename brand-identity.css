@@ -11,3 +11,15 @@ header,.nav,.topbar{background:#fff}
 .studio-content,.platform-copy-card pre,.podcast-episode pre{background:#F7FBFC}
 a{color:var(--brand-teal)}
 :focus-visible{outline-color:var(--brand-turquoise)}
+
+/* Editorial image-prompt studio refinements */
+.studio-brand-card{border:1px solid #CFE8E3;background:linear-gradient(135deg,#FFFFFF 0%,#F2FBF8 100%)}
+.studio-brand-card #studioBrand{display:flex;align-items:center;gap:14px}
+.studio-brand-card #studioBrand b{color:#063B60;letter-spacing:.01em}
+.studio-brand-card #studioBrand small{color:#087F91}
+.studio-asset{border-color:#CFE4E4;background:#F2FAF9;color:#063B60}
+.studio-asset.active{background:linear-gradient(135deg,#087F91,#063B60);border-color:#087F91;color:#fff}
+.studio-content{background:#F7FCFB;border-color:#CFE8E3;color:#12364A;line-height:2.05;font-size:13px}
+.studio-content-head h3{color:#063B60}
+.studio-content-head .btn{background:linear-gradient(135deg,#087F91,#063B60);border-color:#087F91}
+.studio-asset:focus-visible,.studio-card button:focus-visible{outline:3px solid #12B9BE;outline-offset:3px}
