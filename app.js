@@ -664,105 +664,102 @@ function channelSelectedDay(){
   const date=$("channelContentDate")?.value||studioDate||selectedDate||plan[0]?.date;
   return {date,planItem:getPlan(date),day:contentAssets.days?.[date]||{}};
 }
+const CHANNEL_MANUAL_PLATFORMS=[
+  {platform:"WhatsApp",label:"WhatsApp Channel",orientation:"landscape",imageId:"channelLandscapeImage",url:"https://whatsapp.com/channel/0029VbE8VzSBPzjYEY0Q6Q3C"},
+  {platform:"Telegram",label:"Telegram",orientation:"landscape",imageId:"channelLandscapeImage",url:"https://t.me/samygamalisakhron"},
+  {platform:"YouTube",label:"YouTube Shorts",orientation:"portrait",imageId:"channelPortraitImage",url:"https://studio.youtube.com/channel/"},
+  {platform:"TikTok",label:"TikTok",orientation:"portrait",imageId:"channelPortraitImage",url:"https://www.tiktok.com/upload"}
+];
 function channelCaptionFor(day,platform){
   const versions=day?.platform_versions||{};
-  let value=versions[platform];
-  let title="";
-  if(value&&typeof value==="object")value=value.description||value.caption||"";
+  let value=versions[platform],title="";
+  if(platform==="YouTube"&&value&&typeof value==="object"){title=value.title||"";value=value.description||value.caption||"";}
+  else if(value&&typeof value==="object")value=value.description||value.caption||"";
   let caption=typeof value==="string"?value.trim():"";
   if(!caption)caption=[day?.caption||"",day?.hashtags||""].filter(Boolean).join("\n\n").trim();
   return {caption,title};
 }
 function channelDayReady(date){
   const day=contentAssets.days?.[date]||{};
-  return ["WhatsApp","Telegram"].every(name=>!!channelCaptionFor(day,name).caption);
+  return CHANNEL_MANUAL_PLATFORMS.every(x=>!!channelCaptionFor(day,x.platform).caption);
 }
 function channelRenderDrafts(){
   const host=$("channelImageDrafts");if(!host)return;
   const {date,planItem,day}=channelSelectedDay();
-  const image=$("channelLandscapeImage")?.files?.[0];
-  const names=["WhatsApp","Telegram"];
-  const missing=names.filter(name=>!channelCaptionFor(day,name).caption);
-  host.innerHTML='<div class="channel-linked-summary"><b>'+channelEscape(planItem?.title||"اختر يوم محتوى")+'</b><span>'+channelEscape(date||"")+' · '+channelEscape(planItem?.series||"")+'</span><p>نسختا WhatsApp وTelegram تُسحبان تلقائيًا من مكتبة محتوى اليوم، من غير كتابة أو نسخ يدوي منك.</p></div>'+
-    '<div class="channel-image-status"><div><b>الصورة المخصصة للقناتين</b><span>WhatsApp Channel · Telegram</span><small>'+(image?channelEscape(image.name):"لم يتم اختيار الصورة بعد")+'</small></div></div>'+
-    (missing.length?'<p class="hint channel-warning">نسخة المحتوى غير مكتملة لهذه القناة: '+channelEscape(missing.join("، "))+'؛ اختر يومًا آخر مكتملًا.</p>':'<p class="hint">نسختا الكابشن جاهزتان للقناتين.</p>');
-  $("saveChannelBatch").disabled=!(image&&planItem&&!missing.length);
+  const landscape=$("channelLandscapeImage")?.files?.[0],portrait=$("channelPortraitImage")?.files?.[0];
+  const missing=CHANNEL_MANUAL_PLATFORMS.filter(x=>!channelCaptionFor(day,x.platform).caption).map(x=>x.label);
+  host.innerHTML='<div class="channel-linked-summary"><b>'+channelEscape(planItem?.title||"اختر يوم محتوى")+'</b><span>'+channelEscape(date||"")+' · '+channelEscape(planItem?.series||"")+'</span><p>أربع منصات في قائمة واحدة، والكابشن يُسحب تلقائيًا من مكتبة اليوم.</p></div>'+
+    '<div class="channel-image-status"><div><b>الصورة الأفقية</b><span>WhatsApp · Telegram</span><small>'+(landscape?channelEscape(landscape.name):"لم يتم اختيار الصورة")+'</small></div><div><b>الصورة الرأسية</b><span>YouTube Shorts · TikTok</span><small>'+(portrait?channelEscape(portrait.name):"لم يتم اختيار الصورة")+'</small></div></div>'+
+    '<div class="channel-platform-preview">'+CHANNEL_MANUAL_PLATFORMS.map(x=>{const c=channelCaptionFor(day,x.platform);return '<div class="channel-platform-row"><div class="channel-platform-main"><b>'+x.label+'</b><small>'+(x.orientation==="portrait"?"الصورة الرأسية":"الصورة الأفقية")+' · '+(c.caption?"الكابشن جاهز":"لا يوجد كابشن")+'</small></div><span class="channel-platform-side">'+(x.orientation==="portrait"?(portrait?"الصورة جاهزة":"بانتظار الصورة الرأسية"):(landscape?"الصورة جاهزة":"بانتظار الصورة الأفقية"))+'</span></div>';}).join("")+'</div>'+
+    (missing.length?'<p class="hint channel-warning">المحتوى غير مكتمل لهذه المنصات: '+channelEscape(missing.join("، "))+'</p>':'<p class="hint">كل نسخ المحتوى الأربع جاهزة.</p>');
+  $("saveChannelBatch").disabled=!(landscape&&portrait&&planItem&&!missing.length);
 }
 async function channelCopyCaption(text){
   if(!text)return false;
   try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text);return true;}}
   catch(error){console.warn("Clipboard API failed",error);}
-  try{
-    const field=document.createElement("textarea");field.value=text;field.setAttribute("readonly","");
-    field.style.position="fixed";field.style.left="-9999px";field.style.top="0";
-    document.body.appendChild(field);field.focus();field.select();field.setSelectionRange(0,field.value.length);
-    const copied=document.execCommand("copy");field.remove();return !!copied;
-  }catch(error){console.warn("Clipboard fallback failed",error);return false;}
+  try{const field=document.createElement("textarea");field.value=text;field.setAttribute("readonly","");field.style.position="fixed";field.style.left="-9999px";field.style.top="0";document.body.appendChild(field);field.focus();field.select();field.setSelectionRange(0,field.value.length);const copied=document.execCommand("copy");field.remove();return !!copied;}
+  catch(error){console.warn("Clipboard fallback failed",error);return false;}
 }
-function channelStatus(item){if(item.status==="published")return "منشور";return new Date(item.scheduledAt).getTime()<=Date.now()?"مستحق":"قادم";}
+function channelStatus(item){if(item.status==="published")return "تم النشر";return new Date(item.scheduledAt).getTime()<=Date.now()?"حان موعده":"قادم";}
 function channelRenderQueue(){
   const host=$("channelQueue");if(!host)return;
-  const visibleQueue=channelQueue.filter(x=>["WhatsApp","Telegram"].includes(x.platform));
+  const visibleQueue=channelQueue.filter(x=>CHANNEL_MANUAL_PLATFORMS.some(p=>p.platform===x.platform));
   const counts={upcoming:0,due:0,published:0};
-  visibleQueue.forEach(x=>{const state=channelStatus(x);if(state==="قادم")counts.upcoming++;else if(state==="مستحق")counts.due++;else counts.published++;});
+  visibleQueue.forEach(x=>{const s=channelStatus(x);if(s==="قادم")counts.upcoming++;else if(s==="حان موعده")counts.due++;else counts.published++;});
   $("channelUpcoming").textContent=counts.upcoming;$("channelDue").textContent=counts.due;$("channelPublished").textContent=counts.published;
-  if(!visibleQueue.length){host.innerHTML='<p class="hint">لا توجد تذكيرات بعد. اختر يومًا وارفع صورة واحدة لإضافة تذكيرَي WhatsApp وTelegram.</p>';return;}
-  const platformMap={"WhatsApp":"wa","Telegram":"tg"};
-  host.innerHTML=visibleQueue.slice().sort((a,b)=>a.scheduledAt.localeCompare(b.scheduledAt)).map(x=>'<div class="channel-queue-item" data-queue-id="'+channelEscape(x.id)+'"><div class="channel-queue-copy"><b>'+channelEscape(x.contentTitle||x.name)+'</b><span class="channel-state">'+channelStatus(x)+'</span><small>'+channelEscape(x.contentDate||"")+' · '+channelEscape(x.platform)+' · '+new Date(x.scheduledAt).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"})+'</small><p>'+channelEscape(x.caption||"بدون كابشن")+'</p></div><div class="channel-actions"><button class="btn btn-primary" data-channel-share="'+(platformMap[x.platform]||"")+'">جهّز '+channelEscape(x.platform)+'</button>'+(x.status!=="published"?'<button class="btn btn-light" data-channel-published>تأكيد النشر</button>':'')+'<button class="btn btn-danger" data-channel-delete>حذف</button></div></div>').join("");
+  if(!visibleQueue.length){host.innerHTML='<p class="hint">لا توجد تذكيرات بعد. أضف المحتوى لإنشاء أربعة تذكيرات منفصلة.</p>';return;}
+  const sorted=visibleQueue.slice().sort((a,b)=>a.scheduledAt.localeCompare(b.scheduledAt));
+  host.innerHTML=sorted.map(x=>{const spec=CHANNEL_MANUAL_PLATFORMS.find(p=>p.platform===x.platform)||{};return '<div class="channel-platform-row channel-queue-platform" data-queue-id="'+channelEscape(x.id)+'"><div class="channel-platform-main"><b>'+channelEscape(spec.label||x.platform)+'</b><small>'+channelEscape(x.contentTitle||"")+' · '+channelEscape(x.contentDate||"")+' · '+(x.orientation==="portrait"?"رأسي":"أفقي")+' · '+new Date(x.scheduledAt).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"})+'</small><span class="channel-state">'+channelStatus(x)+'</span></div><div class="channel-platform-side"><button class="btn btn-primary" data-channel-share>جهّز النشر</button>'+(x.status!=="published"?'<button class="btn btn-light" data-channel-published>تأكيد النشر</button>':'')+'<button class="btn btn-danger" data-channel-delete>حذف</button></div></div>';}).join("");
   host.querySelectorAll("[data-channel-published]").forEach(b=>b.onclick=()=>{const row=b.closest("[data-queue-id]"),item=channelQueue.find(x=>x.id===row.dataset.queueId);if(item){item.status="published";item.publishedAt=new Date().toISOString();channelSave();channelRenderQueue();toast("تم تسجيل النشر بعد تأكيدك.");}});
   host.querySelectorAll("[data-channel-delete]").forEach(b=>b.onclick=async()=>{const row=b.closest("[data-queue-id]"),id=row.dataset.queueId;channelQueue=channelQueue.filter(x=>x.id!==id);channelSave();await channelMediaDelete(id);channelRenderQueue();toast("تم حذف التذكير.");});
   host.querySelectorAll("[data-channel-share]").forEach(b=>b.onclick=async()=>{
     const row=b.closest("[data-queue-id]"),item=channelQueue.find(x=>x.id===row.dataset.queueId);if(!item)return;
-    const platform=b.dataset.channelShare;
-    const destinations={"wa":["https://whatsapp.com/channel/0029VbE8VzSBPzjYEY0Q6Q3C","WhatsApp"],"tg":["https://t.me/samygamalisakhron","Telegram"]};
-    const [destination,platformName]=destinations[platform]||[];if(!destination){toast("المنصة غير معروفة.");return;}
-    const destinationTab=window.open("about:blank","_blank");
+    const spec=CHANNEL_MANUAL_PLATFORMS.find(p=>p.platform===item.platform);if(!spec)return;
+    const tab=window.open("about:blank","_blank");
     try{
-      const captionCopied=await channelCopyCaption(item.caption||"");
-      const file=await channelMediaGet(item.id);
-      if(!file)throw new Error("ملف الصورة غير موجود في مساحة التخزين المحلية.");
+      const copied=await channelCopyCaption(item.caption||"");
+      const file=await channelMediaGet(item.id);if(!file)throw new Error("ملف الصورة غير موجود في التخزين المحلي.");
       download(item.name,await file.arrayBuffer(),file.type||"application/octet-stream");
-      if(destinationTab&&!destinationTab.closed)destinationTab.location.href=destination;
-      else window.location.href=destination;
-      toast("تم تنزيل الصورة و"+(captionCopied?"نسخ كابشن "+platformName+". ":"لم يسمح المتصفح بالنسخ التلقائي؛ راجع نص المنشور في الجدول. ")+"افتح القناة وأكمل النشر يدويًا.");
-    }catch(error){if(destinationTab&&!destinationTab.closed)destinationTab.close();toast(error.message||"تعذر تجهيز المحتوى للنشر.");}
+      if(tab&&!tab.closed)tab.location.href=spec.url;else window.location.href=spec.url;
+      toast("تم تنزيل الصورة و"+(copied?"نسخ كابشن "+spec.label+". ":"تعذر النسخ التلقائي؛ راجع نص المحتوى في الصف. ")+"أكمل النشر يدويًا.");
+    }catch(error){if(tab&&!tab.closed)tab.close();toast(error.message||"تعذر تجهيز المحتوى.");}
   });
 }
 async function channelSaveDrafts(){
   const {date,planItem,day}=channelSelectedDay();
-  const image=$("channelLandscapeImage")?.files?.[0];
-  const scheduledAt=$("channelScheduleAt")?.value;
-  if(!planItem||!image){toast("اختر يوم المحتوى وارفع الصورة.");return;}
+  const landscape=$("channelLandscapeImage")?.files?.[0],portrait=$("channelPortraitImage")?.files?.[0],scheduledAt=$("channelScheduleAt")?.value;
+  if(!planItem||!landscape||!portrait){toast("اختر يوم المحتوى وارفع الصورة الأفقية والرأسية.");return;}
   if(!scheduledAt){toast("حدد موعد التذكير.");return;}
-  if(!channelDayReady(date)){toast("نسخ محتوى اليوم غير مكتملة. اختر يومًا جاهزًا.");return;}
+  if(!channelDayReady(date)){toast("محتوى اليوم غير مكتمل. اختر يومًا آخر.");return;}
   const timestamp=new Date(scheduledAt).toISOString(),saved=[];
-  for(const platform of ["WhatsApp","Telegram"]){
-    const {caption}=channelCaptionFor(day,platform);
-    const id=crypto.randomUUID();await channelMediaPut(id,image);
-    saved.push({id,name:image.name,caption,contentDate:date,contentTitle:planItem.title,platform,orientation:"landscape",scheduledAt:timestamp,platforms:[platform],status:"scheduled",createdAt:new Date().toISOString()});
+  for(const spec of CHANNEL_MANUAL_PLATFORMS){
+    const {caption,title}=channelCaptionFor(day,spec.platform),file=spec.orientation==="portrait"?portrait:landscape,id=crypto.randomUUID();
+    await channelMediaPut(id,file);
+    saved.push({id,name:file.name,caption,title:title||(spec.platform==="YouTube"?planItem.title:""),contentDate:date,contentTitle:planItem.title,platform:spec.platform,orientation:spec.orientation,scheduledAt:timestamp,status:"scheduled",createdAt:new Date().toISOString()});
   }
-  channelQueue.push(...saved);channelSave();$("channelLandscapeImage").value="";
+  channelQueue=channelQueue.filter(x=>!CHANNEL_MANUAL_PLATFORMS.some(p=>p.platform===x.platform));
+  channelQueue.push(...saved);channelSave();
+  $("channelLandscapeImage").value="";$("channelPortraitImage").value="";
   channelRenderDrafts();channelRenderQueue();
-  toast("تم إنشاء تذكيرين منفصلين لـ WhatsApp وTelegram من محتوى "+date+".");
+  toast("تم إنشاء أربعة تذكيرات: WhatsApp وTelegram وYouTube Shorts وTikTok.");
 }
 function initChannelPublisher(){
   channelLoad();
   const dateSelect=$("channelContentDate");
   if(dateSelect){
-    dateSelect.innerHTML=plan.map(p=>'<option value="'+p.date+'" '+(channelDayReady(p.date)?"":"disabled")+'>'+p.date+' — '+channelEscape(p.title)+(channelDayReady(p.date)?"":" · المحتوى غير مكتمل للقناتين")+'</option>').join("");
+    dateSelect.innerHTML=plan.map(p=>'<option value="'+p.date+'" '+(channelDayReady(p.date)?"":"disabled")+'>'+p.date+' — '+channelEscape(p.title)+(channelDayReady(p.date)?"":" · المحتوى غير مكتمل")+'</option>').join("");
     const preferred=studioDate||selectedDate||plan[0]?.date;
     dateSelect.value=plan.some(p=>p.date===preferred&&channelDayReady(preferred))?preferred:(plan.find(p=>channelDayReady(p.date))?.date||plan[0].date);
     dateSelect.addEventListener("change",channelRenderDrafts);
   }
-  const input=$("channelLandscapeImage");
-  input.addEventListener("change",e=>{
-    const file=e.target.files?.[0];
-    if(file&&(!file.type.startsWith("image/")||file.size>8*1024*1024)){toast("ارفع صورة فقط، وبحجم لا يتجاوز 8 MB.");e.target.value="";}
+  ["channelLandscapeImage","channelPortraitImage"].forEach(id=>$(id).addEventListener("change",e=>{
+    const file=e.target.files?.[0];if(file&&(!file.type.startsWith("image/")||file.size>8*1024*1024)){toast("ارفع صورة فقط، وبحجم لا يتجاوز 8 MB.");e.target.value="";}
     channelRenderDrafts();
-  });
+  }));
   $("channelScheduleAt").value=channelNowLocal();
   $("saveChannelBatch").onclick=channelSaveDrafts;
-  $("clearChannelSelection").onclick=()=>{$("channelLandscapeImage").value="";channelRenderDrafts();};
+  $("clearChannelSelection").onclick=()=>{$("channelLandscapeImage").value="";$("channelPortraitImage").value="";channelRenderDrafts();};
   $("refreshChannelQueue").onclick=channelRenderQueue;
   channelRenderDrafts();channelRenderQueue();
 }
