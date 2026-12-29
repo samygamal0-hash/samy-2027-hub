@@ -101,8 +101,8 @@ function renderDetail(){
 }
 
 const STUDIO_FIELDS = {
-  image_prompt_portrait: {title:"وصف الصورة — طولي 9:16",hint:"صورة رأسية 1080×1920. أرفق مرجع الشخصية المطلوب فقط؛ اترك مكان اللوجو فارغًا لإضافة ملفه الأصلي بعد التوليد."},
-  image_prompt_landscape: {title:"وصف الصورة — مربع 1:1",hint:"صورة مربعة 1080×1080 مبنية خصيصًا للمربع. أرفق مرجع الشخصية المطلوب فقط؛ اترك مكان اللوجو فارغًا لإضافة ملفه الأصلي بعد التوليد."},
+  image_prompt_portrait: {title:"وصف الصورة — طولي 9:16",hint:"صورة رأسية 1080×1920. أرفق مرجع الشخصية المطلوب والملف الأصلي للوجو معًا؛ استخدم اللوجو المرفق نفسه أعلى اليسار دون أي تعديل."},
+  image_prompt_landscape: {title:"وصف الصورة — مربع 1:1",hint:"صورة مربعة 1080×1080 مبنية خصيصًا للمربع. أرفق مرجع الشخصية المطلوب والملف الأصلي للوجو معًا؛ استخدم اللوجو المرفق نفسه أعلى اليسار دون أي تعديل."},
   image_text: {title:"النص المكتوب على الصورة",hint:"النص الحرفي الذي سيظهر داخل التصميم."},
   video_script: {title:"سكريبت الفيديو",hint:"سكريبت شرح متكامل يستهدف نحو 60 ثانية على الأقل عند إلقائه بهدوء."},
   on_screen_text: {title:"النص الظاهر على الفيديو",hint:"الجمل التي تظهر فوق الفيديو بترتيب ظهورها."},
@@ -113,7 +113,7 @@ const STUDIO_FIELDS = {
   promotion_plan: {title:"خطة الترويج",hint:"خطوات التمهيد والنشر وإعادة التدوير وقياس النتيجة."},
   additional_publications: {title:"منشورات إضافية للمناسبة",hint:"محتوى مستقل إضافي في اليوم نفسه عند تزامن مناسبتين، دون دمج رسالتيهما."},
   carousel_slides: {title:"نصوص الكاروسيل — خمس صور",hint:"النص النهائي لكل صورة بالترتيب، جاهز للتصميم."},
-  carousel_image_prompts: {title:"أوصاف الصور الخمس",hint:"خمسة أوصاف منفصلة، كل شريحة 1080×1350 بنسبة 4:5، بنفس الهوية والتكوين والألوان والشعار."},
+  carousel_image_prompts: {title:"أوصاف الصور الخمس",hint:"خمسة أوصاف منفصلة، كل شريحة 1080×1350 بنسبة 4:5. أرفق مرجع الشخصية واللوجو الأصلي معًا، واستخدم اللوجو نفسه دون تعديل في كل شريحة."},
 };
 function isVideoFormat(format){return /reel|video|podcast|shorts|فيديو|بودكاست/i.test(String(format||""));}
 
@@ -192,10 +192,10 @@ function getImageReferenceSelection(day) {
 
 function buildImageReferenceChecklist(day) {
   const refs=getImageReferenceSelection(day);
-  if(!refs.length)return "REFERENCE UPLOAD CHECKLIST: No human character reference is required. Create a concept-led visual without people.";
+  if(!refs.length)return "CHARACTER REFERENCE: No human character reference is required. Create a concept-led visual without people.\\nMANDATORY BRAND ASSET: Also attach the original SAMY logo file as a separate reference image; it is required in the final artwork.";
   return "REFERENCE UPLOAD CHECKLIST — ATTACH ONLY THESE APPROVED SAMY CHARACTER IMAGES TO GEMINI:\\n"+
     refs.map((r,i)=>(i+1)+". "+r.name+" — "+r.label+" — "+r.age+" — "+r.id+(r.optional?" (OPTIONAL SECONDARY REFERENCE)":" (PRIMARY REFERENCE)")+". "+r.reason).join("\\n")+
-    "\\nDo not attach unrelated character references. Use optional references only if the scene truly requires them.";
+    "\\nDo not attach unrelated character references. Use optional references only if the scene truly requires them."+"\\nMANDATORY BRAND ASSET: Also attach the original SAMY logo file as a separate reference image. The logo is required in the final artwork and is NOT a character reference.";
 }
 // Build one complete, day-specific image brief. The original Arabic copy is
 // injected at runtime so the same rule applies to every date in the annual plan.
@@ -241,9 +241,9 @@ function buildBrandedImagePrompt(day,key,slideText="",sourceOverride=""){
     "NO TEXT CONTAINER — ABSOLUTE: The headline must be free-standing editorial lettering integrated directly into the existing scene. Never place it inside or on top of any box, rectangle, card, panel, banner, strip, label, pill, badge, speech bubble, frame, bordered area, highlighted bar, text plate, or separate caption area. No colored underline, decorative rule, or background shape behind the words. Use natural contrast from the existing wall, glass, environment, lighting, or letter color only.",
     "ARABIC LETTERING CONTRACT: Render only the exact supplied Arabic headline, character for character, in correct right-to-left order with properly connected Arabic letterforms. Use a refined Arabic sans-serif display style similar to Cairo or Noto Sans Arabic, with balanced line breaks, professional spacing, and high legibility. Do not add decorative filler characters, English words, or any other text. If accurate Arabic rendering is not possible, omit the headline rather than output malformed text.",
     "SUBJECT AND HEADLINE RELATIONSHIP: Keep the selected person, face, hands, and essential visual metaphor clearly visible. Never cover eyes or defining facial features with text. The headline must remain at its required position; solve collisions by adjusting camera framing, subject placement, scale, depth, or background—not by moving the headline or adding a text panel.",
-    "LOGO FIDELITY POLICY: Do NOT generate, redraw, imitate, typeset, or approximate the logo. Keep a clean unobstructed logo-reserve zone at the upper-left as seen by the viewer, with a 6% safe margin and approximately 12–16% of canvas width available. The original logo must be added later as an exact file overlay during post-production. Do not place any generated mark or text in this reserved zone.",
-    "STRICT TEXT CONTROL — ABSOLUTE: The supplied image headline is the ONLY text permitted in the generated artwork. Do not add, invent, infer, translate, paraphrase, correct, expand, repeat, or decorate it with any other words, letters, numbers, names, labels, subtitles, slogans, signatures, credentials, captions, hashtags, dates, watermarks, or branding text. Never add “Samy”, “Samy Gamal”, “Samy Gamal Isakhron”, “Mental Health”, or “Psychologist”. The logo is excluded from generation and will be composited later. The date, topic, hook, caption, visual direction, and explanatory material are context only and must never appear as text. If the supplied headline is empty, render NO TEXT AT ALL.",
-    "NO CONTAINER / NO CAPTION — FINAL CHECK: Before completing the image, verify that the exact headline appears only once, in its required position, directly on the scene with no box, panel, banner, underline, colored strip, or extra text. Verify that the upper-left logo-reserve zone remains clear.",
+    "LOGO FIDELITY POLICY — REQUIRED ASSET: The user attaches the ORIGINAL SAMY LOGO IMAGE as a separate reference asset alongside the selected character reference. You MUST place that exact attached logo visibly in the final artwork, at the UPPER-LEFT corner from the VIEWER’S perspective, with a 6% margin from the top and left edges and a logo width of approximately 12–16% of the full canvas width. Treat the logo as a supplied graphic asset, not as content to recreate. Preserve its original artwork, lettering, colors, proportions, orientation, and transparency. Do NOT redraw, regenerate, reinterpret, crop, stretch, recolor, rotate, mirror, simplify, or typeset any part of it. Do not substitute text for the logo. Keep it crisp, legible, and unobstructed. If exact placement or fidelity cannot be maintained, leave the reserved upper-left area clean rather than producing an altered or fake logo.",
+    "STRICT TEXT CONTROL — ABSOLUTE: The supplied image headline is the ONLY newly generated text permitted in the artwork. Do not add, invent, infer, translate, paraphrase, correct, expand, repeat, or decorate it with any other words, letters, numbers, names, labels, subtitles, slogans, signatures, credentials, captions, hashtags, dates, watermarks, or branding text. Never typeset “Samy”, “Samy Gamal”, “Samy Gamal Isakhron”, “Mental Health”, or “Psychologist”. The exact attached original logo is the sole exception because it is a supplied image asset, not newly generated text. The date, topic, hook, caption, visual direction, and explanatory material are context only and must never appear as text. If the supplied headline is empty, render NO HEADLINE TEXT; still include the exact attached logo.",
+    "NO CONTAINER / FINAL CHECK: Before completing the image, verify that the exact headline appears only once in its required position, directly on the scene with no box, panel, banner, underline, colored strip, or extra text. Verify that the original attached SAMY logo is present at the upper-left, unchanged, correctly proportioned, and unobstructed.",
     "AVOID: Square artwork squeezed into a portrait frame, stretched imagery, awkward crops, cut-off faces or key objects, empty compositions, generic backgrounds, text-heavy posters, deformed faces or hands, blur, random decoration, generated logos, watermarks, and repetitive compositions across different days.",
     "FINISHING QUALITY: Deliver a polished, high-resolution, publication-ready visual with crisp detail, controlled contrast, believable lighting, refined color grading, clean edges, and mobile-first readability. Add no border or frame unless it is essential to the concept."
   ].join("\n");
