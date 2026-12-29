@@ -676,8 +676,8 @@ async function channelRenderQueue(){
 async function channelSaveDrafts(){
   const saved=[];
   for(let i=0;i<channelDraftFiles.length;i++){
-    const f=channelDraftFiles[i],caption=$('[data-draft-caption="'+i+'"]').value.trim(),scheduledAt=$('[data-draft-time="'+i+'"]').value;
-    const platforms=[];if($('[data-draft-wa="'+i+'"]').checked)platforms.push("WhatsApp");if($('[data-draft-tg="'+i+'"]').checked)platforms.push("Telegram");
+    const f=channelDraftFiles[i],caption=document.querySelector('[data-draft-caption="'+i+'"]').value.trim(),scheduledAt=document.querySelector('[data-draft-time="'+i+'"]').value;
+    const platforms=[];if(document.querySelector('[data-draft-wa="'+i+'"]').checked)platforms.push("WhatsApp");if(document.querySelector('[data-draft-tg="'+i+'"]').checked)platforms.push("Telegram");
     if(!scheduledAt||!platforms.length){toast("حدد موعدًا ومنصة واحدة على الأقل لكل صورة.");return;}
     const id=crypto.randomUUID();await channelMediaPut(id,f);
     saved.push({id,name:f.name,caption,scheduledAt:new Date(scheduledAt).toISOString(),platforms,status:"scheduled",createdAt:new Date().toISOString()});
