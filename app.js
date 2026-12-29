@@ -676,16 +676,22 @@ async function channelRenderQueue(){
     // Open the destination synchronously from the tap so Android does not block it as a popup.
     const destinationTab=window.open("about:blank","_blank");
     try{
+      // Copy the caption immediately while the original tap is still active.
+      let captionCopied=false;
+      if(item.caption){
+        try{
+          if(navigator.clipboard?.writeText){
+            await navigator.clipboard.writeText(item.caption);
+            captionCopied=true;
+          }
+        }catch(e){console.warn("Clipboard unavailable",e);}
+      }
       const file=await channelMediaGet(item.id);
       if(!file)throw new Error("ملف الصورة غير موجود في مساحة التخزين المحلية.");
       download(item.name,await file.arrayBuffer(),file.type||"application/octet-stream");
-      let captionCopied=false;
-      try{if(item.caption&&navigator.clipboard?.writeText){await navigator.clipboard.writeText(item.caption);captionCopied=true;}}catch(e){console.warn("Clipboard unavailable",e);}
-      // Always show the exact caption so it can be copied manually if Android blocks clipboard access.
-      if(item.caption)window.prompt("الكابشن جاهز — "+(captionCopied?"تم نسخه أيضًا. انسخه إذا احتجت:":"انسخه من هنا:"),item.caption);
       if(destinationTab&&!destinationTab.closed)destinationTab.location.href=destination;
       else window.location.href=destination;
-      toast("تم تنزيل الصورة و"+(captionCopied?"نسخ الكابشن. ":"عرض الكابشن للنسخ. ") +"فتح قناة "+platformName+". الصق الكابشن عند نشر الصورة.");
+      toast("تم تنزيل الصورة و"+(captionCopied?"نسخ الكابشن تلقائيًا. ":"تعذر نسخ الكابشن تلقائيًا؛ تحقق من إذن الحافظة. ")+"فتح قناة "+platformName+". ارفع الصورة ثم اضغط مطولًا واختر لصق.");
     }catch(error){
       if(destinationTab&&!destinationTab.closed)destinationTab.close();
       toast(error.message||"تعذر تجهيز الصورة للنشر.");
