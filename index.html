@@ -102,8 +102,8 @@
 
 
   <section id="channels" class="panel">
-    <div class="section-head"><div><h2>مركز النشر اليدوي</h2><p>أربع منصات في مكان واحد؛ صورتان فقط، وكل منصة لها خانة مستقلة تحت الأخرى.</p></div><span class="calendar-year-chip">Africa/Cairo</span></div>
-    <article class="card channel-notice"><b>المحتوى الذي ستجهزه مرة واحدة</b><p>ارفع الصورة الأفقية لـWhatsApp وTelegram، والصورة الرأسية لـYouTube Shorts وTikTok. الموقع يسحب الكابشن تلقائيًا من مكتبة اليوم، وينشئ أربعة تذكيرات منفصلة.</p><p>عند موعد النشر، افتح خانة المنصة واضغط «جهّز النشر»؛ سيتم تنزيل الصورة المناسبة ومحاولة نسخ الكابشن وفتح المنصة.</p></article>
+    <div class="section-head"><div><h2>مركز النشر اليدوي</h2><p>خمس منصات في مكان واحد؛ صورتان فقط، وكل منصة لها خانة مستقلة تحت الأخرى.</p></div><span class="calendar-year-chip">Africa/Cairo</span></div>
+    <article class="card channel-notice"><b>المحتوى الذي ستجهزه مرة واحدة</b><p>ارفع الصورة الأفقية لـWhatsApp وTelegram، والصورة الرأسية لـYouTube Shorts وTikTok وThreads. الموقع يسحب الكابشن تلقائيًا من مكتبة اليوم، وينشئ أربعة تذكيرات منفصلة.</p><p>عند موعد النشر، افتح خانة المنصة واضغط «جهّز النشر»؛ سيتم تنزيل الصورة المناسبة ومحاولة نسخ الكابشن وفتح المنصة.</p></article>
     <article class="card form-card channel-form">
       <h3>1. تجهيز محتوى اليوم</h3>
       <label>يوم المحتوى من خطة 2027<select id="channelContentDate"></select></label>
@@ -113,13 +113,13 @@
       </div>
       <label>موعد التذكير (بتوقيت القاهرة)<input id="channelScheduleAt" type="datetime-local"></label>
       <div id="channelImageDrafts" class="channel-image-drafts"><p class="hint">اختر اليوم وارفع الصورتين.</p></div>
-      <div class="form-actions"><button id="saveChannelBatch" class="btn btn-primary" disabled>إنشاء تذكيرات المنصات الأربع</button><button id="clearChannelSelection" class="btn btn-light">مسح الصورتين</button></div>
+      <div class="form-actions"><button id="saveChannelBatch" class="btn btn-primary" disabled>إنشاء تذكيرات المنصات الخمس</button><button id="clearChannelSelection" class="btn btn-light">مسح الصورتين</button></div>
       <p class="hint">التذكيرات والصور محفوظة على هذا الجهاز والمتصفح. لا توجد اشتراكات أو نشر آلي.</p>
     </article>
     <article class="card channel-queue-card">
       <div class="card-head"><h3>2. خانات النشر والتذكير</h3><button id="refreshChannelQueue" class="btn btn-light">تحديث الحالات</button></div>
       <div class="channel-status-summary"><span>قادم <b id="channelUpcoming">0</b></span><span>حان موعده <b id="channelDue">0</b></span><span>تم النشر <b id="channelPublished">0</b></span></div>
-      <div id="channelQueue" class="channel-queue"><p class="hint">ستظهر هنا أربع خانات، واحدة تحت الأخرى.</p></div>
+      <div id="channelQueue" class="channel-queue"><p class="hint">ستظهر هنا خمس خانات، واحدة تحت الأخرى.</p></div>
     </article>
     <article class="card channel-connect-card">
       <h3>توزيع الصور</h3>
@@ -128,6 +128,7 @@
         <div class="channel-platform-row"><div class="channel-platform-main"><b>Telegram</b><small>الصورة الأفقية · الكابشن من مكتبة اليوم</small></div><span class="channel-platform-side">نشر يدوي</span></div>
         <div class="channel-platform-row"><div class="channel-platform-main"><b>YouTube Shorts</b><small>الصورة الرأسية · فيديو Shorts مطلوب للنشر كـShort</small></div><span class="channel-platform-side">نشر يدوي</span></div>
         <div class="channel-platform-row"><div class="channel-platform-main"><b>TikTok</b><small>الصورة الرأسية · تجهيز المحتوى ثم النشر من التطبيق</small></div><span class="channel-platform-side">نشر يدوي</span></div>
+        <div class="channel-platform-row"><div class="channel-platform-main"><b>Threads</b><small>الصورة الرأسية · الكابشن من مكتبة اليوم</small></div><span class="channel-platform-side">نشر يدوي</span></div>
       </div>
       <p class="hint">تنبيه: YouTube Shorts لا يقبل صورة ثابتة كـShort؛ هذه الخانة تجهز الصورة الرأسية كمرجع/غلاف، لكن يلزم رفع فيديو رأسي فعلي داخل YouTube Studio.</p>
     </article>
