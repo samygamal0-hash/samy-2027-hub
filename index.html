@@ -103,16 +103,17 @@
 
   <section id="channels" class="panel">
     <div class="section-head"><div><h2>مركز النشر اليدوي</h2><p>خمس منصات في مكان واحد؛ صورتان فقط، وكل منصة لها خانة مستقلة تحت الأخرى.</p></div><span class="calendar-year-chip">Africa/Cairo</span></div>
-    <article class="card channel-notice"><b>المحتوى الذي ستجهزه مرة واحدة</b><p>ارفع الصورة الأفقية لـWhatsApp وTelegram، والصورة الرأسية لـYouTube Shorts وTikTok وThreads. الموقع يسحب الكابشن تلقائيًا من مكتبة اليوم، وينشئ أربعة تذكيرات منفصلة.</p><p>عند موعد النشر، افتح خانة المنصة واضغط «جهّز النشر»؛ سيتم تنزيل الصورة المناسبة ومحاولة نسخ الكابشن وفتح المنصة.</p></article>
+    <article class="card channel-notice"><b>المحتوى الذي ستجهزه مرة واحدة</b><p>ارفع الصورة الأفقية لـWhatsApp وTelegram، والصورة الرأسية لـTikTok وThreads، وارفع فيديو YouTube في خانته المستقلة. الموقع يسحب الكابشن تلقائيًا من مكتبة اليوم، وينشئ خمسة تذكيرات منفصلة.</p><p>عند موعد النشر، افتح خانة المنصة واضغط «جهّز النشر»؛ سيتم تنزيل الصورة المناسبة ومحاولة نسخ الكابشن وفتح المنصة.</p></article>
     <article class="card form-card channel-form">
       <h3>1. تجهيز محتوى اليوم</h3>
       <label>يوم المحتوى من خطة 2027<select id="channelContentDate"></select></label>
       <div class="channel-upload-grid">
         <label class="channel-upload-card"><b>الصورة الأفقية</b><span>WhatsApp Channel · Telegram</span><input id="channelLandscapeImage" type="file" accept="image/*"><small>صورة واحدة · حتى 8 MB</small></label>
-        <label class="channel-upload-card"><b>الصورة الرأسية</b><span>YouTube Shorts · TikTok</span><input id="channelPortraitImage" type="file" accept="image/*"><small>صورة واحدة · حتى 8 MB</small></label>
+        <label class="channel-upload-card"><b>الصورة الرأسية</b><span>TikTok · Threads</span><input id="channelPortraitImage" type="file" accept="image/*"><small>صورة واحدة · حتى 8 MB</small></label>
+        <label class="channel-upload-card"><b>فيديو YouTube</b><span>YouTube Shorts أو فيديو طويل</span><input id="channelYouTubeVideo" type="file" accept="video/*"><small>ملف فيديو واحد · حتى 500 MB</small></label>
       </div>
       <label>موعد التذكير (بتوقيت القاهرة)<input id="channelScheduleAt" type="datetime-local"></label>
-      <div id="channelImageDrafts" class="channel-image-drafts"><p class="hint">اختر اليوم وارفع الصورتين.</p></div>
+      <div id="channelImageDrafts" class="channel-image-drafts"><p class="hint">اختر اليوم وارفع الصور والفيديو المطلوب.</p></div>
       <div class="form-actions"><button id="saveChannelBatch" class="btn btn-primary" disabled>إنشاء تذكيرات المنصات الخمس</button><button id="clearChannelSelection" class="btn btn-light">مسح الصورتين</button></div>
       <p class="hint">التذكيرات والصور محفوظة على هذا الجهاز والمتصفح. لا توجد اشتراكات أو نشر آلي.</p>
     </article>
@@ -126,11 +127,11 @@
       <div class="channel-platform-preview">
         <div class="channel-platform-row"><div class="channel-platform-main"><b>WhatsApp Channel</b><small>الصورة الأفقية · الكابشن من مكتبة اليوم</small></div><span class="channel-platform-side">نشر يدوي</span></div>
         <div class="channel-platform-row"><div class="channel-platform-main"><b>Telegram</b><small>الصورة الأفقية · الكابشن من مكتبة اليوم</small></div><span class="channel-platform-side">نشر يدوي</span></div>
-        <div class="channel-platform-row"><div class="channel-platform-main"><b>YouTube Shorts</b><small>الصورة الرأسية · فيديو Shorts مطلوب للنشر كـShort</small></div><span class="channel-platform-side">نشر يدوي</span></div>
+        <div class="channel-platform-row"><div class="channel-platform-main"><b>YouTube Shorts</b><small>فيديو YouTube المرفوع · Shorts أو فيديو طويل</small></div><span class="channel-platform-side">نشر يدوي</span></div>
         <div class="channel-platform-row"><div class="channel-platform-main"><b>TikTok</b><small>الصورة الرأسية · تجهيز المحتوى ثم النشر من التطبيق</small></div><span class="channel-platform-side">نشر يدوي</span></div>
         <div class="channel-platform-row"><div class="channel-platform-main"><b>Threads</b><small>الصورة الرأسية · الكابشن من مكتبة اليوم</small></div><span class="channel-platform-side">نشر يدوي</span></div>
       </div>
-      <p class="hint">تنبيه: YouTube Shorts لا يقبل صورة ثابتة كـShort؛ هذه الخانة تجهز الصورة الرأسية كمرجع/غلاف، لكن يلزم رفع فيديو رأسي فعلي داخل YouTube Studio.</p>
+      <p class="hint">فيديو YouTube يُنزَّل على جهازك عند الضغط على «جهّز النشر»، ثم ترفعه يدويًا في YouTube. الموقع لا يرفع الفيديو أو يجدوله تلقائيًا.</p>
     </article>
   </section>
 
