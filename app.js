@@ -21,11 +21,9 @@ function renderDashboard(){
   const next=plan.find(p=>p.date>=today && getLog(p.date).status!=="تم النشر") || plan.find(p=>getLog(p.date).status!=="تم النشر");
   $("nextTask").innerHTML=next?`<div class="meta">${esc(next.date)} · ${esc(next.series)}</div><div>${esc(next.title)}</div><div class="hint">${esc(next.task)}</div>`:"أحسنت! لا توجد مهام متبقية مسجلة.";
   const trackingPlatforms=[["Facebook","Facebook"],["Instagram","Instagram"],["X","X"],["Threads","Threads"],["WhatsApp Channel","WhatsApp"],["Telegram","Telegram"],["YouTube Shorts","YouTube"],["TikTok","TikTok"]];
-  const totalDays=plan.length||365;
   $("platformOverview").innerHTML=trackingPlatforms.map(([label,key])=>{
     const done=plan.filter(p=>["scheduled","published"].includes((logs[p.date]?.platform_tracking||{})[key])).length;
-    const pct=Math.round(done/totalDays*100);
-    return `<div class="platform-overview-item"><div class="platform-overview-label"><b>${label}</b><strong>${pct}%</strong></div><div class="platform-overview-bar"><i style="width:${pct}%"></i></div><small>${done} من ${totalDays} يوم · جدولة أو نشر</small></div>`;
+    return `<div class="platform-overview-item"><b class="platform-overview-name">${label}</b><strong class="platform-overview-count">${done} <small>إنجاز</small></strong><span class="platform-overview-note">من أصل ${plan.length||365} يومًا</span></div>`;
   }).join("");
   const recent=Object.keys(logs).filter(d=>logs[d].status==="تم النشر").sort().reverse().slice(0,5);
   $("recentList").innerHTML=recent.length?recent.map(d=>`<div class="recent-item"><b>${esc(getPlan(d)?.title||d)}</b><span>${d}</span></div>`).join(""):'<span class="empty">لسه مفيش تنفيذ مسجل. ابدأ بتحديث أول يوم.</span>';
