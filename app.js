@@ -668,10 +668,27 @@ async function channelRenderQueue(){
   host.innerHTML=channelQueue.slice().sort((a,b)=>a.scheduledAt.localeCompare(b.scheduledAt)).map(x=>'<div class="channel-queue-item" data-queue-id="'+channelEscape(x.id)+'"><div class="channel-queue-copy"><b>'+channelEscape(x.name)+'</b><span class="channel-state">'+channelStatus(x)+'</span><small>'+new Date(x.scheduledAt).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"})+' · '+(x.platforms||[]).join(" + ")+'</small><p>'+channelEscape(x.caption||"بدون كابشن")+'</p></div><div class="channel-actions">'+(x.platforms.includes("WhatsApp")?'<button class="btn btn-light" data-channel-share="wa">مشاركة WhatsApp</button>':'')+(x.platforms.includes("Telegram")?'<button class="btn btn-light" data-channel-share="tg">فتح Telegram</button>':'')+(x.status!=="published"?'<button class="btn btn-light" data-channel-published>تأكيد النشر</button>':'')+'<button class="btn btn-danger" data-channel-delete>حذف</button></div></div>').join("");
   host.querySelectorAll("[data-channel-published]").forEach(b=>b.onclick=()=>{const row=b.closest("[data-queue-id]"),item=channelQueue.find(x=>x.id===row.dataset.queueId);if(item){item.status="published";item.publishedAt=new Date().toISOString();channelSave();channelRenderQueue();toast("تم تسجيل المنشور كمنشور بعد تأكيدك.");}});
   host.querySelectorAll("[data-channel-delete]").forEach(b=>b.onclick=async()=>{const row=b.closest("[data-queue-id]"),id=row.dataset.queueId;channelQueue=channelQueue.filter(x=>x.id!==id);channelSave();await channelMediaDelete(id);channelRenderQueue();toast("تم حذف العنصر من جدول النشر.");});
-  host.querySelectorAll("[data-channel-share]").forEach(b=>b.onclick=async()=>{const row=b.closest("[data-queue-id]"),item=channelQueue.find(x=>x.id===row.dataset.queueId);if(!item)return;const platform=b.dataset.channelShare;
-    if(platform==="wa"){const file=await channelMediaGet(item.id);if(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[new File([file],item.name,{type:file.type||"image/jpeg"})]})){try{await navigator.share({files:[new File([file],item.name,{type:file.type||"image/jpeg"})],text:item.caption});toast("تم فتح المشاركة. بعد النشر فعليًا اضغط «تأكيد النشر» في الجدول.");}catch(e){if(e.name!=="AbortError")toast("تعذر فتح المشاركة على هذا الجهاز.");}}else{if(file)download(item.name,await file.arrayBuffer(),file.type||"application/octet-stream");await navigator.clipboard?.writeText(item.caption||"");window.open("https://whatsapp.com/channel/0029VbE8VzSBPzjYEY0Q6Q3C","_blank","noopener");toast("تم تنزيل الصورة ونسخ الكابشن؛ أرفقهما في قناة WhatsApp.");}}
-    else {window.open("https://t.me/samygamalisakhron","_blank","noopener");if(item.caption)await navigator.clipboard?.writeText(item.caption);toast("تم فتح قناة Telegram ونسخ الكابشن. النشر الآلي يحتاج إعداد البوت على الخادم.");}
-  });
+  host.querySelectorAll("[data-channel-share]").forEach(b=>b.onclick=async()=>{
+    const row=b.closest("[data-queue-id]"),item=channelQueue.find(x=>x.id===row.dataset.queueId);if(!item)return;
+    const platform=b.dataset.channelShare;
+    const destination=platform==="wa"?"https://whatsapp.com/channel/0029VbE8VzSBPzjYEY0Q6Q3C":"https://t.me/samygamalisakhron";
+    const platformName=platform==="wa"?"WhatsApp":"Telegram";
+    // Open the destination synchronously from the tap so Android does not block it as a popup.
+    const destinationTab=window.open("about:blank","_blank");
+    try{
+      const file=await channelMediaGet(item.id);
+      if(!file)throw new Error("ملف الصورة غير موجود في مساحة التخزين المحلية.");
+      download(item.name,await file.arrayBuffer(),file.type||"application/octet-stream");
+      let captionCopied=false;
+      try{if(item.caption&&navigator.clipboard?.writeText){await navigator.clipboard.writeText(item.caption);captionCopied=true;}}catch(e){console.warn("Clipboard unavailable",e);}
+      if(destinationTab&&!destinationTab.closed)destinationTab.location.href=destination;
+      else window.location.href=destination;
+      toast("تم تجهيز الصورة للتنزيل و"+(captionCopied?"نسخ الكابشن. ":"") +"فتح قناة "+platformName+". داخل القناة اضغط زر الإرفاق واختر الصورة من Downloads، ثم الصق الكابشن وانشر.");
+    }catch(error){
+      if(destinationTab&&!destinationTab.closed)destinationTab.close();
+      toast(error.message||"تعذر تجهيز الصورة للنشر.");
+    }
+  });;
 }
 async function channelSaveDrafts(){
   const saved=[];
