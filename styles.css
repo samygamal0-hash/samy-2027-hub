@@ -119,3 +119,16 @@
  .calendar-day-title{font-size:8px;-webkit-line-clamp:2}.calendar-media{font-size:8px;padding:2px 4px}.calendar-weekday{font-size:9px}
 }
 @media(max-width:390px){.calendar-day{min-height:66px;padding:4px}.calendar-day-title{display:none}.calendar-media{font-size:7px}.calendar-empty{min-height:66px}}
+
+
+/* Daily character-reference upload guide — image posts only */
+.character-guide{margin:18px 0 14px;padding:15px 16px;border:1px solid #b8dce5;border-radius:16px;background:linear-gradient(135deg,#f2fbfd,#ffffff);color:#063B60}
+.character-guide[hidden]{display:none}
+.character-guide-title{font-weight:800;font-size:1rem;margin-bottom:6px;color:#063B60}
+.character-guide-note{margin:0 0 10px;color:#426477;font-size:.88rem;line-height:1.7}
+.character-guide-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}
+.character-guide-person{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid #d8eaf0}
+.character-guide-person b{font-size:.92rem}
+.character-guide-person small{color:#527486;font-size:.76rem;overflow-wrap:anywhere}
+.character-guide-person span{font-size:.82rem;line-height:1.55;color:#31586b}
+@media(max-width:600px){.character-guide{padding:12px}.character-guide-list{grid-template-columns:1fr}}
