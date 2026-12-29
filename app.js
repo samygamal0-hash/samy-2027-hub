@@ -338,7 +338,13 @@ function renderStudio(){
     }
   }
   if(studioAsset==="platform_versions" && value && typeof value==="object"){
-    content.innerHTML=Object.entries(value).filter(([name])=>!["CTA","Follow-up"].includes(name)).map(([name,body])=>{
+    const platformCopies={...value};
+    if(!platformCopies.Threads){
+      const baseCaption=typeof day?.caption==="string"?day.caption.trim():"";
+      const baseHashtags=typeof day?.hashtags==="string"?day.hashtags.trim():"";
+      platformCopies.Threads=[baseCaption,baseHashtags].filter(Boolean).join("\n\n") || "لم تُضف نسخة Threads لهذا اليوم بعد.";
+    }
+    content.innerHTML=Object.entries(platformCopies).filter(([name])=>!["CTA","Follow-up"].includes(name)).map(([name,body])=>{
       if(name==="YouTube" && body && typeof body==="object"){
         return '<article class="platform-copy-card"><div class="platform-copy-head"><b>YouTube · عنوان الفيديو</b><button class="btn btn-primary platform-copy-button" data-copy-platform-field="YouTube" data-copy-field="title">نسخ العنوان</button></div><pre>'+esc(body.title||"")+'</pre><div class="platform-copy-head"><b>YouTube · الوصف والهاشتاجات</b><button class="btn btn-primary platform-copy-button" data-copy-platform-field="YouTube" data-copy-field="description">نسخ الوصف</button></div><pre>'+esc(body.description||"")+'</pre></article>';
       }
