@@ -699,7 +699,7 @@ async function channelVideoDelete(id){
   const db=await channelDb();
   return new Promise((resolve,reject)=>{const tx=db.transaction("videos","readwrite");tx.objectStore("videos").delete(id);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);});
 }
-function channelLoad(){try{channelQueue=JSON.parse(localStorage.getItem(CHANNEL_QUEUE_KEY)||"[]");if(!Array.isArray(channelQueue))channelQueue=[];}catch{channelQueue=[];}}
+function channelLoad(){try{channelQueue=JSON.parse(localStorage.getItem(CHANNEL_QUEUE_KEY)||"[]");if(!Array.isArray(channelQueue))channelQueue=[];}catch{channelQueue=[];}let changed=false;channelQueue.forEach(item=>{if(item.contentDate){const fixed=new Date(channelScheduleLocal(item.contentDate)).toISOString();if(item.scheduledAt!==fixed){item.scheduledAt=fixed;changed=true;}}if(item.platform==="YouTube"&&(item.orientation==="video"||item.videoId)){item.orientation="none";item.videoId=null;item.name="";changed=true;}});if(changed)channelSave();}
 function channelSave(){localStorage.setItem(CHANNEL_QUEUE_KEY,JSON.stringify(channelQueue));}
 function channelScheduleLocal(date){return date+"T17:00";}
 function channelEscape(v){return esc(v);}
