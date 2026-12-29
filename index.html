@@ -102,18 +102,17 @@
 
 
   <section id="channels" class="panel">
-    <div class="section-head"><div><h2>مركز النشر اليدوي</h2><p>خمس منصات في مكان واحد؛ صورتان فقط، وكل منصة لها خانة مستقلة تحت الأخرى.</p></div><span class="calendar-year-chip">Africa/Cairo</span></div>
-    <article class="card channel-notice"><b>المحتوى الذي ستجهزه مرة واحدة</b><p>ارفع الصورة الأفقية لـWhatsApp وTelegram، والصورة الرأسية لـTikTok وThreads، وارفع فيديو YouTube في خانته المستقلة. الموقع يسحب الكابشن تلقائيًا من مكتبة اليوم، وينشئ خمسة تذكيرات منفصلة.</p><p>عند موعد النشر، افتح خانة المنصة واضغط «جهّز النشر»؛ سيتم تنزيل الصورة المناسبة ومحاولة نسخ الكابشن وفتح المنصة.</p></article>
+    <div class="section-head"><div><h2>مركز النشر اليدوي</h2><p>خمس منصات في مكان واحد؛ صورتان فقط، وموعد موحّد للنشر.</p></div><span class="calendar-year-chip">Africa/Cairo</span></div>
+    <article class="card channel-notice"><b>المحتوى الذي ستجهزه مرة واحدة</b><p>ارفع الصورة الأفقية لـWhatsApp وTelegram، والصورة الرأسية لـTikTok وThreads. الموقع يسحب الكابشن تلقائيًا من مكتبة اليوم، وينشئ خمسة تذكيرات منفصلة، بما فيها تذكير YouTube.</p><p>موعد كل التذكيرات ثابت: الساعة 5:00 مساءً بتوقيت القاهرة في اليوم الذي تختاره.</p></article>
     <article class="card form-card channel-form">
       <h3>1. تجهيز محتوى اليوم</h3>
       <label>يوم المحتوى من خطة 2027<select id="channelContentDate"></select></label>
       <div class="channel-upload-grid">
         <label class="channel-upload-card"><b>الصورة الأفقية</b><span>WhatsApp Channel · Telegram</span><input id="channelLandscapeImage" type="file" accept="image/*"><small>صورة واحدة · حتى 8 MB</small></label>
         <label class="channel-upload-card"><b>الصورة الرأسية</b><span>TikTok · Threads</span><input id="channelPortraitImage" type="file" accept="image/*"><small>صورة واحدة · حتى 8 MB</small></label>
-        <label class="channel-upload-card"><b>فيديو YouTube</b><span>YouTube Shorts أو فيديو طويل</span><input id="channelYouTubeVideo" type="file" accept="video/*"><small>ملف فيديو واحد · حتى 500 MB</small></label>
       </div>
-      <label>موعد التذكير (بتوقيت القاهرة)<input id="channelScheduleAt" type="datetime-local"></label>
-      <div id="channelImageDrafts" class="channel-image-drafts"><p class="hint">اختر اليوم وارفع الصور والفيديو المطلوب.</p></div>
+      <label>موعد التذكير (ثابت بتوقيت القاهرة)<input id="channelScheduleAt" type="datetime-local" readonly aria-readonly="true"></label>
+      <div id="channelImageDrafts" class="channel-image-drafts"><p class="hint">اختر اليوم وارفع الصورتين.</p></div>
       <div class="form-actions"><button id="saveChannelBatch" class="btn btn-primary" disabled>إنشاء تذكيرات المنصات الخمس</button><button id="clearChannelSelection" class="btn btn-light">مسح الصورتين</button></div>
       <p class="hint">التذكيرات والصور محفوظة على هذا الجهاز والمتصفح. لا توجد اشتراكات أو نشر آلي.</p>
     </article>
