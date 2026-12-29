@@ -658,6 +658,34 @@ function channelRenderDrafts(){
   host.innerHTML=channelDraftFiles.map((f,i)=>'<div class="channel-draft" data-draft-index="'+i+'"><div class="channel-draft-name"><b>'+channelEscape(f.name)+'</b><small>'+Math.round(f.size/1024)+' KB</small></div><label>الكابشن<textarea data-draft-caption="'+i+'" rows="3" placeholder="اكتب كابشن الصورة..."></textarea></label><label>موعد النشر (بتوقيت القاهرة)<input type="datetime-local" data-draft-time="'+i+'" value="'+channelNowLocal()+'"></label><div class="channel-platforms"><label><input type="checkbox" data-draft-wa="'+i+'" checked> WhatsApp</label><label><input type="checkbox" data-draft-tg="'+i+'" checked> Telegram</label></div></div>').join("");
   $("saveChannelBatch").disabled=false;
 }
+function channelCopyCaption(text){
+  if(!text)return false;
+  // Synchronous fallback: keep the copy attempt directly inside the user's tap.
+  try{
+    const field=document.createElement("textarea");
+    field.value=text;
+    field.setAttribute("readonly","");
+    field.style.position="fixed";
+    field.style.left="-9999px";
+    field.style.top="0";
+    field.style.opacity="0";
+    document.body.appendChild(field);
+    field.focus();
+    field.select();
+    field.setSelectionRange(0,field.value.length);
+    const copied=document.execCommand("copy");
+    field.remove();
+    if(copied)return true;
+  }catch(error){console.warn("Legacy clipboard fallback failed",error);}
+  // Modern API fallback for browsers that support it.
+  try{
+    if(navigator.clipboard?.writeText){
+      navigator.clipboard.writeText(text).catch(error=>console.warn("Async clipboard failed",error));
+      return true;
+    }
+  }catch(error){console.warn("Clipboard API unavailable",error);}
+  return false;
+}
 function channelStatus(item){if(item.status==="published")return "منشور";return new Date(item.scheduledAt).getTime()<=Date.now()?"مستحق":"قادم";}
 async function channelRenderQueue(){
   const host=$("channelQueue");if(!host)return;
@@ -676,16 +704,8 @@ async function channelRenderQueue(){
     // Open the destination synchronously from the tap so Android does not block it as a popup.
     const destinationTab=window.open("about:blank","_blank");
     try{
-      // Copy the caption immediately while the original tap is still active.
-      let captionCopied=false;
-      if(item.caption){
-        try{
-          if(navigator.clipboard?.writeText){
-            await navigator.clipboard.writeText(item.caption);
-            captionCopied=true;
-          }
-        }catch(e){console.warn("Clipboard unavailable",e);}
-      }
+      // Attempt a synchronous clipboard copy before any awaited operation.
+      const captionCopied=channelCopyCaption(item.caption||"");
       const file=await channelMediaGet(item.id);
       if(!file)throw new Error("ملف الصورة غير موجود في مساحة التخزين المحلية.");
       download(item.name,await file.arrayBuffer(),file.type||"application/octet-stream");
