@@ -701,7 +701,7 @@ async function channelVideoDelete(id){
 }
 function channelLoad(){try{channelQueue=JSON.parse(localStorage.getItem(CHANNEL_QUEUE_KEY)||"[]");if(!Array.isArray(channelQueue))channelQueue=[];}catch{channelQueue=[];}}
 function channelSave(){localStorage.setItem(CHANNEL_QUEUE_KEY,JSON.stringify(channelQueue));}
-function channelNowLocal(){const d=new Date(),p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes());}
+function channelScheduleLocal(date){return date+"T17:00";}
 function channelEscape(v){return esc(v);}
 function channelSelectedDay(){
   const date=$("channelContentDate")?.value||studioDate||selectedDate||plan[0]?.date;
@@ -710,7 +710,7 @@ function channelSelectedDay(){
 const CHANNEL_MANUAL_PLATFORMS=[
   {platform:"WhatsApp",label:"WhatsApp Channel",orientation:"landscape",imageId:"channelLandscapeImage",url:"https://whatsapp.com/channel/0029VbE8VzSBPzjYEY0Q6Q3C"},
   {platform:"Telegram",label:"Telegram",orientation:"landscape",imageId:"channelLandscapeImage",url:"https://t.me/samygamalisakhron"},
-  {platform:"YouTube",label:"YouTube",orientation:"video",videoId:"channelYouTubeVideo",url:"intent://www.youtube.com/upload#Intent;scheme=https;package=com.google.android.youtube;S.browser_fallback_url=https%3A%2F%2Fwww.youtube.com%2Fupload;end"},
+  {platform:"YouTube",label:"YouTube",orientation:"none",url:"intent://www.youtube.com/upload#Intent;scheme=https;package=com.google.android.youtube;S.browser_fallback_url=https%3A%2F%2Fwww.youtube.com%2Fupload;end"},
   {platform:"TikTok",label:"TikTok",orientation:"portrait",imageId:"channelPortraitImage",url:"intent://www.tiktok.com/upload#Intent;scheme=https;package=com.zhiliaoapp.musically;S.browser_fallback_url=https%3A%2F%2Fwww.tiktok.com%2Fupload;end"},
   {platform:"Threads",label:"Threads",orientation:"portrait",imageId:"channelPortraitImage",url:"https://www.threads.net/"}
 ];
@@ -730,13 +730,13 @@ function channelDayReady(date){
 function channelRenderDrafts(){
   const host=$("channelImageDrafts");if(!host)return;
   const {date,planItem,day}=channelSelectedDay();
-  const landscape=$("channelLandscapeImage")?.files?.[0],portrait=$("channelPortraitImage")?.files?.[0],youtubeVideo=$("channelYouTubeVideo")?.files?.[0];
+  const landscape=$("channelLandscapeImage")?.files?.[0],portrait=$("channelPortraitImage")?.files?.[0];
   const missing=CHANNEL_MANUAL_PLATFORMS.filter(x=>!channelCaptionFor(day,x.platform).caption).map(x=>x.label);
   host.innerHTML='<div class="channel-linked-summary"><b>'+channelEscape(planItem?.title||"اختر يوم محتوى")+'</b><span>'+channelEscape(date||"")+' · '+channelEscape(planItem?.series||"")+'</span><p>خمس منصات في قائمة واحدة، والكابشن يُسحب تلقائيًا من مكتبة اليوم.</p></div>'+
-    '<div class="channel-image-status"><div><b>الصورة الأفقية</b><span>WhatsApp · Telegram</span><small>'+(landscape?channelEscape(landscape.name):"لم يتم اختيار الصورة")+'</small></div><div><b>الصورة الرأسية</b><span>TikTok · Threads</span><small>'+(portrait?channelEscape(portrait.name):"لم يتم اختيار الصورة")+'</small></div><div><b>فيديو YouTube</b><span>YouTube Shorts أو فيديو طويل</span><small>'+(youtubeVideo?channelEscape(youtubeVideo.name):"لم يتم اختيار الفيديو")+'</small></div></div>'+
-    '<div class="channel-platform-preview">'+CHANNEL_MANUAL_PLATFORMS.map(x=>{const c=channelCaptionFor(day,x.platform);return '<div class="channel-platform-row"><div class="channel-platform-main"><b>'+x.label+'</b><small>'+(x.orientation==="video"?"فيديو YouTube":x.orientation==="portrait"?"الصورة الرأسية":"الصورة الأفقية")+' · '+(c.caption?"الكابشن جاهز":"لا يوجد كابشن")+'</small></div><span class="channel-platform-side">'+(x.orientation==="video"?(youtubeVideo?"الفيديو جاهز":"بانتظار فيديو YouTube"):x.orientation==="portrait"?(portrait?"الصورة جاهزة":"بانتظار الصورة الرأسية"):(landscape?"الصورة جاهزة":"بانتظار الصورة الأفقية"))+'</span></div>';}).join("")+'</div>'+
+    '<div class="channel-image-status"><div><b>الصورة الأفقية</b><span>WhatsApp · Telegram</span><small>'+(landscape?channelEscape(landscape.name):"لم يتم اختيار الصورة")+'</small></div><div><b>الصورة الرأسية</b><span>TikTok · Threads</span><small>'+(portrait?channelEscape(portrait.name):"لم يتم اختيار الصورة")+'</small></div><div><b>YouTube</b><span>تذكير نشر مستقل</span><small>من غير رفع ملف فيديو من الموقع</small></div></div>'+
+    '<div class="channel-platform-preview">'+CHANNEL_MANUAL_PLATFORMS.map(x=>{const c=channelCaptionFor(day,x.platform);return '<div class="channel-platform-row"><div class="channel-platform-main"><b>'+x.label+'</b><small>'+(x.orientation==="none"?"تذكير وفتح صفحة YouTube":x.orientation==="portrait"?"الصورة الرأسية":"الصورة الأفقية")+' · '+(c.caption?"الكابشن جاهز":"لا يوجد كابشن")+'</small></div><span class="channel-platform-side">'+(x.orientation==="none"?"جاهز بدون ملف":x.orientation==="portrait"?(portrait?"الصورة جاهزة":"بانتظار الصورة الرأسية"):(landscape?"الصورة جاهزة":"بانتظار الصورة الأفقية"))+'</span></div>';}).join("")+'</div>'+
     (missing.length?'<p class="hint channel-warning">المحتوى غير مكتمل لهذه المنصات: '+channelEscape(missing.join("، "))+'</p>':'<p class="hint">كل نسخ المحتوى الخمس جاهزة.</p>');
-  $("saveChannelBatch").disabled=!(landscape&&portrait&&youtubeVideo&&planItem&&!missing.length);
+  $("saveChannelBatch").disabled=!(landscape&&portrait&&planItem&&!missing.length);
 }
 async function channelCopyCaption(text){
   if(!text)return false;
@@ -763,31 +763,32 @@ function channelRenderQueue(){
     const tab=window.open("about:blank","_blank");
     try{
       const copied=await channelCopyCaption(item.caption||"");
-      const file=item.videoId?await channelVideoGet(item.videoId):await channelMediaGet(item.id);if(!file)throw new Error(item.videoId?"ملف فيديو YouTube غير موجود في التخزين المحلي.":"ملف الصورة غير موجود في التخزين المحلي.");
-      download(item.name,await file.arrayBuffer(),file.type||"application/octet-stream");
+      if(item.orientation!=="none"){
+        const file=item.videoId?await channelVideoGet(item.videoId):await channelMediaGet(item.id);
+        if(!file)throw new Error(item.videoId?"ملف فيديو YouTube غير موجود في التخزين المحلي.":"ملف الصورة غير موجود في التخزين المحلي.");
+        download(item.name,await file.arrayBuffer(),file.type||"application/octet-stream");
+      }
       if(tab&&!tab.closed)tab.location.href=spec.url;else window.location.href=spec.url;
-      toast("تم تنزيل "+(item.videoId?"فيديو YouTube":"الصورة")+" و"+(copied?"نسخ كابشن "+spec.label+". ":"تعذر النسخ التلقائي؛ راجع نص المحتوى في الصف. ")+"أكمل النشر يدويًا.");
+      toast((item.orientation==="none"?"تم فتح YouTube بدون ملف. ":"تم تنزيل الصورة. ")+(copied?"تم نسخ كابشن "+spec.label+". ":"تعذر النسخ التلقائي؛ راجع نص المحتوى في الصف. ")+"أكمل النشر يدويًا.");
     }catch(error){if(tab&&!tab.closed)tab.close();toast(error.message||"تعذر تجهيز المحتوى.");}
   });
 }
 async function channelSaveDrafts(){
   const {date,planItem,day}=channelSelectedDay();
-  const landscape=$("channelLandscapeImage")?.files?.[0],portrait=$("channelPortraitImage")?.files?.[0],youtubeVideo=$("channelYouTubeVideo")?.files?.[0],scheduledAt=$("channelScheduleAt")?.value;
-  if(!planItem||!landscape||!portrait||!youtubeVideo){toast("اختر يوم المحتوى وارفع الصورة الأفقية والرأسية وفيديو YouTube.");return;}
-  if(!youtubeVideo.type.startsWith("video/")||youtubeVideo.size>500*1024*1024){toast("ارفع ملف فيديو صالحًا، وبحجم لا يتجاوز 500 MB.");return;}
-  if(!scheduledAt){toast("حدد موعد التذكير.");return;}
+  const landscape=$("channelLandscapeImage")?.files?.[0],portrait=$("channelPortraitImage")?.files?.[0];
+  if(!planItem||!landscape||!portrait){toast("اختر يوم المحتوى وارفع الصورة الأفقية والرأسية.");return;}
   if(!channelDayReady(date)){toast("محتوى اليوم غير مكتمل. اختر يومًا آخر.");return;}
-  const timestamp=new Date(scheduledAt).toISOString(),saved=[];
+  const timestamp=new Date(channelScheduleLocal(date)).toISOString(),saved=[];
   for(const spec of CHANNEL_MANUAL_PLATFORMS){
-    const {caption,title}=channelCaptionFor(day,spec.platform),file=spec.orientation==="video"?youtubeVideo:spec.orientation==="portrait"?portrait:landscape,id=crypto.randomUUID();
-    if(spec.orientation==="video")await channelVideoPut(id,file);else await channelMediaPut(id,file);
-    saved.push({id,videoId:spec.orientation==="video"?id:null,name:file.name,caption,title:title||(spec.platform==="YouTube"?planItem.title:""),contentDate:date,contentTitle:planItem.title,platform:spec.platform,orientation:spec.orientation,scheduledAt:timestamp,status:"scheduled",createdAt:new Date().toISOString()});
+    const {caption,title}=channelCaptionFor(day,spec.platform),file=spec.orientation==="portrait"?portrait:spec.orientation==="landscape"?(spec.orientation==="landscape"?(spec.platform==="WhatsApp"||spec.platform==="Telegram"?landscape:null):null):null,id=crypto.randomUUID();
+    if(file)await channelMediaPut(id,file);
+    saved.push({id,videoId:null,name:file?.name||"",caption,title:title||(spec.platform==="YouTube"?planItem.title:""),contentDate:date,contentTitle:planItem.title,platform:spec.platform,orientation:spec.orientation,scheduledAt:timestamp,status:"scheduled",createdAt:new Date().toISOString()});
   }
   channelQueue=channelQueue.filter(x=>!CHANNEL_MANUAL_PLATFORMS.some(p=>p.platform===x.platform));
   channelQueue.push(...saved);channelSave();
-  $("channelLandscapeImage").value="";$("channelPortraitImage").value="";$("channelYouTubeVideo").value="";
+  $("channelLandscapeImage").value="";$("channelPortraitImage").value="";
   channelRenderDrafts();channelRenderQueue();
-  toast("تم إنشاء خمسة تذكيرات، مع حفظ فيديو YouTube منفصلًا.");
+  toast("تم إنشاء خمسة تذكيرات بموعد موحّد: 5:00 مساءً بتوقيت القاهرة.");
 }
 function initChannelPublisher(){
   channelLoad();
@@ -796,19 +797,15 @@ function initChannelPublisher(){
     dateSelect.innerHTML=plan.map(p=>'<option value="'+p.date+'" '+(channelDayReady(p.date)?"":"disabled")+'>'+p.date+' — '+channelEscape(p.title)+(channelDayReady(p.date)?"":" · المحتوى غير مكتمل")+'</option>').join("");
     const preferred=studioDate||selectedDate||plan[0]?.date;
     dateSelect.value=plan.some(p=>p.date===preferred&&channelDayReady(preferred))?preferred:(plan.find(p=>channelDayReady(p.date))?.date||plan[0].date);
-    dateSelect.addEventListener("change",channelRenderDrafts);
+    dateSelect.addEventListener("change",()=>{$("channelScheduleAt").value=channelScheduleLocal(dateSelect.value);channelRenderDrafts();});
   }
   ["channelLandscapeImage","channelPortraitImage"].forEach(id=>$(id).addEventListener("change",e=>{
     const file=e.target.files?.[0];if(file&&(!file.type.startsWith("image/")||file.size>8*1024*1024)){toast("ارفع صورة فقط، وبحجم لا يتجاوز 8 MB.");e.target.value="";}
     channelRenderDrafts();
   }));
-  $("channelYouTubeVideo").addEventListener("change",e=>{
-    const file=e.target.files?.[0];if(file&&(!file.type.startsWith("video/")||file.size>500*1024*1024)){toast("ارفع ملف فيديو صالحًا، وبحجم لا يتجاوز 500 MB.");e.target.value="";}
-    channelRenderDrafts();
-  });
-  $("channelScheduleAt").value=channelNowLocal();
+  $("channelScheduleAt").value=channelScheduleLocal(dateSelect?.value||plan[0].date);
   $("saveChannelBatch").onclick=channelSaveDrafts;
-  $("clearChannelSelection").onclick=()=>{$("channelLandscapeImage").value="";$("channelPortraitImage").value="";$("channelYouTubeVideo").value="";channelRenderDrafts();};
+  $("clearChannelSelection").onclick=()=>{$("channelLandscapeImage").value="";$("channelPortraitImage").value="";channelRenderDrafts();};
   $("refreshChannelQueue").onclick=channelRenderQueue;
   channelRenderDrafts();channelRenderQueue();
 }
