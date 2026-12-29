@@ -77,6 +77,11 @@ function renderDetail(){
   const extras=Array.isArray(a.additional_publications)?a.additional_publications:[];
   const extraHtml=extras.length?`<div class="detail-extra"><b>منشور إضافي في نفس اليوم</b>${extras.map(x=>`<div><strong>${esc(x.title||"محتوى إضافي")}</strong><small>${esc(x.occasion||"")}</small><small>${esc(x.format||"")}</small>${x.hook?`<p>${esc(x.hook)}</p>`:''}</div>`).join("")}</div>`:"";
   const decision=l.publish_decision||"مخطط للنشر";
+  const tracking=l.platform_tracking||{};
+  const trackingPlatforms=[["Facebook","Facebook"],["Instagram","Instagram"],["X","X"],["Threads","Threads"],["WhatsApp Channel","WhatsApp"],["Telegram","Telegram"],["YouTube Shorts","YouTube"],["TikTok","TikTok"]];
+  const trackingDone=trackingPlatforms.filter(([label,key])=>tracking[key]==="published").length;
+  const trackingScheduled=trackingPlatforms.filter(([label,key])=>tracking[key]==="scheduled").length;
+  const trackingHtml='<div class="platform-tracker"><div class="platform-tracker-head"><div><b>متابعة النشر لكل منصة</b><small>اضغط على اسم المنصة لتغيير حالتها بالتتابع: لم يتم ← تمت الجدولة ← تم النشر.</small></div><span class="platform-tracker-count">'+trackingDone+'/'+trackingPlatforms.length+' منشور · '+trackingScheduled+' مجدول</span></div><div class="platform-tracker-grid">'+trackingPlatforms.map(([label,key])=>{const state=tracking[key]||"none";const text=state==="published"?"تم النشر":state==="scheduled"?"تمت الجدولة":"لم يتم بعد";return '<button type="button" class="platform-track '+state+'" data-platform-track="'+key+'" aria-label="'+label+': '+text+'"><span>'+label+'</span><b>'+(state==="published"?"✓":state==="scheduled"?"◷":"＋")+'</b><small>'+text+'</small></button>';}).join("")+'</div><p class="hint">تقدر تضغط مرة أخرى لتغيير الحالة أو إعادة المنصة إلى «لم يتم بعد». فيسبوك وإنستجرام منفصلان رغم جدولة الاثنين معًا.</p></div>';
   $("dayDetail").innerHTML=`<div class="detail-date">${dateLabel(p.date)}</div>
     <div class="detail-badges"><span class="detail-badge">${m.icon} ${m.label}</span><span class="detail-badge">${esc(decision)}</span>${occasion?`<span class="detail-badge event">${esc(occasion)}</span>`:''}</div>
     <h3>${esc(p.title)}</h3>
@@ -87,12 +92,20 @@ function renderDetail(){
     ${a.production_spec?`<div class="detail-section"><b>مواصفات الإنتاج</b><p>${esc(a.production_spec)}</p></div>`:''}
     ${extraHtml}
     <div class="detail-section"><b>النشر والتوزيع</b><p>${esc(p.publication_scope||"")}</p><small>${esc(p.platforms||"")}</small></div>
+    ${trackingHtml}
     <p class="hint">دعوة التفاعل: ${esc(p.cta)}</p>
     <label>قرار النشر<select id="editPublishDecision">${["مخطط للنشر","لا نشر — راحة/مراجعة","مؤجل"].map(s=>`<option ${decision===s?"selected":""}>${s}</option>`).join("")}</select></label>
     <label>حالة التنفيذ<select id="editStatus">${["لم يبدأ","قيد التجهيز","جاهز للنشر","تم النشر","تم التأجيل"].map(s=>`<option ${l.status===s?"selected":""}>${s}</option>`).join("")}</select></label>
     <label>رابط المنشور<input id="editUrl" type="url" placeholder="https://…" value="${esc(l.published_url||"")}"></label>
     <label>ملاحظات التنفيذ<textarea id="editNotes" rows="3" placeholder="سكريبت، تصوير، ملاحظات…">${esc(l.content_notes||"")}</textarea></label>
     <div class="form-actions"><button id="saveDay" class="btn btn-primary">حفظ تحديث اليوم</button><button id="openStudioForDay" class="btn btn-light">فتح تفاصيل المحتوى</button></div>`;
+  $("dayDetail").querySelectorAll("[data-platform-track]").forEach(button=>button.onclick=()=>{
+    const key=button.dataset.platformTrack;
+    const current=getLog(selectedDate).platform_tracking||{};
+    const next=current[key]==="none"||!current[key]?"scheduled":current[key]==="scheduled"?"published":"none";
+    logs[selectedDate]={...getLog(selectedDate),platform_tracking:{...current,[key]:next}};
+    saveLocal();renderDetail();toast(next==="scheduled"?"تم تسجيل الجدولة":next==="published"?"تم تسجيل النشر":"تمت إعادة الحالة إلى لم يتم بعد");
+  });
   $("saveDay").onclick=async()=>{
     logs[selectedDate]={...getLog(selectedDate),publish_decision:$("editPublishDecision").value,status:$("editStatus").value,published_url:$("editUrl").value.trim(),content_notes:$("editNotes").value.trim()};
     saveLocal();await syncOne(selectedDate);renderAll();renderDetail();toast("تم حفظ تحديث اليوم");
@@ -764,11 +777,11 @@ function initChannelPublisher(){
   channelRenderDrafts();channelRenderQueue();
 }
 async function boot(){
-  const res=await fetch("data/content-2027.json?v=20261229-x-visible-fix2",{cache:"no-store"});
+  const res=await fetch("data/content-2027.json?v=20261229-platform-tracker-v1",{cache:"no-store"});
   if(!res.ok) throw new Error("تعذر تحميل خطة المحتوى: "+res.status);
   plan=await res.json();
   if(!Array.isArray(plan)||plan.length!==365||!plan[0]?.date) throw new Error("ملف خطة المحتوى غير صالح أو لا يحتوي على 365 يومًا");
-  contentAssets={days:{}};try{const contentRes=await fetch("data/content-assets-2027.json?v=20261229-x-visible-fix2",{cache:"no-store"});if(!contentRes.ok)throw new Error("HTTP "+contentRes.status);const baseAssets=await contentRes.json();if(!baseAssets||typeof baseAssets!=="object"||!baseAssets.days)throw new Error("تنسيق مكتبة المحتوى الأساسية غير صالح");contentAssets=baseAssets;}catch(error){console.error("تعذر تحميل المكتبة الأساسية:",error);}const extraMonths=await Promise.all([8,9,10,11,12].map(async m=>{const file="data/content-assets-2027-"+String(m).padStart(2,"0")+".json?v=20261229-x-visible-fix2";try{const response=await fetch(file,{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);const monthFile=await response.json();return {month:m,days:monthFile.days||{},error:null};}catch(error){console.error("تعذر تحميل ملف الشهر "+m+":",error);return {month:m,days:{},error:String(error)};}}));extraMonths.forEach(monthFile=>Object.assign(contentAssets.days,monthFile.days||{}));try{const fixesRes=await fetch("data/content-assets-2027-fixes.json?v=20261229-x-visible-fix2",{cache:"no-store"});if(!fixesRes.ok)throw new Error("HTTP "+fixesRes.status);const fixes=await fixesRes.json();Object.entries(fixes.days||{}).forEach(([date,patch])=>{const current=contentAssets.days[date]||{};contentAssets.days[date]={...current,...patch,platform_versions:{...(current.platform_versions||{}),...(patch.platform_versions||{})},platform_hashtags:{...(current.platform_hashtags||{}),...(patch.platform_hashtags||{})}};});}catch(error){console.error("تعذر تحميل تصحيحات المكتبة:",error);}
+  contentAssets={days:{}};try{const contentRes=await fetch("data/content-assets-2027.json?v=20261229-platform-tracker-v1",{cache:"no-store"});if(!contentRes.ok)throw new Error("HTTP "+contentRes.status);const baseAssets=await contentRes.json();if(!baseAssets||typeof baseAssets!=="object"||!baseAssets.days)throw new Error("تنسيق مكتبة المحتوى الأساسية غير صالح");contentAssets=baseAssets;}catch(error){console.error("تعذر تحميل المكتبة الأساسية:",error);}const extraMonths=await Promise.all([8,9,10,11,12].map(async m=>{const file="data/content-assets-2027-"+String(m).padStart(2,"0")+".json?v=20261229-platform-tracker-v1";try{const response=await fetch(file,{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);const monthFile=await response.json();return {month:m,days:monthFile.days||{},error:null};}catch(error){console.error("تعذر تحميل ملف الشهر "+m+":",error);return {month:m,days:{},error:String(error)};}}));extraMonths.forEach(monthFile=>Object.assign(contentAssets.days,monthFile.days||{}));try{const fixesRes=await fetch("data/content-assets-2027-fixes.json?v=20261229-platform-tracker-v1",{cache:"no-store"});if(!fixesRes.ok)throw new Error("HTTP "+fixesRes.status);const fixes=await fixesRes.json();Object.entries(fixes.days||{}).forEach(([date,patch])=>{const current=contentAssets.days[date]||{};contentAssets.days[date]={...current,...patch,platform_versions:{...(current.platform_versions||{}),...(patch.platform_versions||{})},platform_hashtags:{...(current.platform_hashtags||{}),...(patch.platform_hashtags||{})}};});}catch(error){console.error("تعذر تحميل تصحيحات المكتبة:",error);}
   try{const podcastRes=await fetch("data/podcast-2027.json?v=20261227-review1",{cache:"no-store"});if(!podcastRes.ok)throw new Error("HTTP "+podcastRes.status);contentAssets.podcast_studio=await podcastRes.json();}catch(error){console.error("تعذر تحميل مكتبة البودكاست:",error);contentAssets.podcast_studio={formats:[],episodes:[]};}
   if(!contentAssets||typeof contentAssets!=="object")contentAssets={days:{}};
   contentAssets.days??={};
