@@ -127,7 +127,7 @@ function buildBrandedImagePrompt(day,key,slideText=""){
   const date=String(studioDate||"");
   const brand=[
     "هوية SAMY المهنية الثابتة: Samy Gamal Isakhron — Psychologist | Mental Health & Psychological Counseling.",
-    "استخدم لوحة الألوان: #87CEEB و#256D85 و#D9F0F7 و#F4FAFD، وخط عربي واضح ومقروء مثل Noto Sans Arabic.",
+    "استخدم لوحة الألوان: #063B60 و#087F91 و#12B9BE و#24B96D و#E8F8F5، وخط عربي واضح ومقروء مثل Noto Sans Arabic.",
     "ضع الشعار الأصلي المرفق كصورة مرجعية في الركن العلوي الأيسر، كما هو تمامًا، دون إعادة رسمه أو اختراع شعار بديل أو تغيير ألوانه أو نسبه. إذا لم يكن ملف الشعار مرفقًا لأداة التوليد، اترك مساحة نظيفة واضحة في أعلى اليسار لإضافته لاحقًا.",
     "أضف الاسم المهني Samy Gamal Isakhron كتوقيع صغير وأنيق أسفل التصميم، مع الحفاظ على وضوح المحتوى وعدم تحويل الاسم إلى علامة مائية.",
     "النص العربي جزء أساسي من التصميم وليس وصفًا اختياريًا: اكتبه حرفيًا كما هو أدناه، من اليمين إلى اليسار، دون ترجمة أو تلخيص أو إعادة صياغة أو أخطاء إملائية. لا تستبدل النص بعناصر زخرفية.",
@@ -172,7 +172,7 @@ function renderStudio(){
   const p=getPlan(studioDate), day=contentAssets.days?.[studioDate]||{}, video=isVideoFormat(p?.format);
   $("studioDayTitle").textContent=p?p.title:"اختر يومًا من الخطة";
   $("studioDayMeta").textContent=p?p.date+" · "+p.series+" · "+p.format+" · "+p.platforms:"";
-  $("studioBrand").innerHTML='<div class="brand-swatches"><i style="background:#87CEEB"></i><i style="background:#256D85"></i><i style="background:#D9F0F7"></i><i style="background:#F4FAFD"></i></div><div><b>Samy Gamal Isakhron</b><small>#SamyGamalIsakhron · #سامي_جمال_اسخرون</small></div>';
+  $("studioBrand").innerHTML='<div class="brand-swatches"><i style="background:#063B60"></i><i style="background:#087F91"></i><i style="background:#12B9BE"></i><i style="background:#24B96D"></i><i style="background:#E8F8F5"></i></div><div><b>Samy Gamal Isakhron</b><small>#SamyGamalIsakhron · #سامي_جمال_اسخرون</small></div>';
   document.querySelectorAll("[data-asset]").forEach(b=>{
     const key=b.dataset.asset;
     const imageFields=["image_prompt_portrait","image_prompt_landscape","image_text"];
