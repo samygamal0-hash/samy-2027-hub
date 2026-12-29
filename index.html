@@ -6,7 +6,7 @@
   <title>SAMY 2027 | Content & Growth Hub</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261229-logo-policy-v2"><link rel="stylesheet" href="brand-identity.css?v=20261229-logo-policy-v2">
+  <link rel="stylesheet" href="styles.css?v=20261229-channel-publisher-v1"><link rel="stylesheet" href="brand-identity.css?v=20261229-logo-policy-v2">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -23,6 +23,7 @@
     <button class="tab active" data-tab="dashboard">نظرة عامة</button>
     <button class="tab" data-tab="calendar">خطة المحتوى</button>
     <button class="tab" data-tab="studio">استوديو المحتوى</button>
+    <button class="tab" data-tab="channels">نشر القنوات</button>
     <button class="tab" data-tab="distribution">دليل النشر والترويج</button>
     <button class="tab" data-tab="podcast">استوديو البودكاست</button>
     <button class="tab" data-tab="annual">تسجيل الإنجازات</button>
@@ -98,6 +99,29 @@
     </div>
   </section>
 
+
+  <section id="channels" class="panel">
+    <div class="section-head"><div><h2>إدارة نشر القنوات</h2><p>جهّز وجدول صور WhatsApp وTelegram من مكان واحد — حتى 10 صور في الدفعة.</p></div><span class="calendar-year-chip">Africa/Cairo</span></div>
+    <article class="card channel-notice"><b>حالة الربط الحالية</b><p>الحفظ والجدولة المحلية وتجهيز المشاركة متاحة على هذا الجهاز. النشر الآلي إلى Telegram يحتاج إعداد Bot آمن على الخادم، وWhatsApp Channels يتطلب تأكيد النشر من تطبيق WhatsApp.</p></article>
+    <article class="card form-card channel-form">
+      <h3>إضافة صور للنشر</h3>
+      <label>اختيار الصور (حتى 10 صور)<input id="channelImages" type="file" accept="image/*" multiple></label>
+      <div id="channelImageDrafts" class="channel-image-drafts"><p class="hint">اختار الصور، وبعدها اكتب كابشن وميعاد كل صورة.</p></div>
+      <div class="form-actions"><button id="saveChannelBatch" class="btn btn-primary" disabled>حفظ الصور في جدول النشر</button><button id="clearChannelSelection" class="btn btn-light">إلغاء الاختيار</button></div>
+      <p class="hint">الصور تُحفظ في مساحة تخزين هذا المتصفح فقط حاليًا. احتفظ بنفس الجهاز والمتصفح لحين تفعيل التخزين السحابي.</p>
+    </article>
+    <article class="card channel-queue-card">
+      <div class="card-head"><h3>جدول النشر</h3><button id="refreshChannelQueue" class="btn btn-light">تحديث الحالات</button></div>
+      <div class="channel-status-summary"><span>قادم <b id="channelUpcoming">0</b></span><span>مستحق <b id="channelDue">0</b></span><span>منشور <b id="channelPublished">0</b></span></div>
+      <div id="channelQueue" class="channel-queue"><p class="hint">لا توجد منشورات مجدولة بعد.</p></div>
+    </article>
+    <article class="card channel-connect-card">
+      <h3>روابط القنوات وإعداد النشر الآلي</h3>
+      <p><b>WhatsApp:</b> المشاركة تفتح القناة وتجهز الصورة والكابشن؛ تأكيد النشر النهائي من WhatsApp.</p>
+      <p><b>Telegram:</b> النشر الآلي غير مفعّل قبل إضافة Bot Token كـSecret على الخادم وإضافة البوت مسؤولًا بالقناة مع صلاحية Post Messages. لا تضع التوكن هنا أو في GitHub.</p>
+      <div class="form-actions"><a class="btn btn-light" href="https://whatsapp.com/channel/0029VbE8VzSBPzjYEY0Q6Q3C" target="_blank" rel="noopener">فتح قناة WhatsApp</a><a class="btn btn-light" href="https://t.me/samygamalisakhron" target="_blank" rel="noopener">فتح قناة Telegram</a></div>
+    </article>
+  </section>
 
   <section id="distribution" class="panel">
     <div class="section-head"><div><h2>دليل النشر والإنتاج والترويج</h2><p>قواعد موحدة لكل محتوى 2027 — علمية أولًا، وكل المنصات في خطة النشر.</p></div></div>
@@ -229,5 +253,5 @@ window.addEventListener("unhandledrejection",function(e){
   if(t){t.textContent="خطأ تشغيل: "+(r&&r.message?r.message:String(r));t.classList.add("show");}
 });
 </script>
-<script src="app.js?v=20261229-logo-policy-v2" onerror="var t=document.getElementById('toast');if(t){t.textContent='تعذر تحميل app.js';t.classList.add('show');}"></script>
+<script src="app.js?v=20261229-channel-publisher-v1" onerror="var t=document.getElementById('toast');if(t){t.textContent='تعذر تحميل app.js';t.classList.add('show');}"></script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.error));}</script></body></html>
