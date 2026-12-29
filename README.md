@@ -56,3 +56,11 @@
 - قواعد الشخصيات ADAM وLINA وتفاصيل الملامح وتوزيع الظهور موثقة في `VISUAL-CHARACTER-BIBLE-2027.md`.
 - التعيين العام يتناوب حسب رقم اليوم في السنة، مع تخصيص الموضوعات الصريحة المتعلقة بصحة المرأة أو الرجل للشخصية الملائمة، دون استنتاجات نمطية.
 - لضمان تطابق الوجه فعليًا بين الصور المستقلة، يجب إرفاق صورة مرجعية معتمدة للشخصية في Gemini؛ الوصف النصي وحده لا يضمن تطابق الوجه.
+
+
+## Daily character-reference guide — 2027 image posts
+- The image studio displays the exact approved character reference images to attach to Gemini above each image prompt, including name, age, ID, and selection reason.
+- The library includes Adam, Lina, Youssef, Maya, Omar, Nour, Hassan, and Fatma. The application selects only the age/gender-appropriate reference(s) for each topic; it never asks the user to upload all characters.
+- The guide appears for static image posts, image designs, and carousels only. Video days, video scripts, and video assets are not modified.
+- When a human character is not needed, the guide explicitly says not to attach a human reference.
+- The same upload checklist is included in the copied image-generation prompt.
