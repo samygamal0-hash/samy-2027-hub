@@ -688,7 +688,7 @@ async function channelRenderQueue(){
       if(destinationTab&&!destinationTab.closed)destinationTab.close();
       toast(error.message||"تعذر تجهيز الصورة للنشر.");
     }
-  });;
+  });
 }
 async function channelSaveDrafts(){
   const saved=[];
