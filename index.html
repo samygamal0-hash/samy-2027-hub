@@ -101,30 +101,27 @@
 
 
   <section id="channels" class="panel">
-    <div class="section-head"><div><h2>مركز النشر الموحد</h2><p>ارفع صورتين فقط؛ الموقع يسحب نص كل منصة تلقائيًا من مكتبة محتوى اليوم.</p></div><span class="calendar-year-chip">Africa/Cairo</span></div>
-    <article class="card channel-notice"><b>خطوة واحدة منك: تجهيز الصورتين</b><p>اختر يوم المحتوى، وارفع الصورة الأفقية/المربعة والصورة الرأسية، وحدد موعد النشر. الكابشن والهاشتاجات وعنوان YouTube تُقرأ من مكتبة المحتوى نفسها. عند الضغط على «تجهيز» يحاول الموقع نسخ النص تلقائيًا، وينزّل الصورة المناسبة ويفتح المنصة.</p><p><b>التوزيع الثابت:</b> الأفقية/المربعة لـFacebook وInstagram وWhatsApp وTelegram وLinkedIn وThreads. الرأسية لـTikTok وYouTube Shorts فقط.</p></article>
+    <div class="section-head"><div><h2>تذكير نشر القنوات</h2><p>مكان واحد يجهز لك WhatsApp وTelegram حتى لا تنسى أي قناة.</p></div><span class="calendar-year-chip">Africa/Cairo</span></div>
+    <article class="card channel-notice"><b>القناتان في تذكير واحد</b><p>اختر يوم المحتوى، وارفع صورة واحدة، وحدد موعد النشر. الموقع يسحب كابشن WhatsApp وكابشن Telegram تلقائيًا من مكتبة اليوم، وينشئ تذكيرًا مستقلًا لكل قناة. عند موعده اضغط «جهّز» لتنزيل الصورة ونسخ النص وفتح القناة.</p><p><b>مهم:</b> هذا تذكير داخل الموقع وليس نشرًا آليًا أو إشعارًا يعمل والهاتف مغلق. النشر النهائي يتم يدويًا داخل WhatsApp أو Telegram.</p></article>
     <article class="card form-card channel-form">
-      <h3>تجهيز محتوى اليوم</h3>
+      <h3>تجهيز تذكير اليوم</h3>
       <label>يوم المحتوى من خطة 2027<select id="channelContentDate"></select></label>
-      <div class="channel-upload-grid">
-        <label class="channel-upload-card"><b>1. الصورة الأفقية / المربعة</b><span>Facebook · Instagram · WhatsApp · Telegram · LinkedIn · Threads</span><input id="channelLandscapeImage" type="file" accept="image/*"><small>صورة واحدة · حتى 8 MB</small></label>
-        <label class="channel-upload-card"><b>2. الصورة الرأسية</b><span>TikTok · YouTube Shorts</span><input id="channelPortraitImage" type="file" accept="image/*"><small>صورة واحدة · حتى 8 MB</small></label>
-      </div>
-      <label>موعد النشر (بتوقيت القاهرة)<input id="channelScheduleAt" type="datetime-local"></label>
-      <div id="channelImageDrafts" class="channel-image-drafts"><p class="hint">اختر يوم المحتوى وارفع الصورتين.</p></div>
-      <div class="form-actions"><button id="saveChannelBatch" class="btn btn-primary" disabled>ربط المحتوى وإضافته لجدول النشر</button><button id="clearChannelSelection" class="btn btn-light">مسح الصورتين</button></div>
-      <p class="hint">الصور والجدول محفوظان محليًا على هذا الجهاز والمتصفح فقط. لا توجد اشتراكات أو خدمات مدفوعة.</p>
+      <label class="channel-upload-card"><b>الصورة المخصصة للقناتين</b><span>WhatsApp Channel · Telegram</span><input id="channelLandscapeImage" type="file" accept="image/*"><small>صورة واحدة · حتى 8 MB</small></label>
+      <label>موعد التذكير والنشر (بتوقيت القاهرة)<input id="channelScheduleAt" type="datetime-local"></label>
+      <div id="channelImageDrafts" class="channel-image-drafts"><p class="hint">اختر يوم المحتوى وارفع الصورة.</p></div>
+      <div class="form-actions"><button id="saveChannelBatch" class="btn btn-primary" disabled>إنشاء تذكيرَي WhatsApp وTelegram</button><button id="clearChannelSelection" class="btn btn-light">مسح الصورة</button></div>
+      <p class="hint">الصورة والتذكيرات محفوظة محليًا على هذا الجهاز والمتصفح فقط. الخدمة مجانية ولا تحتاج اشتراكًا.</p>
     </article>
     <article class="card channel-queue-card">
-      <div class="card-head"><h3>جدول النشر الموحد</h3><button id="refreshChannelQueue" class="btn btn-light">تحديث الحالات</button></div>
-      <div class="channel-status-summary"><span>قادم <b id="channelUpcoming">0</b></span><span>مستحق <b id="channelDue">0</b></span><span>منشور <b id="channelPublished">0</b></span></div>
-      <div id="channelQueue" class="channel-queue"><p class="hint">لا توجد منشورات في الجدول بعد.</p></div>
+      <div class="card-head"><h3>تذكيرات النشر</h3><button id="refreshChannelQueue" class="btn btn-light">تحديث الحالات</button></div>
+      <div class="channel-status-summary"><span>قادم <b id="channelUpcoming">0</b></span><span>حان موعده <b id="channelDue">0</b></span><span>تم النشر <b id="channelPublished">0</b></span></div>
+      <div id="channelQueue" class="channel-queue"><p class="hint">لا توجد تذكيرات بعد.</p></div>
     </article>
     <article class="card channel-connect-card">
-      <h3>طريقة النشر</h3>
-      <p>كل زر «تجهيز» ينسخ نسخة المنصة من مكتبة المحتوى، وينزّل الصورة الصحيحة، ثم يفتح المنصة. راجع النص والصورة داخل التطبيق قبل النشر.</p>
-      <p><b>تنبيه تقني:</b> النسخ التلقائي يعتمد على سماح المتصفح بالحافظة. GitHub Pages لا ينفذ النشر أو الجدولة في الخلفية؛ النشر النهائي يتم يدويًا داخل كل منصة.</p>
-      <div class="form-actions"><a class="btn btn-light" href="https://whatsapp.com/channel/0029VbE8VzSBPzjYEY0Q6Q3C" target="_blank" rel="noopener">WhatsApp</a><a class="btn btn-light" href="https://t.me/samygamalisakhron" target="_blank" rel="noopener">Telegram</a><a class="btn btn-light" href="https://www.facebook.com/" target="_blank" rel="noopener">Facebook</a><a class="btn btn-light" href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a><a class="btn btn-light" href="https://www.tiktok.com/upload" target="_blank" rel="noopener">TikTok</a><a class="btn btn-light" href="https://studio.youtube.com/channel/" target="_blank" rel="noopener">YouTube Shorts</a><a class="btn btn-light" href="https://www.linkedin.com/feed/" target="_blank" rel="noopener">LinkedIn</a><a class="btn btn-light" href="https://www.threads.net/" target="_blank" rel="noopener">Threads</a></div>
+      <h3>طريقة الاستخدام</h3>
+      <p>كل يوم ستجد تذكيرًا منفصلًا لكل قناة. اضغط «جهّز WhatsApp» أو «جهّز Telegram»؛ سيحاول الموقع نسخ الكابشن تلقائيًا، وينزّل الصورة، ويفتح القناة مباشرة.</p>
+      <p>TikTok خارج هذا القسم كما طلبت؛ ستتولى نشره يدويًا بنفسك. وباقي المنصات تتابع جدولتها المجانية من أدواتها الأصلية.</p>
+      <div class="form-actions"><a class="btn btn-light" href="https://whatsapp.com/channel/0029VbE8VzSBPzjYEY0Q6Q3C" target="_blank" rel="noopener">فتح WhatsApp Channel</a><a class="btn btn-light" href="https://t.me/samygamalisakhron" target="_blank" rel="noopener">فتح Telegram</a></div>
     </article>
   </section>
 
@@ -258,5 +255,5 @@ window.addEventListener("unhandledrejection",function(e){
   if(t){t.textContent="خطأ تشغيل: "+(r&&r.message?r.message:String(r));t.classList.add("show");}
 });
 </script>
-<script src="app.js?v=20261229-content-linked-publisher-v1" onerror="var t=document.getElementById('toast');if(t){t.textContent='تعذر تحميل app.js';t.classList.add('show');}"></script>
+<script src="app.js?v=20261229-wa-telegram-reminders-v2" onerror="var t=document.getElementById('toast');if(t){t.textContent='تعذر تحميل app.js';t.classList.add('show');}"></script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.error));}</script></body></html>
