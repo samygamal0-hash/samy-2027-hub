@@ -605,7 +605,7 @@ async function loadRemote(){
   if(!supabaseClient||!currentUser)return;
   const {data,error}=await supabaseClient.from("daily_logs").select("*");
   if(error){toast("تعذر تحميل البيانات: "+error.message);return;}
-  (data||[]).forEach(row=>{logs[row.log_date]={status:row.status,published_url:row.published_url,content_notes:row.content_notes};metrics[row.log_date]=row.metrics||{};});
+  (data||[]).forEach(row=>{const localLog=logs[row.log_date]||{};logs[row.log_date]={...localLog,status:row.status,published_url:row.published_url,content_notes:row.content_notes,platform_tracking:localLog.platform_tracking||{}};metrics[row.log_date]=row.metrics||{};});
   const podcastResult=await supabaseClient.from("podcast_episode_metrics").select("*");
   if(podcastResult.error){toast("تعذر تحميل إحصائيات البودكاست من Supabase. شغّل تحديث supabase-schema.sql أولًا.");}
   else (podcastResult.data||[]).forEach(row=>{podcastAnalytics[row.episode_id]=row.metrics||{};});
