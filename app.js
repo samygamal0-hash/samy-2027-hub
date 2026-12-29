@@ -113,21 +113,22 @@ const STUDIO_FIELDS = {
   promotion_plan: {title:"خطة الترويج",hint:"خطوات التمهيد والنشر وإعادة التدوير وقياس النتيجة."},
   additional_publications: {title:"منشورات إضافية للمناسبة",hint:"محتوى مستقل إضافي في اليوم نفسه عند تزامن مناسبتين، دون دمج رسالتيهما."},
   carousel_slides: {title:"نصوص الكاروسيل — خمس صور",hint:"النص النهائي لكل صورة بالترتيب، جاهز للتصميم."},
-  carousel_image_prompts: {title:"أوصاف الصور الخمس",hint:"وصف منفصل لكل شريحة مع النص المحدد وتخطيط العنوان والشعار والألوان. أرفق اللوجو الأصلي عند التوليد."},
+  carousel_image_prompts: {title:"أوصاف الصور الخمس",hint:"خمسة أوصاف منفصلة، كل شريحة 1080×1350 بنسبة 4:5، بنفس الهوية والتكوين والألوان والشعار."},
 };
 function isVideoFormat(format){return /reel|video|podcast|shorts|فيديو|بودكاست/i.test(String(format||""));}
 
 // Build one complete, day-specific image brief. The original Arabic copy is
 // injected at runtime so the same rule applies to every date in the annual plan.
-function buildBrandedImagePrompt(day,key,slideText=""){
-  const source=typeof day?.[key]==="string"?day[key]:"";
+function buildBrandedImagePrompt(day,key,slideText="",sourceOverride=""){
+  const source=sourceOverride||(typeof day?.[key]==="string"?day[key]:"");
   const headline=String(slideText||day?.image_text||day?.title||"").trim();
   const caption=String(day?.caption||"").trim();
   const hook=String(day?.hook||"").trim();
   const visual=String(day?.visual_direction||"").trim();
   const date=String(studioDate||"");
   const isSquare=key==="image_prompt_landscape";
-  const ratio=isSquare?"1:1 — 1080×1080":"9:16 — 1080×1920";
+  const isCarousel=key==="image_prompt_carousel";
+  const ratio=isCarousel?"4:5 — 1080×1350":isSquare?"1:1 — 1080×1080":"9:16 — 1080×1920";
   const brand=[
     "الهوية الرسمية المعتمدة: SAMY — Samy Gamal Isakhron | Psychologist | Mental Health & Psychological Counseling.",
     "لوحة الألوان الإلزامية والثابتة في كل الصور: Navy #063B60 هو اللون الأساسي للعناوين والتباين؛ Teal #087F91 للعناصر والعناوين الثانوية؛ Turquoise #12B9BE للتفاصيل والخطوط والإضاءات؛ Green #24B96D لمسات محدودة للتأكيد؛ Pale #F4FAFD وWhite للخلفيات والمساحات الهادئة. لا تستبدل هذه الألوان ولا تضف لوحة مستقلة لصورة بعينها، ولا تستخدم ألوان الهوية القديمة كألوان أساسية.",
@@ -169,7 +170,7 @@ function getStudioAssetValue(day,key){
       const raw=typeof item==="string"?item:(item?.prompt||JSON.stringify(item));
       const slide=Array.isArray(day.carousel_slides)?day.carousel_slides[index]:"";
       const slideText=typeof slide==="string"?slide:(slide?.text||slide?.copy||slide?.content||"");
-      const wrapped=buildBrandedImagePrompt({...day,image_prompt_portrait:raw}, "image_prompt_portrait",slideText);
+      const wrapped=buildBrandedImagePrompt(day, "image_prompt_carousel", slideText, raw);
       return typeof item==="string"?wrapped:{...item,prompt:wrapped};
     });
   }
