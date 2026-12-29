@@ -1,0 +1,13 @@
+:root{--brand-navy:#063B60;--brand-teal:#087F91;--brand-turquoise:#12B9BE;--brand-green:#24B96D;--brand-pale:#E8F8F5;--brand-mist:#F6FBFC;--blue:var(--brand-teal);--deep:var(--brand-navy);--sky:var(--brand-turquoise);--pale:var(--brand-pale);--mist:var(--brand-mist);--ink:#12364A;--muted:#627D88;--line:#DCEBEA}
+body{background:var(--brand-mist);color:var(--ink)}
+header,.nav,.topbar{background:#fff}
+.brand-mark{background:linear-gradient(145deg,var(--brand-teal),var(--brand-navy))}
+.brand-mark img,.brand-logo{display:block;width:52px;height:52px;object-fit:contain}
+.hero{background:radial-gradient(ellipse at 83% 25%,#D8F4EA,transparent 37%),linear-gradient(145deg,#F4FCFC,#E7F7F5);border-color:#D5ECE7}
+.year-chip{background:linear-gradient(145deg,var(--brand-teal),var(--brand-navy))}
+.tab.active,.btn-primary,.btn-primary,.progress i{background:var(--brand-teal)}
+.stat-card strong,.date-label,.text-btn,.studio-asset,.studio-asset.active{color:var(--brand-teal)}
+.studio-asset.active{background:var(--brand-teal);color:#fff}
+.studio-content,.platform-copy-card pre,.podcast-episode pre{background:#F7FBFC}
+a{color:var(--brand-teal)}
+:focus-visible{outline-color:var(--brand-turquoise)}
