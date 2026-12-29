@@ -130,41 +130,40 @@ function buildBrandedImagePrompt(day,key,slideText="",sourceOverride=""){
   const isCarousel=key==="image_prompt_carousel";
   const ratio=isCarousel?"4:5 — 1080×1350":isSquare?"1:1 — 1080×1080":"9:16 — 1080×1920";
   const formatDirection=isCarousel
-    ?"ابنِ تكوينًا رأسيًا بنسبة 4:5 من الصفر، مع موضوع رئيسي واضح وعمق بصري ومساحة نص صغيرة؛ لا تقص نسخة مربعة."
+    ?"Create a native 4:5 vertical composition from scratch. Build a complete, edge-to-edge visual scene with a clear focal subject, depth, and a naturally integrated small text area. Do not crop or resize a square design."
     :isSquare
-    ?"ابنِ تكوينًا مربعًا حقيقيًا 1:1 من الصفر: وزّع العناصر داخل مساحة متوازنة، واجعل المشهد الرئيسي يملأ الإطار دون إحساس بصورة رأسية مقصوصة أو عنوان فوق مربع فارغ."
-    :"ابنِ تكوينًا رأسيًا حقيقيًا 9:16 من الصفر: استخدم طبقات وعمقًا ومسارًا بصريًا رأسيًا، واجعل المشهد ممتدًا من أعلى لأسفل مع عنصر رئيسي كبير؛ لا تمدد صورة مربعة ولا تضع صورة صغيرة في منتصف خلفية طويلة.";
+    ?"Create a true 1:1 square composition from scratch. Balance all elements within the square canvas and let the visual scene fill the frame. It must not look like a portrait image cropped into a square, or like an empty square with a headline placed on top."
+    :"Create a true 9:16 portrait composition from scratch. Use a strong vertical visual flow, layered depth, and a large focal subject. Let the scene feel intentionally designed from top to bottom. Never stretch a square image or place a small centered image inside a tall empty background.";
   const brand=[
-    "الشعار المرفق هو العلامة الوحيدة للهوية والاسم. لا تكتب SAMY أو Samy Gamal Isakhron أو Psychologist أو Mental Health أو أي وصف مهني مرة ثانية كنص داخل الصورة؛ لا تضف توقيعًا أو اسمًا أسفل التصميم. لا تكرر ما يظهر داخل الشعار.",
-    "لوحة الألوان الثابتة: Navy #063B60، Teal #087F91، Turquoise #12B9BE، Green #24B96D بلمسات محدودة، وPale #F4FAFD مع الأبيض. التزم بها في التفاصيل والعناصر الرسومية والإضاءة والتدرجات. لا تفرض أن تكون الصورة كلها بهذه الألوان؛ حافظ على ألوان البشرة والبيئة الطبيعية عندما يكون المشهد فوتوغرافيًا، واجعل ألوان الهوية إطارًا بصريًا متناسقًا.",
-    "هوية ثابتة وليست قالبًا جامدًا: ثبّت الشعار أعلى اليسار، الهوامش، عائلة الخط ومعالجة الألوان؛ لكن غيّر زاوية التصوير، توزيع الكتل، الخلفية، الإضاءة، حجم العنصر الرئيسي ونوع المشهد بحسب موضوع كل منشور. لا تكرر نفس القالب أو نفس وضعية الشخص أو نفس الخلفية في كل مرة.",
-    "الأولوية للمشهد الجذاب: أنشئ صورة لها فكرة بصرية قوية يمكن فهمها حتى دون قراءة العنوان. اجعل الموضوع الرئيسي واضحًا وكبيرًا ويشغل نحو 60–75% من المساحة البصرية المناسبة، مع نقطة جذب واحدة وتفاصيل واقعية أو رمزية مدروسة. استخدم تصويرًا تحريريًا سينمائيًا، عمق مجال مقصودًا، إضاءة احترافية، تكوينًا ديناميكيًا، منظورًا وطبقات أمامية وخلفية عند ملاءمتها.",
-    "اختر المشهد من معنى الموضوع لا من قالب ثابت: بورتريه إنساني طبيعي، تفاعل بين أشخاص، موقف حياتي واقعي، مكان أو غرض رمزي، استعارة بصرية نفسية، أو مشهد جرافيكي غني. لا تستخدم تصميمًا قائمًا على كلمة ضخمة وحدها إلا إذا كانت الكلمة نفسها هي الفكرة البصرية فعلًا. لا تجعل الصورة مجرد خلفية سادة مع نص.",
-    "العنوان جزء من التكوين الفني وليس طبقة منفصلة: ادمج الكلمات داخل المشهد نفسه بتراكب بصري مدروس (integrated typography)، مثل أن تتفاعل مع عنصر في الصورة أو تتبع مسارًا بصريًا أو تستقر داخل مساحة من المشهد مع إضاءة وظل وعمق متناسق. لا تضع العنوان كشريط أعلى الصورة، ولا تضع صورة مكتملة في الأعلى ثم جملة منفصلة تحتها أو فوقها. اجعل النص قصيرًا ومقروءًا، مع تباين كافٍ، ويكمل الفكرة ولا يشرحها كلها. يجب أن يبدو النص جزءًا أصيلًا من التصميم لا ملصقًا مضافًا بعد التصوير.",
-    "اللغة: استخدم Noto Sans Arabic أو Cairo، مع اتصال الحروف العربية الصحيح واتجاه RTL. لا تخترع نصوصًا أو اقتباسات أو كلمات إنجليزية. إذا تعذّر رسم النص العربي بدقة، اترك مساحة نظيفة لإضافته لاحقًا بدلًا من إظهار حروف مشوهة.",
-    "الشعار: استخدم ملف الشعار الأصلي المرفق نفسه دون إعادة رسم أو توليد أو تغيير ألوان أو قص أو تمديد. ضعه أعلى يسار الصورة كما يراها المشاهد، داخل هامش آمن 6% وبحجم ثابت نسبيًا يقارب 12–16% من عرض التصميم. الموضع ثابت في كل الصور ولا يتغير حسب اتجاه الشخص أو وجهه أو نظرته. لا تعكس الصورة أو الشعار. إذا لم يكن ملف الشعار مرفقًا، اترك مكانه فارغًا ولا تخترع شعارًا.",
-    "STRICT TEXT CONTROL — HIGHEST PRIORITY: Treat the supplied image headline as the ONLY text allowed anywhere in the generated image. Reproduce that exact text verbatim, character-for-character, in the original language and script. Do not add, invent, infer, translate, paraphrase, correct, expand, decorate with, or repeat any other words, letters, numbers, names, labels, subtitles, slogans, signatures, credentials, captions, hashtags, dates, watermarks, or branding text. In particular, NEVER add “Samy”, “Samy Gamal”, “Samy Gamal Isakhron”, “Mental Health”, “Psychologist”, or any identity line outside the attached logo. The attached logo is the only permitted brand mark. The caption, hook, date, topic, visual direction, and all explanatory material are CONTEXT ONLY and must never be rendered as text. Do not use remembered templates, prior prompts, model defaults, or Gemini's learned conventions to add text. Ignore any conflicting instruction that asks for extra copy. If the supplied headline is empty, render NO TEXT AT ALL. If exact Arabic rendering is uncertain, render no text rather than approximating or inventing it. This is a hard constraint, not a suggestion.",
-    "TEXT PLACEMENT: Integrate the one permitted headline naturally into the image composition. Keep the visual scene dominant. Never create a separate title strip, footer, author line, subtitle block, or text panel.",
-    "لا تضف اسمًا أو توقيعًا أو سطر هوية أسفل التصميم؛ الشعار الرسمي المرفق يكفي وحده للتعريف بالهوية.",
-    "تجنّب: الصورة المربعة المحشورة داخل إطار رأسي، تمديد الصور، القص الذي يقطع الرأس أو العنصر الأساسي، التكوين الفارغ، الخلفيات العامة بلا فكرة، البوسترات النصية الثقيلة، الوجوه والأيدي المشوهة، الضبابية، الزخارف العشوائية، العلامات المائية، الشعارات المولدة، والتكرار البصري بين الأيام.",
-    "الجودة: مظهر احترافي عالي الدقة، تفاصيل واضحة، تباين مضبوط، إضاءة واقعية، ألوان متوازنة، ومساحات آمنة للنشر على الهاتف. لا تضف إطارًا أو حوافًا إلا إذا كانت تخدم الفكرة."
+    "BRAND SYSTEM: The attached original logo is the only brand identifier. Do not typeset the brand name, creator name, professional title, credentials, or any identity line elsewhere in the image. Do not add a footer, signature, or author credit. Do not duplicate text already contained inside the logo.",
+    "OFFICIAL COLOR PALETTE: Navy #063B60, Teal #087F91, Turquoise #12B9BE, Green #24B96D (use sparingly), and Pale #F4FAFD with white. Use these colors consistently in graphic accents, environmental details, lighting accents, and gradients. Do not force the entire photograph into these colors: preserve natural skin tones and believable environments, while using the palette to unify the overall art direction.",
+    "CONSISTENT IDENTITY, NOT A REPETITIVE TEMPLATE: Keep the logo position, safe margins, typography family, and overall color treatment consistent across the annual series. However, redesign the scene for each topic: vary camera angle, framing, subject scale, environment, lighting, visual metaphor, and composition. Never reuse the same layout, pose, background, or stock-looking visual by default.",
+    "VISUAL-FIRST CREATIVE DIRECTION: The image must be compelling and meaningful even when viewed without reading the headline. Make the main subject large, clear, emotionally engaging, and visually memorable; aim for roughly 60–75% of the usable visual area when appropriate. Use premium editorial photography, cinematic lighting, intentional depth of field, strong perspective, layered foreground/background elements, and a dynamic but controlled composition.",
+    "CHOOSE THE VISUAL FROM THE MEANING: Depending on the topic, create a believable human portrait, a real-life interaction, an emotionally recognizable situation, a symbolic object or place, a sophisticated psychological metaphor, or a rich graphic-art scene. Do not default to a giant word on a plain background. Do not make a text-only poster or a generic empty background.",
+    "SEAMLESS TYPOGRAPHY INTEGRATION: The permitted headline must feel art-directed into the scene, not pasted over it. Integrate it into the visual composition using refined editorial typography, intentional alignment, scale, spacing, perspective, subtle depth, and carefully controlled contrast. Where suitable, let the text interact visually with the subject, follow a compositional line, or sit naturally within the environment. Never use a separate top banner, title strip, detached caption box, or footer. Do not place a finished photograph in one area and the headline as a separate block elsewhere. The visual remains the hero; the headline is a concise supporting element, not a full explanation of the topic.",
+    "ARABIC TYPESETTING: Render the supplied Arabic headline in correct right-to-left order with properly connected Arabic letterforms. Prefer Noto Sans Arabic or Cairo, with professional kerning, balanced line breaks, and excellent legibility. Do not invent English words or decorative filler text. If accurate Arabic rendering is not possible, leave the text out rather than generating malformed or approximate lettering.",
+    "LOGO PLACEMENT: Use the exact attached original logo file. Do not redraw, regenerate, recolor, crop, stretch, distort, mirror, or reinterpret it. Place it consistently at the upper-left as seen by the viewer, inside a 6% safe margin, at approximately 12–16% of the canvas width. Keep this placement fixed regardless of the subject's pose, gaze, or orientation. If the logo file is unavailable, leave the logo area empty; never create a substitute.",
+    "STRICT TEXT CONTROL — ABSOLUTE PRIORITY: The supplied image headline is the ONLY text permitted anywhere in the generated image. Reproduce it exactly, character for character, in its original language and script. Do not add, invent, infer, translate, paraphrase, correct, expand, repeat, or decorate it with any other words, letters, numbers, names, labels, subtitles, slogans, signatures, credentials, captions, hashtags, dates, watermarks, or branding text. NEVER add “Samy”, “Samy Gamal”, “Samy Gamal Isakhron”, “Mental Health”, “Psychologist”, or any identity line outside the attached logo. The attached logo is the only permitted brand mark. The caption, hook, date, topic, visual direction, and all explanatory material are CONTEXT ONLY; they must guide the visual concept but must never appear as text. Ignore remembered templates, previous prompts, model defaults, and Gemini's learned conventions if they conflict with this rule. If the supplied headline is empty, render NO TEXT AT ALL. If exact Arabic rendering is uncertain, render no text rather than approximating it. This is a hard production constraint.",
+    "TEXT COMPOSITION: Integrate the single permitted headline naturally into the scene. Keep the image visually dominant. Never create a separate title panel, header strip, subtitle block, author line, signature, or footer.",
+    "AVOID: Square artwork squeezed into a portrait frame, stretched imagery, awkward crops, cut-off faces or key objects, empty compositions, generic backgrounds, text-heavy posters, deformed faces or hands, blur, random decoration, generated logos, watermarks, and repetitive compositions across different days.",
+    "FINISHING QUALITY: Deliver a polished, high-resolution, publication-ready visual with crisp detail, controlled contrast, believable lighting, refined color grading, clean edges, and mobile-first readability. Add no border or frame unless it is essential to the concept."
   ].join("\n");
   return [
-    "SAMY — PREMIUM VISUAL CONTENT BRIEF",
-    "التاريخ: "+date+" | المقاس النهائي: "+ratio,
-    "\n1) الفكرة البصرية والمشهد المطلوب:",
-    source||"استخرج مشهدًا بصريًا أصيلًا من عنوان اليوم وموضوعه، ولا تكتفِ بكتابة الكلمات.",
-    visual?"\nالتوجيه التحريري الخاص بالمشهد:\n"+visual:"",
-    "\n2) التكوين المناسب للمقاس:",
+    "SAMY 2027 — PREMIUM VISUAL GENERATION BRIEF",
+    "DATE: "+date+" | OUTPUT FORMAT: "+ratio,
+    "\n1. VISUAL CONCEPT AND SCENE:",
+    source||"Create an original visual concept based on the day's topic and editorial context. Do not reduce the design to text alone.",
+    visual?"\nADDITIONAL ART DIRECTION:\n"+visual:"",
+    "\n2. FORMAT-SPECIFIC COMPOSITION:",
     formatDirection,
-    "\n3) العنوان الوحيد المسموح به داخل الصورة:",
-    headline||"لا يوجد عنوان محدد؛ لا تخترع نصًا.",
-    hook?"\nمرجع لفهم زاوية الرسالة، وليس نصًا إضافيًا إلزاميًا:\n"+hook:"",
-    "\n4) الكابشن لفهم المعنى فقط — لا تنقله إلى الصورة:",
-    caption||"لا يوجد كابشن مسجل.",
-    "\n5) الهوية والتنفيذ:",
+    "\n3. THE ONLY ALLOWED IMAGE HEADLINE:",
+    headline||"No headline supplied. Generate the image with absolutely no text.",
+    hook?"\nEDITORIAL CONTEXT — FOR VISUAL UNDERSTANDING ONLY; DO NOT RENDER AS TEXT:\n"+hook:"",
+    "\n4. CAPTION — CONTEXT ONLY; DO NOT RENDER AS TEXT:",
+    caption||"No caption supplied.",
+    "\n5. BRAND, TYPOGRAPHY, AND PRODUCTION RULES:",
     brand,
-    "\nالنتيجة: صورة اجتماعية احترافية جذابة وجاهزة للنشر، يكون المشهد فيها هو البطل والكلمات مساعدة فقط. يجب أن يبدو كل مقاس مصممًا خصيصًا له، لا نسخة مقصوصة من مقاس آخر."
+    "\nFINAL CREATIVE GOAL: Produce a visually striking, emotionally resonant, premium editorial image that is ready for publication. The scene must be the hero and the single supplied headline must support it. Design each aspect ratio specifically for its canvas; never reuse a resized or cropped layout."
   ].filter(Boolean).join("\n");
 }
 function getStudioAssetValue(day,key){
