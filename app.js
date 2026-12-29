@@ -187,10 +187,10 @@ function buildBrandedImagePrompt(day,key,slideText="",sourceOverride=""){
     hook?"\nEDITORIAL CONTEXT — FOR VISUAL UNDERSTANDING ONLY; DO NOT RENDER AS TEXT:\n"+hook:"",
     "\n4. CAPTION — CONTEXT ONLY; DO NOT RENDER AS TEXT:",
     caption||"No caption supplied.",
-    "\n5. LOCKED HUMAN CHARACTER IDENTITY — HIGHEST PRIORITY:",
-    characterDirective,
-    "\n6. BRAND, TYPOGRAPHY, AND PRODUCTION RULES:",
+    "\n5. BRAND, TYPOGRAPHY, AND PRODUCTION RULES:",
     brand,
+    "\n6. LOCKED HUMAN CHARACTER IDENTITY — HIGHEST PRIORITY:",
+    characterDirective,
     "\nFINAL CREATIVE GOAL: Produce a visually striking, emotionally resonant, premium editorial image that is ready for publication. The scene must be the hero and the single supplied headline must support it. Design each aspect ratio specifically for its canvas; never reuse a resized or cropped layout."
   ].filter(Boolean).join("\n");
 }
