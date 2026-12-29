@@ -6,7 +6,7 @@
   <title>SAMY 2027 | Content & Growth Hub</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261229-character-lock-v2"><link rel="stylesheet" href="brand-identity.css?v=20261229-character-lock-v2">
+  <link rel="stylesheet" href="styles.css?v=20261229-character-reference-guide-v3"><link rel="stylesheet" href="brand-identity.css?v=20261229-character-reference-guide-v3">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -91,6 +91,7 @@
         <button class="studio-asset" data-asset="carousel_slides">نصوص الكاروسيل — خمس صور</button>
         <button class="studio-asset" data-asset="carousel_image_prompts">أوصاف الصور الخمس</button>
       </div>
+      <div id="characterGuide" class="character-guide" hidden></div>
       <div class="studio-content-head"><div><h3 id="studioAssetTitle">وصف توليد الصورة</h3><p id="studioAssetHint" class="hint"></p></div><button id="copyStudioAsset" class="btn btn-primary" disabled>نسخ المحتوى</button></div>
       <pre id="studioContent" class="studio-content">جارٍ تحميل المحتوى…</pre>
       <p class="hint">المحتوى المعروض هنا يُقرأ من ملفات المشروع على GitHub. الأجزاء التي لم تُكتب بعد ستظهر بوضوح على أنها غير جاهزة.</p>
@@ -228,5 +229,5 @@ window.addEventListener("unhandledrejection",function(e){
   if(t){t.textContent="خطأ تشغيل: "+(r&&r.message?r.message:String(r));t.classList.add("show");}
 });
 </script>
-<script src="app.js?v=20261229-character-lock-v2" onerror="var t=document.getElementById('toast');if(t){t.textContent='تعذر تحميل app.js';t.classList.add('show');}"></script>
+<script src="app.js?v=20261229-character-reference-guide-v3" onerror="var t=document.getElementById('toast');if(t){t.textContent='تعذر تحميل app.js';t.classList.add('show');}"></script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.error));}</script></body></html>
