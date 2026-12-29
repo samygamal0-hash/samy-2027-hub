@@ -117,6 +117,22 @@ const STUDIO_FIELDS = {
 };
 function isVideoFormat(format){return /reel|video|podcast|shorts|فيديو|بودكاست/i.test(String(format||""));}
 
+// Deterministic character assignment: the model is never asked to choose the lead character.
+const SAMY_CHARACTER_BIBLE = {
+  ADAM: { id: "SAMY-CHAR-ADAM-01", gender: "male", description: "A consistent 29-year-old Arab man. Medium warm olive skin; oval face with a subtly defined jaw; deep brown almond-shaped eyes; straight medium-thick dark eyebrows; straight medium-width nose; naturally proportionate lips; short black hair with a soft natural wave and a neat low taper; evenly trimmed short dark beard and moustache; average-to-athletic build. No tattoos, facial piercings, dramatic scars, or distinctive accessories. Contemporary modest neutral clothing." },
+  LINA: { id: "SAMY-CHAR-LINA-01", gender: "female", description: "A consistent 28-year-old Arab woman. Warm light-olive skin; softly oval face; deep brown almond-shaped eyes; naturally full dark eyebrows; straight delicate-medium nose; naturally proportionate lips; dark brown shoulder-length hair with soft natural waves and a subtle side part. Average natural build. No tattoos, facial piercings, dramatic makeup, or distinctive accessories. Contemporary modest neutral clothing." }
+};
+function getLockedCharacter(day) {
+  const date = String(studioDate || day?.date || "");
+  const parts = date.split("-").map(Number);
+  const year = parts[0] || 2027, month = parts[1] || 1, dayNo = parts[2] || 1;
+  const ordinal = Math.floor((Date.UTC(year, month - 1, dayNo) - Date.UTC(year, 0, 1)) / 86400000) + 1;
+  const topic = [day?.title, day?.pillar, day?.series, day?.task, day?.objective, day?.special_observance].filter(Boolean).join(" ").toLowerCase();
+  const femaleSpecific = /(المرأة|النساء|صحة المرأة|الأمومة|الأم\b|الام\b|الرضاعة|سرطان الثدي|العنف ضد المرأة|التحرش بالنساء|female health|women's health|breast cancer|motherhood)/i.test(topic);
+  const maleSpecific = /(الرجل|الرجال|صحة الرجل|الأبوة|الأب\b|الاب\b|سرطان البروستاتا|male health|men's health|fatherhood)/i.test(topic);
+  const key = femaleSpecific && !maleSpecific ? "LINA" : maleSpecific && !femaleSpecific ? "ADAM" : ordinal % 2 === 1 ? "ADAM" : "LINA";
+  return { ...SAMY_CHARACTER_BIBLE[key], key, ordinal, date };
+}
 // Build one complete, day-specific image brief. The original Arabic copy is
 // injected at runtime so the same rule applies to every date in the annual plan.
 function buildBrandedImagePrompt(day,key,slideText="",sourceOverride=""){
@@ -125,7 +141,17 @@ function buildBrandedImagePrompt(day,key,slideText="",sourceOverride=""){
   const caption=String(day?.caption||"").trim();
   const hook=String(day?.hook||"").trim();
   const visual=String(day?.visual_direction||"").trim();
-  const date=String(studioDate||"");
+  const date=String(studioDate||day?.date||"");
+  const lockedCharacter=getLockedCharacter(day);
+  const characterDirective = [
+    "NON-NEGOTIABLE CHARACTER LOCK — THE APPLICATION HAS ALREADY SELECTED THE CHARACTER. DO NOT CHOOSE, SUBSTITUTE, RANDOMIZE, OR CHANGE THE CHARACTER.",
+    "ASSIGNED CHARACTER ID: "+lockedCharacter.id+" | ASSIGNED GENDER: "+lockedCharacter.gender.toUpperCase()+" | DAY OF YEAR: "+lockedCharacter.ordinal,
+    "EXACT CHARACTER APPEARANCE: "+lockedCharacter.description,
+    "IDENTITY CONTINUITY: Every appearance of this lead character in this image or carousel must depict the same person, with the same face geometry, eye shape and color, skin tone, hair style and color, facial hair status, apparent age, and body proportions. Do not beautify, age, ethnically recast, gender-swap, or reinterpret the character. Expressions, pose, clothing color, camera angle, and lighting may change; identity-defining facial features must not.",
+    "CASTING RULE: If a human lead is visually appropriate, use ONLY the assigned character above as the primary subject. Do not let the model decide the lead character gender or appearance from its own defaults. Add other people only when the topic genuinely requires an interaction or group; keep the assigned character clearly identifiable as the lead. Do not use gender stereotypes or imply that a mental-health condition belongs to one gender.",
+    "REFERENCE IMAGE RULE: If an approved SAMY character reference image is attached, treat it as the mandatory identity reference and match it closely. If no reference image is attached, follow the written character specification exactly; do not claim guaranteed face-level continuity from text alone.",
+    "TOPIC EXCEPTION: The code has already assigned the character based on the date and explicit gender-specific topic wording. Do not override that assignment based on your own assumptions, audience stereotypes, or visual preference.",
+  ].join("\n");
   const isSquare=key==="image_prompt_landscape";
   const isCarousel=key==="image_prompt_carousel";
   const ratio=isCarousel?"4:5 — 1080×1350":isSquare?"1:1 — 1080×1080":"9:16 — 1080×1920";
@@ -161,7 +187,9 @@ function buildBrandedImagePrompt(day,key,slideText="",sourceOverride=""){
     hook?"\nEDITORIAL CONTEXT — FOR VISUAL UNDERSTANDING ONLY; DO NOT RENDER AS TEXT:\n"+hook:"",
     "\n4. CAPTION — CONTEXT ONLY; DO NOT RENDER AS TEXT:",
     caption||"No caption supplied.",
-    "\n5. BRAND, TYPOGRAPHY, AND PRODUCTION RULES:",
+    "\n5. LOCKED HUMAN CHARACTER IDENTITY — HIGHEST PRIORITY:",
+    characterDirective,
+    "\n6. BRAND, TYPOGRAPHY, AND PRODUCTION RULES:",
     brand,
     "\nFINAL CREATIVE GOAL: Produce a visually striking, emotionally resonant, premium editorial image that is ready for publication. The scene must be the hero and the single supplied headline must support it. Design each aspect ratio specifically for its canvas; never reuse a resized or cropped layout."
   ].filter(Boolean).join("\n");
