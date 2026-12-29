@@ -16,13 +16,13 @@ function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 function fitThreadsPost(value){
   let source=String(value??"").trim();
   // Threads copy: keep the post comfortably below 500 characters and the UTF-8 API byte ceiling.
-  source=source.replace(/(?:^|\\s)#[\\p{L}\\p{N}_]+/gu," ").replace(/[ \\t]+/g," ").replace(/\\n{3,}/g,"\\n\\n").trim();
+  source=source.replace(/(?:^|\s)#[\p{L}\p{N}_]+/gu," ").replace(/[ \t]+/g," ").replace(/\n{3,}/g,"\n\n").trim();
   const maxChars=450,maxBytes=480,encoder=new TextEncoder();
   const fits=t=>Array.from(t).length<=maxChars&&encoder.encode(t).length<=maxBytes;
   if(fits(source))return source;
-  const words=source.split(/(\\s+)/u);let out="";
+  const words=source.split(/(\s+)/u);let out="";
   for(const part of words){const candidate=out+part;if(fits(candidate))out=candidate;else break;}
-  return out.trim().replace(/[،؛,:.!؟\\s]+$/u,"")+"…";
+  return out.trim().replace(/[،؛,:.!؟\s]+$/u,"")+"…";
 }
 function renderDashboard(){
   const published=Object.values(logs).filter(x=>x.status==="تم النشر").length;
