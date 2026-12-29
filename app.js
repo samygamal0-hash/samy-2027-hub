@@ -667,6 +667,10 @@ function channelCaptionFor(day,platform){
   if(!caption)caption=[day?.caption||"",day?.hashtags||""].filter(Boolean).join("\n\n").trim();
   return {caption,title};
 }
+function channelDayReady(date){
+  const day=contentAssets.days?.[date]||{};
+  return ["Facebook","Instagram","WhatsApp","Telegram","LinkedIn","Threads","TikTok","YouTube"].every(name=>!!channelCaptionFor(day,name).caption);
+}
 function channelRenderDrafts(){
   const host=$("channelImageDrafts");if(!host)return;
   const {date,planItem,day}=channelSelectedDay();
@@ -676,7 +680,7 @@ function channelRenderDrafts(){
   host.innerHTML='<div class="channel-linked-summary"><b>'+channelEscape(planItem?.title||"اختر يوم محتوى")+'</b><span>'+channelEscape(date||"")+' · '+channelEscape(planItem?.series||"")+'</span><p>الكابشن والهاشتاجات تُسحب تلقائيًا من مكتبة محتوى اليوم. لن تحتاج إلى كتابتها أو نسخها يدويًا.</p></div>'+
     '<div class="channel-image-status"><div><b>الصورة الأفقية / المربعة</b><span>Facebook · Instagram · WhatsApp · Telegram · LinkedIn · Threads</span><small>'+(landscape?channelEscape(landscape.name):"لم يتم اختيار الصورة بعد")+'</small></div><div><b>الصورة الرأسية</b><span>TikTok · YouTube Shorts</span><small>'+(portrait?channelEscape(portrait.name):"لم يتم اختيار الصورة بعد")+'</small></div></div>'+
     (missing.length?'<p class="hint channel-warning">بعض نسخ الكابشن غير موجودة: '+channelEscape(missing.join("، "))+' — سيستخدم الموقع الكابشن الأساسي إن وُجد.</p>':'<p class="hint">تم العثور على نسخ المحتوى للمنصات المحددة.</p>');
-  $("saveChannelBatch").disabled=!(landscape&&portrait&&planItem);
+  $("saveChannelBatch").disabled=!(landscape&&portrait&&planItem&&!missing.length);
 }
 async function channelCopyCaption(text){
   if(!text)return false;
@@ -725,9 +729,9 @@ CopyCaption(item.caption||"");
   const timestamp=new Date(scheduledAt).toISOString(),saved=[];
   for(const spec of platformSpecs){
     const {caption,title}=channelCaptionFor(day,spec.platform);
-    if(!caption){toast("لا يوجد كابشن أساسي أو نسخة جاهزة لمنصة "+spec.platform+" في مكتبة هذا اليوم.");return;}
+    if(!caption){toast("محتوى هذا اليوم غير مكتمل في المكتبة. اختر يومًا آخر جاهزًا.");return;}
     const id=crypto.randomUUID();await channelMediaPut(id,spec.file);
-    saved.push({id,name:spec.file.name,caption,title,contentDate:date,contentTitle:planItem.title,platform:spec.platform,orientation:spec.orientation,scheduledAt:timestamp,platforms:[spec.platform],status:"scheduled",createdAt:new Date().toISOString()});
+    saved.push({id,name:spec.file.name,caption,title:title||(spec.platform==="YouTube"?planItem.title:""),contentDate:date,contentTitle:planItem.title,platform:spec.platform,orientation:spec.orientation,scheduledAt:timestamp,platforms:[spec.platform],status:"scheduled",createdAt:new Date().toISOString()});
   }
   channelQueue.push(...saved);channelSave();$("channelLandscapeImage").value="";$("channelPortraitImage").value="";
   channelRenderDrafts();await channelRenderQueue();
@@ -737,9 +741,9 @@ function initChannelPublisher(){
   channelLoad();
   const dateSelect=$("channelContentDate");
   if(dateSelect){
-    dateSelect.innerHTML=plan.map(p=>'<option value="'+p.date+'">'+p.date+' — '+channelEscape(p.title)+'</option>').join("");
+    dateSelect.innerHTML=plan.map(p=>'<option value="'+p.date+'" '+(channelDayReady(p.date)?"":"disabled")+'>'+p.date+' — '+channelEscape(p.title)+(channelDayReady(p.date)?"":" · المحتوى غير مكتمل")+'</option>').join("");
     const preferred=studioDate||selectedDate||plan[0]?.date;
-    dateSelect.value=plan.some(p=>p.date===preferred)?preferred:plan[0].date;
+    dateSelect.value=plan.some(p=>p.date===preferred&&channelDayReady(p.date))?preferred:(plan.find(p=>channelDayReady(p.date))?.date||plan[0].date);
     dateSelect.addEventListener("change",channelRenderDrafts);
   }
   ["channelLandscapeImage","channelPortraitImage"].forEach(id=>{
