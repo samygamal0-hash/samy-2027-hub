@@ -695,7 +695,8 @@ async function channelRenderQueue(){
   $("channelUpcoming").textContent=counts.upcoming;$("channelDue").textContent=counts.due;$("channelPublished").textContent=counts.published;
   if(!channelQueue.length){host.innerHTML='<p class="hint">لا توجد منشورات مجدولة بعد.</p>';return;}
   const platformMap={"WhatsApp":"wa","Telegram":"tg","Facebook":"fb","Instagram":"ig","TikTok":"tt","YouTube":"yt","LinkedIn":"li","Threads":"th"};
-  host.innerHTML=channelQueue.slice().sort((a,b)=>a.scheduledAt.localeCompare(b.scheduledAt)).map(x=>'<div class="channel-queue-item" data-queue-id="'+channelEscape(x.id)+'"><div class="channel-queue-copy"><b>'+channelEscape(x.name)+'</b><span class="channel-state">'+channelStatus(x)+'</span><small>'+new Date(x.scheduledAt).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"})+' · '+(x.platforms||[]).join(" + ")+'</small><p>'+channelEscape(x.caption||"بدون كابشن")+'</p></div><div class="channel-actions">'+(x.platforms||[]).map(name=>'<button class="btn btn-light" data-channel-share="'+(platformMap[name]||"")+'">تجهيز '+name+'</button>').join("")+(x.status!=="published"?'<button class="btn btn-light" data-channel-published>تأكيد النشر</button>':'')+'<button class="btn btn-danger" data-channel-delete>حذف</button></div></div>').join("");
+  host.innerHTML=channelQueue.slice().sort((a,b)=>a.scheduledAt.localeCompare(b.scheduledAt)).map(x=>'<div class="channel-queue-item" data-queue-id="'+channelEscape(x.id)+'"><div class="channel-queue-copy"><b>'+channelEscape(x.name)+'</b><span class="channel-state">'+channelStatus(x)+'</span><small>'+new Date(x.scheduledAt).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"})+' · '+(x.platforms||[]).join(" + ")+'</small><p>'+channelEscape(x.caption||"بدون كابشن")+'</p></div><div class="channel-actions">'+(x.platforms||[]).map(name=>'<button class="btn btn-light" data-channel-share="'+(platformMap[name]||"")+'">تجهيز '+name+'</button>').join("")+'<button class="btn btn-light" data-channel-copy>نسخ الكابشن</button>'+(x.status!=="published"?'<button class="btn btn-light" data-channel-published>تأكيد النشر</button>':'')+'<button class="btn btn-danger" data-channel-delete>حذف</button></div></div>').join("");
+  host.querySelectorAll("[data-channel-copy]").forEach(b=>b.onclick=()=>{const row=b.closest("[data-queue-id]"),item=channelQueue.find(x=>x.id===row.dataset.queueId);if(item){const ok=channelCopyCaption(item.caption||"");toast(ok?"تم نسخ الكابشن.":"تعذر النسخ تلقائيًا؛ حدّد الكابشن وانسخه يدويًا.");}});
   host.querySelectorAll("[data-channel-published]").forEach(b=>b.onclick=()=>{const row=b.closest("[data-queue-id]"),item=channelQueue.find(x=>x.id===row.dataset.queueId);if(item){item.status="published";item.publishedAt=new Date().toISOString();channelSave();channelRenderQueue();toast("تم تسجيل المنشور كمنشور بعد تأكيدك.");}});
   host.querySelectorAll("[data-channel-delete]").forEach(b=>b.onclick=async()=>{const row=b.closest("[data-queue-id]"),id=row.dataset.queueId;channelQueue=channelQueue.filter(x=>x.id!==id);channelSave();await channelMediaDelete(id);channelRenderQueue();toast("تم حذف العنصر من جدول النشر.");});
   host.querySelectorAll("[data-channel-share]").forEach(b=>b.onclick=async()=>{
@@ -709,14 +710,14 @@ async function channelRenderQueue(){
       // Attempt a synchronous clipboard copy before any awaited operation.
       const captionCopied=channelCopyCaption(item.caption||"");
       const file=await channelMediaGet(item.id);
-      if(!file)throw new Error("ملف الصورة غير موجود في مساحة التخزين المحلية.");
+      if(!file)throw new Error("ملف المحتوى غير موجود في مساحة التخزين المحلية.");
       download(item.name,await file.arrayBuffer(),file.type||"application/octet-stream");
       if(destinationTab&&!destinationTab.closed)destinationTab.location.href=destination;
       else window.location.href=destination;
       toast("تم تنزيل الملف و"+(captionCopied?"نسخ الكابشن تلقائيًا. ":"تعذر نسخ الكابشن تلقائيًا؛ استخدم زر النسخ أسفل المنشور. ")+"فتح "+platformName+". أكمل رفع الملف والنشر يدويًا داخل المنصة.");
     }catch(error){
       if(destinationTab&&!destinationTab.closed)destinationTab.close();
-      toast(error.message||"تعذر تجهيز الصورة للنشر.");
+      toast(error.message||"تعذر تجهيز المحتوى للنشر.");
     }
   });
 }
