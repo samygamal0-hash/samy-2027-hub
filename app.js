@@ -667,8 +667,8 @@ function channelSelectedDay(){
 const CHANNEL_MANUAL_PLATFORMS=[
   {platform:"WhatsApp",label:"WhatsApp Channel",orientation:"landscape",imageId:"channelLandscapeImage",url:"https://whatsapp.com/channel/0029VbE8VzSBPzjYEY0Q6Q3C"},
   {platform:"Telegram",label:"Telegram",orientation:"landscape",imageId:"channelLandscapeImage",url:"https://t.me/samygamalisakhron"},
-  {platform:"YouTube",label:"YouTube Shorts",orientation:"portrait",imageId:"channelPortraitImage",url:"https://studio.youtube.com/channel/"},
-  {platform:"TikTok",label:"TikTok",orientation:"portrait",imageId:"channelPortraitImage",url:"https://www.tiktok.com/upload"}
+  {platform:"YouTube",label:"YouTube Shorts",orientation:"portrait",imageId:"channelPortraitImage",url:"intent://www.youtube.com/upload#Intent;scheme=https;package=com.google.android.youtube;S.browser_fallback_url=https%3A%2F%2Fwww.youtube.com%2Fupload;end"},
+  {platform:"TikTok",label:"TikTok",orientation:"portrait",imageId:"channelPortraitImage",url:"intent://www.tiktok.com/upload#Intent;scheme=https;package=com.zhiliaoapp.musically;S.browser_fallback_url=https%3A%2F%2Fwww.tiktok.com%2Fupload;end"}
 ];
 function channelCaptionFor(day,platform){
   const versions=day?.platform_versions||{};
