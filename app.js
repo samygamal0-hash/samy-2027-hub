@@ -133,6 +133,70 @@ function getLockedCharacter(day) {
   const key = femaleSpecific && !maleSpecific ? "LINA" : maleSpecific && !femaleSpecific ? "ADAM" : ordinal % 2 === 1 ? "ADAM" : "LINA";
   return { ...SAMY_CHARACTER_BIBLE[key], key, ordinal, date };
 }
+
+const SAMY_IMAGE_REFERENCE_LIBRARY = {
+  ADAM:{id:"SAMY-CHAR-ADAM-01",name:"آدم",age:"28 سنة",label:"شاب بالغ"},
+  LINA:{id:"SAMY-CHAR-LINA-01",name:"لينا",age:"27 سنة",label:"شابة بالغة"},
+  YOUSSEF:{id:"SAMY-CHAR-YOUSSEF-01",name:"يوسف",age:"9 سنوات",label:"طفل"},
+  MAYA:{id:"SAMY-CHAR-MAYA-01",name:"مايا",age:"9 سنوات",label:"طفلة"},
+  OMAR:{id:"SAMY-CHAR-OMAR-16",name:"عمر",age:"16 سنة",label:"مراهق"},
+  NOUR:{id:"SAMY-CHAR-NOUR-16",name:"نور",age:"16 سنة",label:"مراهقة"},
+  HASSAN:{id:"SAMY-CHAR-HASSAN-70",name:"حسن",age:"70 سنة",label:"رجل كبير في السن"},
+  FATMA:{id:"SAMY-CHAR-FATMA-68",name:"فاطمة",age:"68 سنة",label:"سيدة كبيرة في السن"}
+};
+
+function getImageReferenceSelection(day) {
+  const date=String(studioDate||day?.date||""), planDay=getPlan(date)||{};
+  const topic=[planDay.title,planDay.pillar,planDay.series,planDay.task,day?.topic,day?.objective,day?.hook,day?.visual_direction,day?.image_text,day?.special_observance,planDay.special_observance].filter(Boolean).join(" ").toLowerCase();
+  const [y,m,d]=date.split("-").map(Number);
+  const ordinal=Math.floor((Date.UTC(y||2027,(m||1)-1,d||1)-Date.UTC(y||2027,0,1))/86400000)+1;
+  const add=(key,reason,optional=false)=>({...SAMY_IMAGE_REFERENCE_LIBRARY[key],key,reason,optional});
+  if(/بدون أشخاص|دون أشخاص|لا تستخدم أشخاص|لا تظهر أشخاص|من غير أشخاص|objects only|no people|without people|no human figures/i.test(topic))return [];
+  const female=/(امرأة|المرأة|النساء|فتاة|الفتيات|بنت|الأنثى|صحة المرأة|الأمومة|الأم\b|الام\b|الرضاعة|breast cancer|women's health|female health)/i.test(topic);
+  const male=/(رجل|الرجال|الذكور|ولد|الأبوة|الأب\b|الاب\b|صحة الرجل|men's health|male health)/i.test(topic);
+  const child=/(طفل|طفلة|أطفال|الأطفال|الطفولة|طفولي|التربية|تنشئة|حماية الطفل|حقوق الطفل|childhood|children|child development)/i.test(topic);
+  const teen=/(مراهق|مراهقة|المراهقين|المراهقات|المراهقة|adolescen|teenager|peer pressure)/i.test(topic);
+  const elder=/(كبار السن|المسنين|المسنات|الشيخوخة|التقدم في العمر|التقاعد|الخرف|الزهايمر|رعاية المسنين|aging|older adults|elderly|dementia|retirement)/i.test(topic);
+  const family=/(الأسرة|العائلة|الوالدين|الأبوين|الأمومة|الأبوة|علاقة الوالدين|التواصل الأسري|family|parenting)/i.test(topic);
+  const work=/(العمل|المهني|وظيف|العمال|عامل|موظف|الموظفين|الاحتراق الوظيفي|ضغط العمل|البطالة|workplace|occupational|employee|worker|burnout)/i.test(topic);
+  const group=/(الأقران|الأصدقاء|المجموعة|الجماعة|العلاقات|الزواج|الشريك|الحوار|الدعم الاجتماعي|peer|group|couple|relationship)/i.test(topic);
+  let refs=[];
+  if(teen){
+    if(female&&!male)refs=[add("NOUR","الموضوع يتناول المراهقات")];
+    else if(male&&!female)refs=[add("OMAR","الموضوع يتناول المراهقين")];
+    else refs=[add(ordinal%2?"OMAR":"NOUR","مرجع مناسب لمرحلة المراهقة")];
+    if(group)refs.push(add(refs[0].key==="OMAR"?"NOUR":"OMAR","للمشهد الجماعي أو تفاعل الأقران",true));
+  }else if(child){
+    if(female&&!male)refs=[add("MAYA","الموضوع يتناول الطفلات")];
+    else if(male&&!female)refs=[add("YOUSSEF","الموضوع يتناول الأطفال الأولاد")];
+    else refs=[add(ordinal%2?"YOUSSEF":"MAYA","مرجع مناسب لمرحلة الطفولة")];
+    if(family)refs.push(add("LINA","لتمثيل الأم أو الشخص البالغ الداعم بجوار الطفل",true));
+  }else if(elder){
+    if(female&&!male)refs=[add("FATMA","الموضوع يتناول كبيرات السن")];
+    else if(male&&!female)refs=[add("HASSAN","الموضوع يتناول كبار السن من الرجال")];
+    else refs=[add(ordinal%2?"HASSAN":"FATMA","مرجع مناسب لموضوع كبار السن")];
+    if(group)refs.push(add(refs[0].key==="HASSAN"?"FATMA":"HASSAN","للتفاعل بين كبار السن أو الأجيال",true));
+  }else if(work){
+    refs=[add("ADAM","مرجع بالغ لمشهد العمل؛ يمكن تغيير الملابس إلى زي مهني دون تغيير الهوية")];
+  }else if(female&&!male){
+    refs=[add("LINA","الموضوع يخص المرأة أو صحتها")];
+  }else if(male&&!female){
+    refs=[add("ADAM","الموضوع يخص الرجل أو صحته")];
+  }else if(family&&group){
+    refs=[add("ADAM","شخصية بالغة في المشهد الأسري"),add("LINA","شخصية بالغة ثانية في المشهد الأسري",true)];
+  }else{
+    refs=[add(ordinal%2?"ADAM":"LINA","شخصية بالغة أساسية بالتناوب التحريري")];
+  }
+  return refs;
+}
+
+function buildImageReferenceChecklist(day) {
+  const refs=getImageReferenceSelection(day);
+  if(!refs.length)return "REFERENCE UPLOAD CHECKLIST: No human character reference is required. Create a concept-led visual without people.";
+  return "REFERENCE UPLOAD CHECKLIST — ATTACH ONLY THESE APPROVED SAMY CHARACTER IMAGES TO GEMINI:\\n"+
+    refs.map((r,i)=>(i+1)+". "+r.name+" — "+r.label+" — "+r.age+" — "+r.id+(r.optional?" (OPTIONAL SECONDARY REFERENCE)":" (PRIMARY REFERENCE)")+". "+r.reason).join("\\n")+
+    "\\nDo not attach unrelated character references. Use optional references only if the scene truly requires them.";
+}
 // Build one complete, day-specific image brief. The original Arabic copy is
 // injected at runtime so the same rule applies to every date in the annual plan.
 function buildBrandedImagePrompt(day,key,slideText="",sourceOverride=""){
@@ -143,15 +207,21 @@ function buildBrandedImagePrompt(day,key,slideText="",sourceOverride=""){
   const visual=String(day?.visual_direction||"").trim();
   const date=String(studioDate||day?.date||"");
   const lockedCharacter=getLockedCharacter(day);
-  const characterDirective = [
+  const planDay=getPlan(date)||{};
+  const videoDay=isVideoFormat(planDay.format);
+  const selectedRefs=videoDay?[]:getImageReferenceSelection(day);
+  const characterDirective=videoDay?[
     "NON-NEGOTIABLE CHARACTER LOCK — THE APPLICATION HAS ALREADY SELECTED THE CHARACTER. DO NOT CHOOSE, SUBSTITUTE, RANDOMIZE, OR CHANGE THE CHARACTER.",
     "ASSIGNED CHARACTER ID: "+lockedCharacter.id+" | ASSIGNED GENDER: "+lockedCharacter.gender.toUpperCase()+" | DAY OF YEAR: "+lockedCharacter.ordinal,
     "EXACT CHARACTER APPEARANCE: "+lockedCharacter.description,
-    "IDENTITY CONTINUITY: Every appearance of this lead character in this image or carousel must depict the same person, with the same face geometry, eye shape and color, skin tone, hair style and color, facial hair status, apparent age, and body proportions. Do not beautify, age, ethnically recast, gender-swap, or reinterpret the character. Expressions, pose, clothing color, camera angle, and lighting may change; identity-defining facial features must not.",
-    "CASTING RULE: If a human lead is visually appropriate, use ONLY the assigned character above as the primary subject. Do not let the model decide the lead character gender or appearance from its own defaults. Add other people only when the topic genuinely requires an interaction or group; keep the assigned character clearly identifiable as the lead. Do not use gender stereotypes or imply that a mental-health condition belongs to one gender.",
-    "REFERENCE IMAGE RULE: If an approved SAMY character reference image is attached, treat it as the mandatory identity reference and match it closely. If no reference image is attached, follow the written character specification exactly; do not claim guaranteed face-level continuity from text alone.",
-    "TOPIC EXCEPTION: The code has already assigned the character based on the date and explicit gender-specific topic wording. Do not override that assignment based on your own assumptions, audience stereotypes, or visual preference.",
-  ].join("\n");
+    "IDENTITY CONTINUITY: Preserve the same face geometry, eye shape and color, skin tone, hairstyle, facial hair status, apparent age, and body proportions.",
+    "REFERENCE IMAGE RULE: If an approved SAMY character reference image is attached, treat it as the mandatory identity reference."
+  ].join("\\n"):[
+    "CHARACTER CASTING IS PRE-SELECTED BY THE SAMY 2027 APPLICATION. Do not independently choose a different age group, gender, or character.",
+    buildImageReferenceChecklist(day),
+    selectedRefs.length?"IDENTITY LOCK: Use the attached reference image(s) as mandatory identity references. Preserve each selected person's exact face, apparent age, skin tone, hair, and identity. Do not merge identities or substitute people.":"NO HUMAN CASTING: Do not introduce a human lead or background people. Follow the concept-led visual direction.",
+    "CASTING RESTRAINT: Add no extra person unless the topic requires an interaction. Never add all eight characters by default. Do not use gender, age, disability, or mental-health stereotypes."
+  ].join("\\n");
   const isSquare=key==="image_prompt_landscape";
   const isCarousel=key==="image_prompt_carousel";
   const ratio=isCarousel?"4:5 — 1080×1350":isSquare?"1:1 — 1080×1080":"9:16 — 1080×1920";
@@ -189,7 +259,7 @@ function buildBrandedImagePrompt(day,key,slideText="",sourceOverride=""){
     caption||"No caption supplied.",
     "\n5. BRAND, TYPOGRAPHY, AND PRODUCTION RULES:",
     brand,
-    "\n6. LOCKED HUMAN CHARACTER IDENTITY — HIGHEST PRIORITY:",
+    "\n6. CHARACTER REFERENCE UPLOAD CHECKLIST — HIGHEST PRIORITY:",
     characterDirective,
     "\nFINAL CREATIVE GOAL: Produce a visually striking, emotionally resonant, premium editorial image that is ready for publication. The scene must be the hero and the single supplied headline must support it. Design each aspect ratio specifically for its canvas; never reuse a resized or cropped layout."
   ].filter(Boolean).join("\n");
@@ -236,6 +306,17 @@ function renderStudio(){
   $("studioAssetTitle").textContent=field.title;
   $("studioAssetHint").textContent=field.hint;
   const content=$("studioContent"), copy=$("copyStudioAsset"), head=content.parentElement.querySelector(".studio-content-head");
+  const guide=$("characterGuide");
+  if(guide){
+    if(video){guide.hidden=true;guide.innerHTML="";}
+    else{
+      const refs=getImageReferenceSelection(day);
+      guide.hidden=false;
+      guide.innerHTML=refs.length
+        ? '<div class="character-guide-title">📎 مراجع الشخصيات المطلوب إرفاقها مع Gemini</div><p class="character-guide-note">ارفع الصور المرجعية التالية مع وصف الصورة لهذا اليوم فقط. لا ترفع باقي الشخصيات.</p><div class="character-guide-list">'+refs.map((r,i)=>'<div class="character-guide-person"><b>'+esc(i+1)+'. '+esc(r.name)+' — '+esc(r.label)+'</b><small>'+esc(r.age)+' · '+esc(r.id)+'</small><span>'+esc(r.reason)+(r.optional?' · مرجع ثانوي اختياري':'')+'</span></div>').join("")+'</div>'
+        : '<div class="character-guide-title">لا تحتاج إلى رفع صورة شخصية لهذا التصميم</div><p class="character-guide-note">المفهوم بصري رمزي أو قائم على الأشياء والبيئة؛ نفّذ التصميم دون أشخاص.</p>';
+    }
+  }
   if(studioAsset==="platform_versions" && value && typeof value==="object"){
     content.innerHTML=Object.entries(value).filter(([name])=>!["CTA","Follow-up"].includes(name)).map(([name,body])=>{
       if(name==="YouTube" && body && typeof body==="object"){
