@@ -147,7 +147,7 @@ const SAMY_IMAGE_REFERENCE_LIBRARY = {
 
 function getImageReferenceSelection(day) {
   const date=String(studioDate||day?.date||""), planDay=getPlan(date)||{};
-  const topic=[planDay.title,planDay.pillar,planDay.series,planDay.task,day?.topic,day?.objective,day?.hook,day?.visual_direction,day?.image_text,day?.special_observance,planDay.special_observance].filter(Boolean).join(" ").toLowerCase();
+  const topic=[planDay.title,planDay.series,planDay.task,day?.topic,day?.objective,day?.hook,day?.visual_direction,day?.image_text,day?.special_observance,planDay.special_observance].filter(Boolean).join(" ").toLowerCase();
   const [y,m,d]=date.split("-").map(Number);
   const ordinal=Math.floor((Date.UTC(y||2027,(m||1)-1,d||1)-Date.UTC(y||2027,0,1))/86400000)+1;
   const add=(key,reason,optional=false)=>({...SAMY_IMAGE_REFERENCE_LIBRARY[key],key,reason,optional});
@@ -158,7 +158,7 @@ function getImageReferenceSelection(day) {
   const teen=/(مراهق|مراهقة|المراهقين|المراهقات|المراهقة|adolescen|teenager|peer pressure)/i.test(topic);
   const elder=/(كبار السن|المسنين|المسنات|الشيخوخة|التقدم في العمر|التقاعد|الخرف|الزهايمر|رعاية المسنين|aging|older adults|elderly|dementia|retirement)/i.test(topic);
   const family=/(الأسرة|العائلة|الوالدين|الأبوين|الأمومة|الأبوة|علاقة الوالدين|التواصل الأسري|family|parenting)/i.test(topic);
-  const work=/(العمل|المهني|وظيف|العمال|عامل|موظف|الموظفين|الاحتراق الوظيفي|ضغط العمل|البطالة|workplace|occupational|employee|worker|burnout)/i.test(topic);
+  const work=/(ضغط العمل|الاحتراق الوظيفي|الصحة النفسية في المهن|المهن عالية المسؤولية|بيئة العمل|العمال|موظف(?:ون|ين|ات)?|(?:^|\\s)عامل(?:ة|ون|ين|ات)?(?:\\s|$)|البطالة|workplace|occupational|employee|worker|burnout)/i.test(topic);
   const group=/(الأقران|الأصدقاء|المجموعة|الجماعة|العلاقات|الزواج|الشريك|الحوار|الدعم الاجتماعي|peer|group|couple|relationship)/i.test(topic);
   let refs=[];
   if(teen){
