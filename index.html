@@ -6,7 +6,7 @@
   <title>SAMY 2027 | Content & Growth Hub</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261229-channel-publisher-v1"><link rel="stylesheet" href="brand-identity.css?v=20261229-logo-policy-v2">
+  <link rel="stylesheet" href="styles.css?v=20261229-unified-free-publisher"><link rel="stylesheet" href="brand-identity.css?v=20261229-logo-policy-v2">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -101,25 +101,25 @@
 
 
   <section id="channels" class="panel">
-    <div class="section-head"><div><h2>إدارة نشر القنوات</h2><p>جهّز وجدول صور WhatsApp وTelegram من مكان واحد — حتى 10 صور في الدفعة.</p></div><span class="calendar-year-chip">Africa/Cairo</span></div>
-    <article class="card channel-notice"><b>حالة الربط الحالية</b><p>الحفظ والجدولة المحلية وتجهيز المشاركة متاحة على هذا الجهاز. النشر الآلي إلى Telegram يحتاج إعداد Bot آمن على الخادم، وWhatsApp Channels يتطلب تأكيد النشر من تطبيق WhatsApp.</p></article>
+    <div class="section-head"><div><h2>مركز النشر الموحد</h2><p>جهّز الصور والفيديوهات لكل منصاتك من مكان واحد — بدون اشتراكات أو خدمات مدفوعة.</p></div><span class="calendar-year-chip">Africa/Cairo</span></div>
+    <article class="card channel-notice"><b>نظام مجاني موحّد</b><p>الموقع ينظم المحتوى والمواعيد ويحفظ الملفات على هذا الجهاز. عند الضغط على «تجهيز» يتم تنزيل الملف ونسخ الكابشن وفتح المنصة؛ أكمل النشر بنفسك داخل التطبيق. لا يوجد نشر آلي أو جدولة تعمل في الخلفية من GitHub Pages.</p></article>
     <article class="card form-card channel-form">
-      <h3>إضافة صور للنشر</h3>
-      <label>اختيار الصور (حتى 10 صور)<input id="channelImages" type="file" accept="image/*" multiple></label>
-      <div id="channelImageDrafts" class="channel-image-drafts"><p class="hint">اختار الصور، وبعدها اكتب كابشن وميعاد كل صورة.</p></div>
-      <div class="form-actions"><button id="saveChannelBatch" class="btn btn-primary" disabled>حفظ الصور في جدول النشر</button><button id="clearChannelSelection" class="btn btn-light">إلغاء الاختيار</button></div>
-      <p class="hint">الصور تُحفظ في مساحة تخزين هذا المتصفح فقط حاليًا. احتفظ بنفس الجهاز والمتصفح لحين تفعيل التخزين السحابي.</p>
+      <h3>إضافة محتوى للنشر</h3>
+      <label>اختيار الصور أو الفيديوهات (حتى 10 ملفات)<input id="channelImages" type="file" accept="image/*,video/*" multiple></label>
+      <div id="channelImageDrafts" class="channel-image-drafts"><p class="hint">اختار الصور أو الفيديوهات، واكتب الكابشن والموعد وحدد المنصات.</p></div>
+      <div class="form-actions"><button id="saveChannelBatch" class="btn btn-primary" disabled>حفظ في جدول النشر</button><button id="clearChannelSelection" class="btn btn-light">إلغاء الاختيار</button></div>
+      <p class="hint">الحفظ مجاني ومحلي على نفس الجهاز والمتصفح. لا ترفع ملفاتك إلى خدمة خارجية.</p>
     </article>
     <article class="card channel-queue-card">
-      <div class="card-head"><h3>جدول النشر</h3><button id="refreshChannelQueue" class="btn btn-light">تحديث الحالات</button></div>
+      <div class="card-head"><h3>جدول النشر الموحد</h3><button id="refreshChannelQueue" class="btn btn-light">تحديث الحالات</button></div>
       <div class="channel-status-summary"><span>قادم <b id="channelUpcoming">0</b></span><span>مستحق <b id="channelDue">0</b></span><span>منشور <b id="channelPublished">0</b></span></div>
       <div id="channelQueue" class="channel-queue"><p class="hint">لا توجد منشورات مجدولة بعد.</p></div>
     </article>
     <article class="card channel-connect-card">
-      <h3>روابط القنوات وإعداد النشر الآلي</h3>
-      <p><b>WhatsApp:</b> المشاركة تفتح القناة وتجهز الصورة والكابشن؛ تأكيد النشر النهائي من WhatsApp.</p>
-      <p><b>Telegram:</b> النشر الآلي غير مفعّل قبل إضافة Bot Token كـSecret على الخادم وإضافة البوت مسؤولًا بالقناة مع صلاحية Post Messages. لا تضع التوكن هنا أو في GitHub.</p>
-      <div class="form-actions"><a class="btn btn-light" href="https://whatsapp.com/channel/0029VbE8VzSBPzjYEY0Q6Q3C" target="_blank" rel="noopener">فتح قناة WhatsApp</a><a class="btn btn-light" href="https://t.me/samygamalisakhron" target="_blank" rel="noopener">فتح قناة Telegram</a></div>
+      <h3>طريقة النشر</h3>
+      <p><b>كل المنصات:</b> زر «تجهيز» ينزّل الملف، ويحاول نسخ الكابشن، ويفتح المنصة المطلوبة. أكمل رفع الصورة أو الفيديو ثم الصق النص وانشر.</p>
+      <p><b>مهم:</b> المواعيد هنا تذكير وجدول محلي، وليست نشرًا تلقائيًا. يظل النشر مجانيًا ولا يحتاج ربط حساباتك أو مشاركة كلمات المرور.</p>
+      <div class="form-actions"><a class="btn btn-light" href="https://whatsapp.com/channel/0029VbE8VzSBPzjYEY0Q6Q3C" target="_blank" rel="noopener">WhatsApp</a><a class="btn btn-light" href="https://t.me/samygamalisakhron" target="_blank" rel="noopener">Telegram</a><a class="btn btn-light" href="https://www.facebook.com/" target="_blank" rel="noopener">Facebook</a><a class="btn btn-light" href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a><a class="btn btn-light" href="https://www.tiktok.com/upload" target="_blank" rel="noopener">TikTok</a><a class="btn btn-light" href="https://studio.youtube.com/channel/" target="_blank" rel="noopener">YouTube</a><a class="btn btn-light" href="https://www.linkedin.com/feed/" target="_blank" rel="noopener">LinkedIn</a><a class="btn btn-light" href="https://www.threads.net/" target="_blank" rel="noopener">Threads</a></div>
     </article>
   </section>
 
@@ -253,5 +253,5 @@ window.addEventListener("unhandledrejection",function(e){
   if(t){t.textContent="خطأ تشغيل: "+(r&&r.message?r.message:String(r));t.classList.add("show");}
 });
 </script>
-<script src="app.js?v=20261229-clipboard-fallback" onerror="var t=document.getElementById('toast');if(t){t.textContent='تعذر تحميل app.js';t.classList.add('show');}"></script>
+<script src="app.js?v=20261229-unified-free-publisher" onerror="var t=document.getElementById('toast');if(t){t.textContent='تعذر تحميل app.js';t.classList.add('show');}"></script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.error));}</script></body></html>
