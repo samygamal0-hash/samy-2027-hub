@@ -13,6 +13,17 @@ function getLog(date){ return logs[date] || {status:"لم يبدأ",published_ur
 function allMetrics(){ return Object.values(metrics); }
 function initMonthFilter(){ const months=[...new Set(plan.map(x=>x.month))]; $("monthFilter").innerHTML='<option value="">كل الشهور</option>'+months.map(m=>`<option>${esc(m)}</option>`).join(""); }
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function fitThreadsPost(value){
+  let source=String(value??"").trim();
+  // Threads copy: keep the post comfortably below 500 characters and the UTF-8 API byte ceiling.
+  source=source.replace(/(?:^|\\s)#[\\p{L}\\p{N}_]+/gu," ").replace(/[ \\t]+/g," ").replace(/\\n{3,}/g,"\\n\\n").trim();
+  const maxChars=450,maxBytes=480,encoder=new TextEncoder();
+  const fits=t=>Array.from(t).length<=maxChars&&encoder.encode(t).length<=maxBytes;
+  if(fits(source))return source;
+  const words=source.split(/(\\s+)/u);let out="";
+  for(const part of words){const candidate=out+part;if(fits(candidate))out=candidate;else break;}
+  return out.trim().replace(/[،؛,:.!؟\\s]+$/u,"")+"…";
+}
 function renderDashboard(){
   const published=Object.values(logs).filter(x=>x.status==="تم النشر").length;
   $("publishedCount").textContent=fmtNum(published);$("completionRate").textContent=Math.round(published/365*100)+"%";
@@ -339,10 +350,10 @@ function renderStudio(){
   }
   if(studioAsset==="platform_versions" && value && typeof value==="object"){
     const platformCopies={...value};
-    if(!platformCopies.Threads){
+    {
       const baseCaption=typeof day?.caption==="string"?day.caption.trim():"";
-      const baseHashtags=typeof day?.hashtags==="string"?day.hashtags.trim():"";
-      platformCopies.Threads=[baseCaption,baseHashtags].filter(Boolean).join("\n\n") || "لم تُضف نسخة Threads لهذا اليوم بعد.";
+      const existing=typeof platformCopies.Threads==="string"?platformCopies.Threads:"";
+      platformCopies.Threads=fitThreadsPost(existing||baseCaption||"لم تُضف نسخة Threads لهذا اليوم بعد.");
     }
     content.innerHTML=Object.entries(platformCopies).filter(([name])=>!["CTA","Follow-up"].includes(name)).map(([name,body])=>{
       if(name==="YouTube" && body && typeof body==="object"){
@@ -447,7 +458,14 @@ async function copyTextValue(textValue){
   catch{const area=document.createElement("textarea");area.value=textValue;document.body.appendChild(area);area.select();const ok=document.execCommand("copy");area.remove();toast(ok?"تم النسخ.":"تعذر النسخ تلقائيًا؛ اضغط مطولًا على النص لنسخه.");}
 }
 async function copyPlatformVersion(platform){
-  const value=contentAssets.days?.[studioDate]?.platform_versions?.[platform];
+  const day=contentAssets.days?.[studioDate]||{};
+  const value=day.platform_versions?.[platform];
+  if(platform==="Threads"){
+    const base=typeof day.caption==="string"?day.caption:"";
+    const source=typeof value==="string"&&value.trim()?value:base;
+    if(!source.trim()){toast("نسخة Threads غير مضافة.");return;}
+    await copyTextValue(fitThreadsPost(source));return;
+  }
   if(!value){toast("نسخة هذه المنصة غير مضافة.");return;}
   await copyTextValue(typeof value==="string"?value:JSON.stringify(value,null,2));
 }
