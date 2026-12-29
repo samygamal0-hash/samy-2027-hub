@@ -121,7 +121,7 @@ function isVideoFormat(format){return /reel|video|podcast|shorts|فيديو|بو
 // injected at runtime so the same rule applies to every date in the annual plan.
 function buildBrandedImagePrompt(day,key,slideText="",sourceOverride=""){
   const source=sourceOverride||(typeof day?.[key]==="string"?day[key]:"");
-  const headline=String(slideText||day?.image_text||day?.title||"").trim();
+  const headline=String(slideText||day?.image_text||"").trim(); // Never promote the day title into image text automatically.
   const caption=String(day?.caption||"").trim();
   const hook=String(day?.hook||"").trim();
   const visual=String(day?.visual_direction||"").trim();
