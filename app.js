@@ -685,7 +685,8 @@ const CHANNEL_MANUAL_PLATFORMS=[
   {platform:"WhatsApp",label:"WhatsApp Channel",orientation:"landscape",imageId:"channelLandscapeImage",url:"https://whatsapp.com/channel/0029VbE8VzSBPzjYEY0Q6Q3C"},
   {platform:"Telegram",label:"Telegram",orientation:"landscape",imageId:"channelLandscapeImage",url:"https://t.me/samygamalisakhron"},
   {platform:"YouTube",label:"YouTube Shorts",orientation:"portrait",imageId:"channelPortraitImage",url:"intent://www.youtube.com/upload#Intent;scheme=https;package=com.google.android.youtube;S.browser_fallback_url=https%3A%2F%2Fwww.youtube.com%2Fupload;end"},
-  {platform:"TikTok",label:"TikTok",orientation:"portrait",imageId:"channelPortraitImage",url:"intent://www.tiktok.com/upload#Intent;scheme=https;package=com.zhiliaoapp.musically;S.browser_fallback_url=https%3A%2F%2Fwww.tiktok.com%2Fupload;end"}
+  {platform:"TikTok",label:"TikTok",orientation:"portrait",imageId:"channelPortraitImage",url:"intent://www.tiktok.com/upload#Intent;scheme=https;package=com.zhiliaoapp.musically;S.browser_fallback_url=https%3A%2F%2Fwww.tiktok.com%2Fupload;end"},
+  {platform:"Threads",label:"Threads",orientation:"portrait",imageId:"channelPortraitImage",url:"https://www.threads.net/"}
 ];
 function channelCaptionFor(day,platform){
   const versions=day?.platform_versions||{};
@@ -705,10 +706,10 @@ function channelRenderDrafts(){
   const {date,planItem,day}=channelSelectedDay();
   const landscape=$("channelLandscapeImage")?.files?.[0],portrait=$("channelPortraitImage")?.files?.[0];
   const missing=CHANNEL_MANUAL_PLATFORMS.filter(x=>!channelCaptionFor(day,x.platform).caption).map(x=>x.label);
-  host.innerHTML='<div class="channel-linked-summary"><b>'+channelEscape(planItem?.title||"اختر يوم محتوى")+'</b><span>'+channelEscape(date||"")+' · '+channelEscape(planItem?.series||"")+'</span><p>أربع منصات في قائمة واحدة، والكابشن يُسحب تلقائيًا من مكتبة اليوم.</p></div>'+
+  host.innerHTML='<div class="channel-linked-summary"><b>'+channelEscape(planItem?.title||"اختر يوم محتوى")+'</b><span>'+channelEscape(date||"")+' · '+channelEscape(planItem?.series||"")+'</span><p>خمس منصات في قائمة واحدة، والكابشن يُسحب تلقائيًا من مكتبة اليوم.</p></div>'+
     '<div class="channel-image-status"><div><b>الصورة الأفقية</b><span>WhatsApp · Telegram</span><small>'+(landscape?channelEscape(landscape.name):"لم يتم اختيار الصورة")+'</small></div><div><b>الصورة الرأسية</b><span>YouTube Shorts · TikTok</span><small>'+(portrait?channelEscape(portrait.name):"لم يتم اختيار الصورة")+'</small></div></div>'+
     '<div class="channel-platform-preview">'+CHANNEL_MANUAL_PLATFORMS.map(x=>{const c=channelCaptionFor(day,x.platform);return '<div class="channel-platform-row"><div class="channel-platform-main"><b>'+x.label+'</b><small>'+(x.orientation==="portrait"?"الصورة الرأسية":"الصورة الأفقية")+' · '+(c.caption?"الكابشن جاهز":"لا يوجد كابشن")+'</small></div><span class="channel-platform-side">'+(x.orientation==="portrait"?(portrait?"الصورة جاهزة":"بانتظار الصورة الرأسية"):(landscape?"الصورة جاهزة":"بانتظار الصورة الأفقية"))+'</span></div>';}).join("")+'</div>'+
-    (missing.length?'<p class="hint channel-warning">المحتوى غير مكتمل لهذه المنصات: '+channelEscape(missing.join("، "))+'</p>':'<p class="hint">كل نسخ المحتوى الأربع جاهزة.</p>');
+    (missing.length?'<p class="hint channel-warning">المحتوى غير مكتمل لهذه المنصات: '+channelEscape(missing.join("، "))+'</p>':'<p class="hint">كل نسخ المحتوى الخمس جاهزة.</p>');
   $("saveChannelBatch").disabled=!(landscape&&portrait&&planItem&&!missing.length);
 }
 async function channelCopyCaption(text){
@@ -725,7 +726,7 @@ function channelRenderQueue(){
   const counts={upcoming:0,due:0,published:0};
   visibleQueue.forEach(x=>{const s=channelStatus(x);if(s==="قادم")counts.upcoming++;else if(s==="حان موعده")counts.due++;else counts.published++;});
   $("channelUpcoming").textContent=counts.upcoming;$("channelDue").textContent=counts.due;$("channelPublished").textContent=counts.published;
-  if(!visibleQueue.length){host.innerHTML='<p class="hint">لا توجد تذكيرات بعد. أضف المحتوى لإنشاء أربعة تذكيرات منفصلة.</p>';return;}
+  if(!visibleQueue.length){host.innerHTML='<p class="hint">لا توجد تذكيرات بعد. أضف المحتوى لإنشاء خمسة تذكيرات منفصلة.</p>';return;}
   const sorted=visibleQueue.slice().sort((a,b)=>a.scheduledAt.localeCompare(b.scheduledAt));
   host.innerHTML=sorted.map(x=>{const spec=CHANNEL_MANUAL_PLATFORMS.find(p=>p.platform===x.platform)||{};return '<div class="channel-platform-row channel-queue-platform" data-queue-id="'+channelEscape(x.id)+'"><div class="channel-platform-main"><b>'+channelEscape(spec.label||x.platform)+'</b><small>'+channelEscape(x.contentTitle||"")+' · '+channelEscape(x.contentDate||"")+' · '+(x.orientation==="portrait"?"رأسي":"أفقي")+' · '+new Date(x.scheduledAt).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"})+'</small><span class="channel-state">'+channelStatus(x)+'</span></div><div class="channel-platform-side"><button class="btn btn-primary" data-channel-share>جهّز النشر</button>'+(x.status!=="published"?'<button class="btn btn-light" data-channel-published>تأكيد النشر</button>':'')+'<button class="btn btn-danger" data-channel-delete>حذف</button></div></div>';}).join("");
   host.querySelectorAll("[data-channel-published]").forEach(b=>b.onclick=()=>{const row=b.closest("[data-queue-id]"),item=channelQueue.find(x=>x.id===row.dataset.queueId);if(item){item.status="published";item.publishedAt=new Date().toISOString();channelSave();channelRenderQueue();toast("تم تسجيل النشر بعد تأكيدك.");}});
@@ -759,7 +760,7 @@ async function channelSaveDrafts(){
   channelQueue.push(...saved);channelSave();
   $("channelLandscapeImage").value="";$("channelPortraitImage").value="";
   channelRenderDrafts();channelRenderQueue();
-  toast("تم إنشاء أربعة تذكيرات: WhatsApp وTelegram وYouTube Shorts وTikTok.");
+  toast("تم إنشاء خمسة تذكيرات: WhatsApp وTelegram وYouTube Shorts وTikTok وThreads.");
 }
 function initChannelPublisher(){
   channelLoad();
