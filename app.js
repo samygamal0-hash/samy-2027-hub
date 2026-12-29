@@ -183,7 +183,7 @@ function renderStudio(){
   const p=getPlan(studioDate), day=contentAssets.days?.[studioDate]||{}, video=isVideoFormat(p?.format);
   $("studioDayTitle").textContent=p?p.title:"اختر يومًا من الخطة";
   $("studioDayMeta").textContent=p?p.date+" · "+p.series+" · "+p.format+" · "+p.platforms:"";
-  $("studioBrand").innerHTML='<div class="brand-swatches"><i style="background:#063B60"></i><i style="background:#087F91"></i><i style="background:#12B9BE"></i><i style="background:#24B96D"></i><i style="background:#E8F8F5"></i></div><div><b>Samy Gamal Isakhron</b><small>#SamyGamalIsakhron · #سامي_جمال_اسخرون</small></div>';
+  $("studioBrand").innerHTML='<div class="brand-swatches"><i style="background:#063B60"></i><i style="background:#087F91"></i><i style="background:#12B9BE"></i><i style="background:#24B96D"></i><i style="background:#F4FAFD"></i></div><div><b>Samy Gamal Isakhron</b><small>#SamyGamalIsakhron · #سامي_جمال_اسخرون</small></div>';
   document.querySelectorAll("[data-asset]").forEach(b=>{
     const key=b.dataset.asset;
     const imageFields=["image_prompt_portrait","image_prompt_landscape","image_text"];
