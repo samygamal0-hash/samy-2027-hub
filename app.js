@@ -127,7 +127,7 @@ function buildBrandedImagePrompt(day,key,slideText=""){
   const visual=String(day?.visual_direction||"").trim();
   const date=String(studioDate||"");
   const isSquare=key==="image_prompt_landscape";
-  const ratio=isSquare?"1:1 — 1080×1080":"4:5 — 1080×1350";
+  const ratio=isSquare?"1:1 — 1080×1080":"9:16 — 1080×1920";
   const brand=[
     "الهوية الرسمية المعتمدة: SAMY — Samy Gamal Isakhron | Psychologist | Mental Health & Psychological Counseling.",
     "لوحة الألوان الإلزامية: Navy #063B60، Teal #087F91، Turquoise #12B9BE، Green #24B96D، Mist #E8F8F5، مع أبيض دافئ ومساحات هادئة. لا تستخدم الأزرق السماوي القديم كلون أساسي.",
