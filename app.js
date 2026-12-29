@@ -681,9 +681,11 @@ async function channelRenderQueue(){
       download(item.name,await file.arrayBuffer(),file.type||"application/octet-stream");
       let captionCopied=false;
       try{if(item.caption&&navigator.clipboard?.writeText){await navigator.clipboard.writeText(item.caption);captionCopied=true;}}catch(e){console.warn("Clipboard unavailable",e);}
+      // Always show the exact caption so it can be copied manually if Android blocks clipboard access.
+      if(item.caption)window.prompt("الكابشن جاهز — "+(captionCopied?"تم نسخه أيضًا. انسخه إذا احتجت:":"انسخه من هنا:"),item.caption);
       if(destinationTab&&!destinationTab.closed)destinationTab.location.href=destination;
       else window.location.href=destination;
-      toast("تم تجهيز الصورة للتنزيل و"+(captionCopied?"نسخ الكابشن. ":"") +"فتح قناة "+platformName+". داخل القناة اضغط زر الإرفاق واختر الصورة من Downloads، ثم الصق الكابشن وانشر.");
+      toast("تم تنزيل الصورة و"+(captionCopied?"نسخ الكابشن. ":"عرض الكابشن للنسخ. ") +"فتح قناة "+platformName+". الصق الكابشن عند نشر الصورة.");
     }catch(error){
       if(destinationTab&&!destinationTab.closed)destinationTab.close();
       toast(error.message||"تعذر تجهيز الصورة للنشر.");
