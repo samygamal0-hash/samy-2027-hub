@@ -1,4 +1,4 @@
-:root{--brand-navy:#063B60;--brand-teal:#087F91;--brand-turquoise:#12B9BE;--brand-green:#24B96D;--brand-pale:#E8F8F5;--brand-mist:#F6FBFC;--blue:var(--brand-teal);--deep:var(--brand-navy);--sky:var(--brand-turquoise);--pale:var(--brand-pale);--mist:var(--brand-mist);--ink:#12364A;--muted:#627D88;--line:#DCEBEA}
+:root{--brand-navy:#063B60;--brand-teal:#087F91;--brand-turquoise:#12B9BE;--brand-green:#24B96D;--brand-pale:#F4FAFD;--brand-mist:#F4FAFD;--blue:var(--brand-teal);--deep:var(--brand-navy);--sky:var(--brand-turquoise);--pale:var(--brand-pale);--mist:var(--brand-mist);--ink:#12364A;--muted:#627D88;--line:#DCEBEA}
 body{background:var(--brand-mist);color:var(--ink)}
 header,.nav,.topbar{background:#fff}
 .brand-mark{background:linear-gradient(145deg,var(--brand-teal),var(--brand-navy))}
@@ -23,3 +23,33 @@ a{color:var(--brand-teal)}
 .studio-content-head h3{color:#063B60}
 .studio-content-head .btn{background:linear-gradient(135deg,#087F91,#063B60);border-color:#087F91}
 .studio-asset:focus-visible,.studio-card button:focus-visible{outline:3px solid #12B9BE;outline-offset:3px}
+
+
+/* SAMY 2027 — locked official brand palette */
+:root{
+  --brand-navy:#063B60;
+  --brand-teal:#087F91;
+  --brand-turquoise:#12B9BE;
+  --brand-green:#24B96D;
+  --brand-pale:#F4FAFD;
+  --brand-mist:#F4FAFD;
+  --blue:var(--brand-teal);
+  --deep:var(--brand-navy);
+  --sky:var(--brand-turquoise);
+  --pale:var(--brand-pale);
+  --mist:var(--brand-mist);
+  --ink:#063B60;
+  --muted:#587381;
+  --line:#D7E8ED;
+}
+body{background:#F4FAFD;color:#063B60}
+.hero{background:radial-gradient(ellipse at 82% 20%,#DDF7F4 0%,transparent 38%),linear-gradient(135deg,#F4FAFD 0%,#EAF7F8 100%);border-color:#D7E8ED}
+.tab.active,.btn-primary,.progress i{background:linear-gradient(135deg,#087F91,#063B60)}
+.year-chip,.brand-mark{background:linear-gradient(145deg,#087F91,#063B60)}
+.studio-asset.active{background:linear-gradient(135deg,#087F91,#063B60);border-color:#087F91}
+.studio-asset:focus-visible,.studio-card button:focus-visible,:focus-visible{outline-color:#12B9BE}
+.calendar-day.selected{background:#EAF7F8;border-color:#087F91}
+.calendar-day:hover{border-color:#12B9BE;background:#F4FAFD}
+.calendar-media.image{background:#E5F7F8;color:#063B60}
+.calendar-media.video{background:#E6F1F6;color:#063B60}
+.calendar-status-dot.done{background:#24B96D}
