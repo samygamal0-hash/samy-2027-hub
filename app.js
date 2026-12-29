@@ -116,6 +116,54 @@ const STUDIO_FIELDS = {
   carousel_image_prompts: {title:"أوصاف الصور الخمس",hint:"وصف منفصل لكل صورة، مع ترك النص ليُضاف في التصميم."},
 };
 function isVideoFormat(format){return /reel|video|podcast|shorts|فيديو|بودكاست/i.test(String(format||""));}
+
+// Build one complete, day-specific image brief. The original Arabic copy is
+// injected at runtime so the same rule applies to every date in the annual plan.
+function buildBrandedImagePrompt(day,key,slideText=""){
+  const source=typeof day?.[key]==="string"?day[key]:"";
+  const headline=String(slideText||day?.image_text||day?.title||"").trim();
+  const caption=String(day?.caption||"").trim();
+  const visual=String(day?.visual_direction||"").trim();
+  const date=String(studioDate||"");
+  const brand=[
+    "هوية SAMY المهنية الثابتة: Samy Gamal Isakhron — Psychologist | Mental Health & Psychological Counseling.",
+    "استخدم لوحة الألوان: #87CEEB و#256D85 و#D9F0F7 و#F4FAFD، وخط عربي واضح ومقروء مثل Noto Sans Arabic.",
+    "ضع الشعار الأصلي المرفق كصورة مرجعية في الركن العلوي الأيسر، كما هو تمامًا، دون إعادة رسمه أو اختراع شعار بديل أو تغيير ألوانه أو نسبه. إذا لم يكن ملف الشعار مرفقًا لأداة التوليد، اترك مساحة نظيفة واضحة في أعلى اليسار لإضافته لاحقًا.",
+    "أضف الاسم المهني Samy Gamal Isakhron كتوقيع صغير وأنيق أسفل التصميم، مع الحفاظ على وضوح المحتوى وعدم تحويل الاسم إلى علامة مائية.",
+    "النص العربي جزء أساسي من التصميم وليس وصفًا اختياريًا: اكتبه حرفيًا كما هو أدناه، من اليمين إلى اليسار، دون ترجمة أو تلخيص أو إعادة صياغة أو أخطاء إملائية. لا تستبدل النص بعناصر زخرفية.",
+    "وزّع النص في أسطر قصيرة، بحد أقصى 3 كلمات تقريبًا في السطر، مع تباين قوي ومساحات آمنة وهوامش مريحة. اجعل العنوان أبرز عنصر كتابي بعد المشهد.",
+    "ممنوع إضافة أي نص غير النص المحدد، أو حروف عشوائية، أو شعارات مولّدة، أو علامات مائية، أو بيانات/اقتباسات غير موجودة في المحتوى."
+  ].join("\n");
+  return [
+    "موجّه توليد صورة منشور SAMY — التاريخ: "+date,
+    "أولًا — وصف المشهد والتكوين البصري:",
+    source,
+    visual?"\nتوجيه بصري تحريري إضافي:\n"+visual:"",
+    "\nثانيًا — النص الحرفي المطلوب ظهوره داخل الصورة:",
+    headline||"لا يوجد عنوان/نص صورة محدد لهذا اليوم؛ استخرج عنوانًا قصيرًا فقط من الكابشن دون تغيير معناه.",
+    "\nثالثًا — الكابشن الكامل كمرجع لفهم الرسالة (لا تضعه كله على الصورة؛ استخدم العنوان أعلاه والنقاط الضرورية فقط):",
+    caption||"لا يوجد كابشن مسجل لهذا اليوم.",
+    "\nرابعًا — تعليمات الهوية والتنفيذ الإلزامية:",
+    brand,
+    "\nأخرج تصميمًا نهائيًا جاهزًا للنشر، لا مجرد صورة خام. التزم بنسبة وأبعاد الوصف الأصلي ("+(key==="image_prompt_landscape"?"1:1 — 1080×1080":"9:16 — 1080×1920")+")."
+  ].filter(Boolean).join("\n");
+}
+function getStudioAssetValue(day,key){
+  const value=day?.[key];
+  if(key==="image_prompt_portrait"||key==="image_prompt_landscape"){
+    return value?buildBrandedImagePrompt(day,key):value;
+  }
+  if(key==="carousel_image_prompts"&&Array.isArray(value)){
+    return value.map((item,index)=>{
+      const raw=typeof item==="string"?item:(item?.prompt||JSON.stringify(item));
+      const slide=Array.isArray(day.carousel_slides)?day.carousel_slides[index]:"";
+      const slideText=typeof slide==="string"?slide:(slide?.text||slide?.copy||slide?.content||"");
+      const wrapped=buildBrandedImagePrompt({...day,image_prompt_portrait:raw}, "image_prompt_portrait",slideText);
+      return typeof item==="string"?wrapped:{...item,prompt:wrapped};
+    });
+  }
+  return value;
+}
 function renderStudio(){
   const select=$("studioDate");
   if(!select)return;
@@ -138,7 +186,7 @@ function renderStudio(){
   if(video&&!["video_script","on_screen_text","caption","hashtags","platform_versions"].includes(studioAsset))studioAsset="video_script";
   if(!video&&!["image_prompt_portrait","image_prompt_landscape","image_text","caption","hashtags","platform_versions"].includes(studioAsset))studioAsset="image_prompt_portrait";
   document.querySelectorAll("[data-asset]").forEach(b=>b.classList.toggle("active",b.dataset.asset===studioAsset));
-  const field=STUDIO_FIELDS[studioAsset], value=day[studioAsset];
+  const field=STUDIO_FIELDS[studioAsset], value=getStudioAssetValue(day,studioAsset);
   $("studioAssetTitle").textContent=field.title;
   $("studioAssetHint").textContent=field.hint;
   const content=$("studioContent"), copy=$("copyStudioAsset"), head=content.parentElement.querySelector(".studio-content-head");
@@ -256,7 +304,8 @@ async function copyPlatformField(platform,field){
   await copyTextValue(value);
 }
 async function copyStudioAsset(){
-  const value=contentAssets.days?.[studioDate]?.[studioAsset];
+  const day=contentAssets.days?.[studioDate]||{};
+  const value=getStudioAssetValue(day,studioAsset);
   if(!value){toast("المحتوى غير مضاف لهذا اليوم بعد.");return;}
   await copyTextValue(typeof value==="string"?value:JSON.stringify(value,null,2));
 }
