@@ -784,7 +784,7 @@ async function channelSaveDrafts(){
     if(file)await channelMediaPut(id,file);
     saved.push({id,videoId:null,name:file?.name||"",caption,title:title||(spec.platform==="YouTube"?planItem.title:""),contentDate:date,contentTitle:planItem.title,platform:spec.platform,orientation:spec.orientation,scheduledAt:timestamp,status:"scheduled",createdAt:new Date().toISOString()});
   }
-  channelQueue=channelQueue.filter(x=>!CHANNEL_MANUAL_PLATFORMS.some(p=>p.platform===x.platform));
+  channelQueue=channelQueue.filter(x=>x.contentDate!==date||!CHANNEL_MANUAL_PLATFORMS.some(p=>p.platform===x.platform));
   channelQueue.push(...saved);channelSave();
   $("channelLandscapeImage").value="";$("channelPortraitImage").value="";
   channelRenderDrafts();channelRenderQueue();
