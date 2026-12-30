@@ -6,7 +6,7 @@
     "to": "2026-12-30",
     "label": "آخر 30 يومًا"
   },
-  "updatedAt": "2026-12-30T06:38:15.250Z",
+  "updatedAt": "2026-12-30T06:38:22.512Z",
   "networks": {
     "facebook": {
       "followers": 1501,
@@ -27,7 +27,7 @@
       "followersAsOf": "20261228",
       "views": 2871,
       "viewLabel": "مشاهدات المحتوى والحساب",
-      "interactions": null,
+      "interactions": 664,
       "content": 101,
       "contentLabel": "إجمالي المحتوى",
       "reels": 17,
@@ -41,7 +41,7 @@
       "views": 2530,
       "viewLabel": "مشاهدات المنشورات",
       "interactions": 48,
-      "content": null,
+      "content": 39,
       "contentLabel": "المنشورات",
       "profileViews": null
     },
